@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:money_tracker_app/core/constants/sizes.dart';
-import 'package:money_tracker_app/data/models/category/category_model.dart';
-import 'package:money_tracker_app/data/models/enum/enum.dart';
-import 'package:money_tracker_app/features/categories/view/add_category_screen.dart';
-import 'package:money_tracker_app/features/transactions/view/widgets/category_grid.dart';
-import 'package:money_tracker_app/shared/widgets/button.dart';
+import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/data/models/category/category_model.dart';
+import 'package:finora/data/models/enum/enum.dart';
+import 'package:finora/features/categories/view/add_category_screen.dart';
+import 'package:finora/features/transactions/view/widgets/category_grid.dart';
+import 'package:finora/shared/widgets/button.dart';
 
 Future<Object?> showCategoryPickerSheet({
   required BuildContext context,

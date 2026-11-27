@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:money_tracker_app/core/currency/currency_scope.dart';
-import 'package:money_tracker_app/core/constants/colors.dart';
-import 'package:money_tracker_app/core/constants/sizes.dart';
-import 'package:money_tracker_app/core/utils/helper_functions.dart';
-import 'package:money_tracker_app/core/utils/money_format.dart';
-import 'package:money_tracker_app/data/models/enum/enum.dart';
-import 'package:money_tracker_app/data/models/transaction/transaction_model.dart';
-import 'package:money_tracker_app/features/stats/utils/stats_helpers.dart';
-import 'package:money_tracker_app/features/transactions/utils/transaction_filters.dart';
-import 'package:money_tracker_app/shared/widgets/price_info_tile.dart';
+import 'package:finora/core/currency/currency_scope.dart';
+import 'package:finora/core/constants/colors.dart';
+import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/core/utils/helper_functions.dart';
+import 'package:finora/core/utils/money_format.dart';
+import 'package:finora/data/models/enum/enum.dart';
+import 'package:finora/data/models/transaction/transaction_model.dart';
+import 'package:finora/features/stats/utils/stats_helpers.dart';
+import 'package:finora/features/transactions/utils/transaction_filters.dart';
+import 'package:finora/shared/widgets/price_info_tile.dart';
 
 enum BalanceCardPeriod { allTime, thisMonth }
 

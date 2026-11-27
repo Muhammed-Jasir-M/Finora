@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:money_tracker_app/core/constants/sizes.dart';
-import 'package:money_tracker_app/data/models/budget/budget_model.dart';
-import 'package:money_tracker_app/data/models/category/category_model.dart';
-import 'package:money_tracker_app/data/models/enum/enum.dart';
-import 'package:money_tracker_app/features/budgets/bloc/budget_bloc.dart';
-import 'package:money_tracker_app/features/categories/bloc/category_bloc.dart';
-import 'package:money_tracker_app/features/transactions/view/widgets/category_picker_sheet.dart';
-import 'package:money_tracker_app/shared/widgets/appbar.dart';
-import 'package:money_tracker_app/shared/widgets/button.dart';
-import 'package:money_tracker_app/shared/widgets/text_form_field.dart';
+import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/data/models/budget/budget_model.dart';
+import 'package:finora/data/models/category/category_model.dart';
+import 'package:finora/data/models/enum/enum.dart';
+import 'package:finora/features/budgets/bloc/budget_bloc.dart';
+import 'package:finora/features/categories/bloc/category_bloc.dart';
+import 'package:finora/features/transactions/view/widgets/category_picker_sheet.dart';
+import 'package:finora/shared/widgets/appbar.dart';
+import 'package:finora/shared/widgets/button.dart';
+import 'package:finora/shared/widgets/text_form_field.dart';
 
 enum _BudgetTarget { total, category }
 
@@ -65,12 +65,12 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
   Future<void> _resolveCategoryIfEditing() async {
     if (!widget.isEditing || widget.budget!.categoryId == null) return;
 
-    final categories = await ensureCategoriesLoaded(context.read<CategoryBloc>());
+    final categories =
+        await ensureCategoriesLoaded(context.read<CategoryBloc>());
     if (!mounted) return;
 
-    final match = categories
-        .where((c) => c.cId == widget.budget!.categoryId)
-        .toList();
+    final match =
+        categories.where((c) => c.cId == widget.budget!.categoryId).toList();
     if (match.isNotEmpty) {
       setState(() => _selectedCategory = match.first);
     }
@@ -85,7 +85,8 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
   }
 
   Future<void> _openCategoryPicker() async {
-    final categories = await ensureCategoriesLoaded(context.read<CategoryBloc>());
+    final categories =
+        await ensureCategoriesLoaded(context.read<CategoryBloc>());
     if (!mounted) return;
 
     final expenseCategories =
@@ -188,7 +189,8 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                   child: _TargetChip(
                     label: 'Category',
                     selected: _target == _BudgetTarget.category,
-                    onTap: () => setState(() => _target = _BudgetTarget.category),
+                    onTap: () =>
+                        setState(() => _target = _BudgetTarget.category),
                   ),
                 ),
               ],
@@ -241,7 +243,8 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
               label: 'Monthly limit',
               hintText: 'e.g. 8000',
               prefixIcon: Icons.payments_outlined,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
               autovalidateMode: AutovalidateMode.onUserInteraction,
               validator: (value) {
                 final amount = double.tryParse(value?.trim() ?? '');
@@ -251,25 +254,25 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                 return null;
               },
             ),
-          const SizedBox(height: MSizes.sm),
-          Text(
-            'Tracks spending for the current calendar month.',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context)
-                      .textTheme
-                      .bodySmall
-                      ?.color
-                      ?.withValues(alpha: 0.7),
-                ),
-          ),
-          const SizedBox(height: MSizes.xl),
-          MButton(
-            btnTitle: widget.isEditing ? 'Save budget' : 'Add budget',
-            width: double.infinity,
-            height: 50,
-            onTap: _isLoading ? null : _save,
-          ),
-        ],
+            const SizedBox(height: MSizes.sm),
+            Text(
+              'Tracks spending for the current calendar month.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context)
+                        .textTheme
+                        .bodySmall
+                        ?.color
+                        ?.withValues(alpha: 0.7),
+                  ),
+            ),
+            const SizedBox(height: MSizes.xl),
+            MButton(
+              btnTitle: widget.isEditing ? 'Save budget' : 'Add budget',
+              width: double.infinity,
+              height: 50,
+              onTap: _isLoading ? null : _save,
+            ),
+          ],
         ),
       ),
     );

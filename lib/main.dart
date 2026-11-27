@@ -2,26 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:money_tracker_app/app.dart';
-import 'package:money_tracker_app/core/bloc/simple_bloc_observer.dart';
-import 'package:money_tracker_app/core/storage/hive_box_helper.dart';
-import 'package:money_tracker_app/data/datasources/budget_local_datasource.dart';
-import 'package:money_tracker_app/data/datasources/category_local_datasource.dart';
-import 'package:money_tracker_app/data/datasources/settings_local_datasource.dart';
-import 'package:money_tracker_app/data/datasources/transaction_local_datasource.dart';
-import 'package:money_tracker_app/data/models/budget/budget_model.dart';
-import 'package:money_tracker_app/data/models/category/category_model.dart';
-import 'package:money_tracker_app/data/models/enum/enum.dart';
-import 'package:money_tracker_app/data/models/transaction/transaction_model.dart';
-import 'package:money_tracker_app/data/repositories/budget_repository.dart';
-import 'package:money_tracker_app/data/repositories/category_repository.dart';
-import 'package:money_tracker_app/data/repositories/settings_repository.dart';
-import 'package:money_tracker_app/data/repositories/transaction_repository.dart';
-import 'package:money_tracker_app/data/seed/default_categories.dart';
-import 'package:money_tracker_app/features/budgets/bloc/budget_bloc.dart';
-import 'package:money_tracker_app/features/categories/bloc/category_bloc.dart';
-import 'package:money_tracker_app/features/settings/bloc/settings_bloc.dart';
-import 'package:money_tracker_app/features/transactions/bloc/transaction_bloc.dart';
+import 'package:finora/app.dart';
+import 'package:finora/core/bloc/simple_bloc_observer.dart';
+import 'package:finora/core/storage/hive_box_helper.dart';
+import 'package:finora/data/datasources/budget_local_datasource.dart';
+import 'package:finora/data/datasources/category_local_datasource.dart';
+import 'package:finora/data/datasources/settings_local_datasource.dart';
+import 'package:finora/data/datasources/transaction_local_datasource.dart';
+import 'package:finora/data/models/budget/budget_model.dart';
+import 'package:finora/data/models/category/category_model.dart';
+import 'package:finora/data/models/enum/enum.dart';
+import 'package:finora/data/models/transaction/transaction_model.dart';
+import 'package:finora/data/repositories/budget_repository.dart';
+import 'package:finora/data/repositories/category_repository.dart';
+import 'package:finora/data/repositories/settings_repository.dart';
+import 'package:finora/data/repositories/transaction_repository.dart';
+import 'package:finora/data/seed/default_categories.dart';
+import 'package:finora/features/budgets/bloc/budget_bloc.dart';
+import 'package:finora/features/categories/bloc/category_bloc.dart';
+import 'package:finora/features/settings/bloc/settings_bloc.dart';
+import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,8 +33,7 @@ Future<void> main() async {
   Hive.registerAdapter(TransactionModelAdapter());
   Hive.registerAdapter(TransactionTypeAdapter());
 
-  final transactionBox =
-      await openBoxSafely<TransactionModel>('transactions');
+  final transactionBox = await openBoxSafely<TransactionModel>('transactions');
   final categoryBox = await openBoxSafely<CategoryModel>('categories');
   final budgetBox = await openBoxSafely<BudgetModel>('budgets');
   final settingsBox = await openUntypedBoxSafely('app_settings');

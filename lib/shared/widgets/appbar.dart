@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:money_tracker_app/core/constants/colors.dart';
-import 'package:money_tracker_app/core/constants/sizes.dart';
-import 'package:money_tracker_app/core/utils/helper_functions.dart';
+import 'package:finora/core/constants/colors.dart';
+import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/core/utils/helper_functions.dart';
 
 class MAppBar extends StatelessWidget implements PreferredSizeWidget {
   const MAppBar({

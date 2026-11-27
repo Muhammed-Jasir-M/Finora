@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:money_tracker_app/core/constants/app_branding.dart';
-import 'package:money_tracker_app/core/constants/colors.dart';
-import 'package:money_tracker_app/core/constants/sizes.dart';
-import 'package:money_tracker_app/core/security/lock_service.dart';
-import 'package:money_tracker_app/core/utils/helper_functions.dart';
-import 'package:money_tracker_app/features/security/view/pin_entry_sheet.dart';
-import 'package:money_tracker_app/features/settings/bloc/settings_bloc.dart';
+import 'package:finora/core/constants/app_branding.dart';
+import 'package:finora/core/constants/colors.dart';
+import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/core/security/lock_service.dart';
+import 'package:finora/core/utils/helper_functions.dart';
+import 'package:finora/features/security/view/pin_entry_sheet.dart';
+import 'package:finora/features/settings/bloc/settings_bloc.dart';
 
 class LockScreen extends StatefulWidget {
   const LockScreen({
@@ -38,7 +38,8 @@ class _LockScreenState extends State<LockScreen> {
   void initState() {
     super.initState();
     _loadBiometricAvailability();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _tryBiometricUnlock(auto: true));
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => _tryBiometricUnlock(auto: true));
   }
 
   Future<void> _loadBiometricAvailability() async {

@@ -1,7 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:money_tracker_app/data/models/budget/budget_model.dart';
-import 'package:money_tracker_app/data/repositories/budget_repository.dart';
+import 'package:finora/data/models/budget/budget_model.dart';
+import 'package:finora/data/repositories/budget_repository.dart';
 
 part 'budget_event.dart';
 part 'budget_state.dart';

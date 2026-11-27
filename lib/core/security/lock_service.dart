@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:money_tracker_app/core/constants/app_branding.dart';
+import 'package:finora/core/constants/app_branding.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';

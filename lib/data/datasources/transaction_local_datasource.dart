@@ -1,6 +1,6 @@
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:money_tracker_app/data/models/category/category_model.dart';
-import 'package:money_tracker_app/data/models/transaction/transaction_model.dart';
+import 'package:finora/data/models/category/category_model.dart';
+import 'package:finora/data/models/transaction/transaction_model.dart';
 
 class TransactionLocalDatasource {
   TransactionLocalDatasource({required Box<TransactionModel> box}) : _box = box;

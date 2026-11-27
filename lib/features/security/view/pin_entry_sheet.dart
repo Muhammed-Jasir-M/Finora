@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:money_tracker_app/core/constants/app_branding.dart';
-import 'package:money_tracker_app/core/constants/colors.dart';
-import 'package:money_tracker_app/core/constants/sizes.dart';
-import 'package:money_tracker_app/core/security/lock_service.dart';
-import 'package:money_tracker_app/core/utils/helper_functions.dart';
+import 'package:finora/core/constants/app_branding.dart';
+import 'package:finora/core/constants/colors.dart';
+import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/core/security/lock_service.dart';
+import 'package:finora/core/utils/helper_functions.dart';
 
 class PinKeypad extends StatelessWidget {
   const PinKeypad({
@@ -37,7 +37,8 @@ class PinKeypad extends StatelessWidget {
               children: row
                   .map(
                     (digit) => Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: MSizes.sm),
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: MSizes.sm),
                       child: _KeyButton(
                         label: digit,
                         onTap: () => onDigit(digit),
@@ -112,9 +113,7 @@ class _KeyButton extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: isDark
-                ? MColors.cardDark
-                : MColors.cardLight,
+            color: isDark ? MColors.cardDark : MColors.cardLight,
             border: Border.all(
               color: isDark
                   ? MColors.outline.withValues(alpha: 0.35)
@@ -336,7 +335,8 @@ class _PinEntrySheetState extends State<PinEntrySheet> {
         PinEntryMode.setup => 'Choose a ${LockService.pinLength}-digit PIN',
         PinEntryMode.confirm => 'Re-enter your PIN',
         PinEntryMode.verifyCurrent => 'Verify before changing your PIN',
-        PinEntryMode.verifyToDisable => 'Your PIN is required to turn off app lock',
+        PinEntryMode.verifyToDisable =>
+          'Your PIN is required to turn off app lock',
       };
 
   @override
@@ -415,8 +415,8 @@ class _PinEntrySheetState extends State<PinEntrySheet> {
                 PinKeypad(
                   onDigit: _onDigit,
                   onBackspace: _onBackspace,
-                  showBiometric:
-                      widget.mode == PinEntryMode.unlock && widget.showBiometric,
+                  showBiometric: widget.mode == PinEntryMode.unlock &&
+                      widget.showBiometric,
                   onBiometric: widget.onBiometric,
                 ),
             ],

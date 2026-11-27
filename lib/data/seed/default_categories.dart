@@ -1,7 +1,7 @@
-import 'package:money_tracker_app/core/constants/category_colors.dart';
-import 'package:money_tracker_app/data/models/category/category_model.dart';
-import 'package:money_tracker_app/data/models/enum/enum.dart';
-import 'package:money_tracker_app/data/repositories/category_repository.dart';
+import 'package:finora/core/constants/category_colors.dart';
+import 'package:finora/data/models/category/category_model.dart';
+import 'package:finora/data/models/enum/enum.dart';
+import 'package:finora/data/repositories/category_repository.dart';
 
 class DefaultCategoriesSeeder {
   DefaultCategoriesSeeder._();

@@ -1,11 +1,11 @@
-import 'package:money_tracker_app/core/constants/category_colors.dart';
-import 'package:money_tracker_app/data/models/budget/budget_model.dart';
-import 'package:money_tracker_app/data/models/category/category_model.dart';
-import 'package:money_tracker_app/data/models/enum/enum.dart';
-import 'package:money_tracker_app/data/models/transaction/transaction_model.dart';
-import 'package:money_tracker_app/data/repositories/budget_repository.dart';
-import 'package:money_tracker_app/data/repositories/category_repository.dart';
-import 'package:money_tracker_app/data/repositories/transaction_repository.dart';
+import 'package:finora/core/constants/category_colors.dart';
+import 'package:finora/data/models/budget/budget_model.dart';
+import 'package:finora/data/models/category/category_model.dart';
+import 'package:finora/data/models/enum/enum.dart';
+import 'package:finora/data/models/transaction/transaction_model.dart';
+import 'package:finora/data/repositories/budget_repository.dart';
+import 'package:finora/data/repositories/category_repository.dart';
+import 'package:finora/data/repositories/transaction_repository.dart';
 
 class SampleDataSeeder {
   SampleDataSeeder._();
@@ -93,61 +93,215 @@ class SampleDataSeeder {
 
     // 3. Add budgets
     // Total budget: 1800
-    await budgetRepository.add(BudgetModel(bId: 'b_total', categoryId: null, amountLimit: 1800));
+    await budgetRepository
+        .add(BudgetModel(bId: 'b_total', categoryId: null, amountLimit: 1800));
     // Food budget: 500
-    await budgetRepository.add(BudgetModel(bId: 'b_food', categoryId: 'cat_food', amountLimit: 500));
+    await budgetRepository.add(
+        BudgetModel(bId: 'b_food', categoryId: 'cat_food', amountLimit: 500));
     // Travel budget: 300
-    await budgetRepository.add(BudgetModel(bId: 'b_travel', categoryId: 'cat_travel', amountLimit: 300));
+    await budgetRepository.add(BudgetModel(
+        bId: 'b_travel', categoryId: 'cat_travel', amountLimit: 300));
     // Entertainment budget: 200
-    await budgetRepository.add(BudgetModel(bId: 'b_ent', categoryId: 'cat_entertainment', amountLimit: 200));
+    await budgetRepository.add(BudgetModel(
+        bId: 'b_ent', categoryId: 'cat_entertainment', amountLimit: 200));
 
     // 4. Add transactions spread over the last 15 days relative to now
     final now = DateTime.now();
 
     final txData = [
       // Income
-      _TxItem(type: TransactionType.income, categoryId: 'cat_salary', amount: 3500.0, daysAgo: 14, note: 'Monthly Salary'),
-      _TxItem(type: TransactionType.income, categoryId: 'cat_freelance', amount: 650.0, daysAgo: 8, note: 'Website design project'),
-      _TxItem(type: TransactionType.income, categoryId: 'cat_investment', amount: 120.0, daysAgo: 3, note: 'Dividend payout'),
+      _TxItem(
+          type: TransactionType.income,
+          categoryId: 'cat_salary',
+          amount: 3500.0,
+          daysAgo: 14,
+          note: 'Monthly Salary'),
+      _TxItem(
+          type: TransactionType.income,
+          categoryId: 'cat_freelance',
+          amount: 650.0,
+          daysAgo: 8,
+          note: 'Website design project'),
+      _TxItem(
+          type: TransactionType.income,
+          categoryId: 'cat_investment',
+          amount: 120.0,
+          daysAgo: 3,
+          note: 'Dividend payout'),
 
       // Food expenses
-      _TxItem(type: TransactionType.expense, categoryId: 'cat_food', amount: 45.50, daysAgo: 14, note: 'Weekly groceries'),
-      _TxItem(type: TransactionType.expense, categoryId: 'cat_food', amount: 12.00, daysAgo: 13, note: 'Lunch at McDonald\'s'),
-      _TxItem(type: TransactionType.expense, categoryId: 'cat_food', amount: 6.50, daysAgo: 12, note: 'Starbucks coffee'),
-      _TxItem(type: TransactionType.expense, categoryId: 'cat_food', amount: 55.00, daysAgo: 10, note: 'Dinner with friends'),
-      _TxItem(type: TransactionType.expense, categoryId: 'cat_food', amount: 38.20, daysAgo: 8, note: 'Supermarket grocery'),
-      _TxItem(type: TransactionType.expense, categoryId: 'cat_food', amount: 15.00, daysAgo: 6, note: 'Lunch box'),
-      _TxItem(type: TransactionType.expense, categoryId: 'cat_food', amount: 8.00, daysAgo: 4, note: 'Boba tea'),
-      _TxItem(type: TransactionType.expense, categoryId: 'cat_food', amount: 62.10, daysAgo: 2, note: 'Steak house dinner'),
-      _TxItem(type: TransactionType.expense, categoryId: 'cat_food', amount: 18.50, daysAgo: 0, note: 'Breakfast & coffee'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_food',
+          amount: 45.50,
+          daysAgo: 14,
+          note: 'Weekly groceries'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_food',
+          amount: 12.00,
+          daysAgo: 13,
+          note: 'Lunch at McDonald\'s'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_food',
+          amount: 6.50,
+          daysAgo: 12,
+          note: 'Starbucks coffee'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_food',
+          amount: 55.00,
+          daysAgo: 10,
+          note: 'Dinner with friends'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_food',
+          amount: 38.20,
+          daysAgo: 8,
+          note: 'Supermarket grocery'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_food',
+          amount: 15.00,
+          daysAgo: 6,
+          note: 'Lunch box'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_food',
+          amount: 8.00,
+          daysAgo: 4,
+          note: 'Boba tea'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_food',
+          amount: 62.10,
+          daysAgo: 2,
+          note: 'Steak house dinner'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_food',
+          amount: 18.50,
+          daysAgo: 0,
+          note: 'Breakfast & coffee'),
 
       // Travel expenses
-      _TxItem(type: TransactionType.expense, categoryId: 'cat_travel', amount: 15.00, daysAgo: 14, note: 'Bus pass'),
-      _TxItem(type: TransactionType.expense, categoryId: 'cat_travel', amount: 45.00, daysAgo: 11, note: 'Fuel refuel'),
-      _TxItem(type: TransactionType.expense, categoryId: 'cat_travel', amount: 18.50, daysAgo: 9, note: 'Uber ride'),
-      _TxItem(type: TransactionType.expense, categoryId: 'cat_travel', amount: 48.00, daysAgo: 5, note: 'Car wash & petrol'),
-      _TxItem(type: TransactionType.expense, categoryId: 'cat_travel', amount: 22.00, daysAgo: 1, note: 'Taxi to downtown'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_travel',
+          amount: 15.00,
+          daysAgo: 14,
+          note: 'Bus pass'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_travel',
+          amount: 45.00,
+          daysAgo: 11,
+          note: 'Fuel refuel'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_travel',
+          amount: 18.50,
+          daysAgo: 9,
+          note: 'Uber ride'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_travel',
+          amount: 48.00,
+          daysAgo: 5,
+          note: 'Car wash & petrol'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_travel',
+          amount: 22.00,
+          daysAgo: 1,
+          note: 'Taxi to downtown'),
 
       // Shopping expenses
-      _TxItem(type: TransactionType.expense, categoryId: 'cat_shopping', amount: 89.90, daysAgo: 12, note: 'Winter jacket'),
-      _TxItem(type: TransactionType.expense, categoryId: 'cat_shopping', amount: 120.00, daysAgo: 7, note: 'Running shoes'),
-      _TxItem(type: TransactionType.expense, categoryId: 'cat_shopping', amount: 24.50, daysAgo: 5, note: 'Book from Amazon'),
-      _TxItem(type: TransactionType.expense, categoryId: 'cat_shopping', amount: 15.00, daysAgo: 2, note: 'Office stationery'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_shopping',
+          amount: 89.90,
+          daysAgo: 12,
+          note: 'Winter jacket'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_shopping',
+          amount: 120.00,
+          daysAgo: 7,
+          note: 'Running shoes'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_shopping',
+          amount: 24.50,
+          daysAgo: 5,
+          note: 'Book from Amazon'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_shopping',
+          amount: 15.00,
+          daysAgo: 2,
+          note: 'Office stationery'),
 
       // Bills
-      _TxItem(type: TransactionType.expense, categoryId: 'cat_bills', amount: 85.00, daysAgo: 13, note: 'Electricity bill'),
-      _TxItem(type: TransactionType.expense, categoryId: 'cat_bills', amount: 45.00, daysAgo: 10, note: 'Mobile internet subscription'),
-      _TxItem(type: TransactionType.expense, categoryId: 'cat_bills', amount: 35.00, daysAgo: 1, note: 'Water bill'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_bills',
+          amount: 85.00,
+          daysAgo: 13,
+          note: 'Electricity bill'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_bills',
+          amount: 45.00,
+          daysAgo: 10,
+          note: 'Mobile internet subscription'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_bills',
+          amount: 35.00,
+          daysAgo: 1,
+          note: 'Water bill'),
 
       // Health
-      _TxItem(type: TransactionType.expense, categoryId: 'cat_health', amount: 24.00, daysAgo: 11, note: 'Vitamins & pharmacy'),
-      _TxItem(type: TransactionType.expense, categoryId: 'cat_health', amount: 75.00, daysAgo: 4, note: 'Eye checkup clinic'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_health',
+          amount: 24.00,
+          daysAgo: 11,
+          note: 'Vitamins & pharmacy'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_health',
+          amount: 75.00,
+          daysAgo: 4,
+          note: 'Eye checkup clinic'),
 
       // Entertainment
-      _TxItem(type: TransactionType.expense, categoryId: 'cat_entertainment', amount: 14.99, daysAgo: 13, note: 'Netflix subscription'),
-      _TxItem(type: TransactionType.expense, categoryId: 'cat_entertainment', amount: 28.00, daysAgo: 9, note: 'Cinema tickets'),
-      _TxItem(type: TransactionType.expense, categoryId: 'cat_entertainment', amount: 55.00, daysAgo: 6, note: 'Amusement park entry'),
-      _TxItem(type: TransactionType.expense, categoryId: 'cat_entertainment', amount: 12.00, daysAgo: 3, note: 'Mobile game purchase'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_entertainment',
+          amount: 14.99,
+          daysAgo: 13,
+          note: 'Netflix subscription'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_entertainment',
+          amount: 28.00,
+          daysAgo: 9,
+          note: 'Cinema tickets'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_entertainment',
+          amount: 55.00,
+          daysAgo: 6,
+          note: 'Amusement park entry'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_entertainment',
+          amount: 12.00,
+          daysAgo: 3,
+          note: 'Mobile game purchase'),
     ];
 
     int idCounter = 1;

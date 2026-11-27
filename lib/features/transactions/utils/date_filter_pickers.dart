@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:money_tracker_app/features/transactions/utils/transaction_filters.dart';
+import 'package:finora/features/transactions/utils/transaction_filters.dart';
 
 class DateFilterPickers {
   DateFilterPickers._();

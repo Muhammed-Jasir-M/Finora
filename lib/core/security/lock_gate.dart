@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:money_tracker_app/core/security/lock_service.dart';
-import 'package:money_tracker_app/data/models/settings/app_settings.dart';
-import 'package:money_tracker_app/features/security/view/lock_screen.dart';
-import 'package:money_tracker_app/features/settings/bloc/settings_bloc.dart';
+import 'package:finora/core/security/lock_service.dart';
+import 'package:finora/data/models/settings/app_settings.dart';
+import 'package:finora/features/security/view/lock_screen.dart';
+import 'package:finora/features/settings/bloc/settings_bloc.dart';
 
 class LockGate extends StatefulWidget {
   const LockGate({
@@ -56,8 +56,7 @@ class LockGateState extends State<LockGate> with WidgetsBindingObserver {
 
   bool get _lockEnabled => _currentSettings?.lockEnabled == true;
 
-  bool get _shouldShowLock =>
-      _isLocked || (!_initialized && _lockEnabled);
+  bool get _shouldShowLock => _isLocked || (!_initialized && _lockEnabled);
 
   @override
   void initState() {

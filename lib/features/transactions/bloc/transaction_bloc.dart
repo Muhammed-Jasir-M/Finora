@@ -1,8 +1,8 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:money_tracker_app/core/storage/receipt_storage.dart';
-import 'package:money_tracker_app/data/models/transaction/transaction_model.dart';
-import 'package:money_tracker_app/data/repositories/transaction_repository.dart';
+import 'package:finora/core/storage/receipt_storage.dart';
+import 'package:finora/data/models/transaction/transaction_model.dart';
+import 'package:finora/data/repositories/transaction_repository.dart';
 
 part 'transaction_event.dart';
 part 'transaction_state.dart';

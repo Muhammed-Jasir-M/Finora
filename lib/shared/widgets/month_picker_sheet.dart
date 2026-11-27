@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:money_tracker_app/core/constants/colors.dart';
-import 'package:money_tracker_app/core/constants/sizes.dart';
-import 'package:money_tracker_app/core/utils/helper_functions.dart';
+import 'package:finora/core/constants/colors.dart';
+import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/core/utils/helper_functions.dart';
 
 Future<DateTime?> showMonthPickerSheet({
   required BuildContext context,
@@ -158,9 +158,8 @@ class _MonthPickerSheetState extends State<_MonthPickerSheet> {
                 child: Row(
                   children: [
                     IconButton(
-                      onPressed: _canGoPrev
-                          ? () => setState(() => _year--)
-                          : null,
+                      onPressed:
+                          _canGoPrev ? () => setState(() => _year--) : null,
                       icon: const Icon(Icons.chevron_left_rounded),
                       tooltip: 'Previous year',
                     ),
@@ -174,9 +173,8 @@ class _MonthPickerSheetState extends State<_MonthPickerSheet> {
                       ),
                     ),
                     IconButton(
-                      onPressed: _canGoNext
-                          ? () => setState(() => _year++)
-                          : null,
+                      onPressed:
+                          _canGoNext ? () => setState(() => _year++) : null,
                       icon: const Icon(Icons.chevron_right_rounded),
                       tooltip: 'Next year',
                     ),
@@ -272,8 +270,8 @@ class _MonthCell extends StatelessWidget {
     Border? border;
 
     if (disabled) {
-      background = (isDark ? MColors.bgDark : MColors.bgLight)
-          .withValues(alpha: 0.55);
+      background =
+          (isDark ? MColors.bgDark : MColors.bgLight).withValues(alpha: 0.55);
       foreground = theme.disabledColor;
       border = null;
     } else if (selected) {

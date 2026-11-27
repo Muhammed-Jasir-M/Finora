@@ -1,9 +1,9 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:money_tracker_app/data/models/category/category_model.dart';
-import 'package:money_tracker_app/data/repositories/budget_repository.dart';
-import 'package:money_tracker_app/data/repositories/category_repository.dart';
-import 'package:money_tracker_app/data/repositories/transaction_repository.dart';
+import 'package:finora/data/models/category/category_model.dart';
+import 'package:finora/data/repositories/budget_repository.dart';
+import 'package:finora/data/repositories/category_repository.dart';
+import 'package:finora/data/repositories/transaction_repository.dart';
 
 part 'category_event.dart';
 part 'category_state.dart';
@@ -25,8 +25,7 @@ Future<List<CategoryModel>> ensureCategoriesLoaded(CategoryBloc bloc) async {
   }
 
   final state = await bloc.stream.firstWhere(
-    (s) =>
-        s is CategoryLoaded || s is CategorySuccess || s is CategoryError,
+    (s) => s is CategoryLoaded || s is CategorySuccess || s is CategoryError,
   );
 
   return categoriesFromState(state) ?? [];
@@ -108,7 +107,8 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     Emitter<CategoryState> emit,
   ) async {
     try {
-      if (_transactionRepository.hasTransactionsForCategory(event.category.cId)) {
+      if (_transactionRepository
+          .hasTransactionsForCategory(event.category.cId)) {
         emit(CategoryError(
           'Cannot delete a category that has transactions',
         ));

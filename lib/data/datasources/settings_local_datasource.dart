@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:money_tracker_app/core/constants/currencies.dart';
-import 'package:money_tracker_app/data/models/settings/app_settings.dart';
+import 'package:finora/core/constants/currencies.dart';
+import 'package:finora/data/models/settings/app_settings.dart';
 
 class SettingsLocalDatasource {
   SettingsLocalDatasource({required Box box}) : _box = box;
@@ -18,9 +18,8 @@ class SettingsLocalDatasource {
   AppSettings getSettings() {
     final themeValue = _box.get(_themeKey, defaultValue: 'system') as String;
     final userName = _box.get(_userNameKey, defaultValue: '') as String;
-    final currencySymbol =
-        _box.get(_currencySymbolKey, defaultValue: CurrencyOptions.defaultSymbol)
-            as String;
+    final currencySymbol = _box.get(_currencySymbolKey,
+        defaultValue: CurrencyOptions.defaultSymbol) as String;
     final lockEnabled = _box.get(_lockEnabledKey, defaultValue: false) as bool;
     final useBiometric =
         _box.get(_useBiometricKey, defaultValue: false) as bool;

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:money_tracker_app/data/models/transaction/transaction_model.dart';
-import 'package:money_tracker_app/features/transactions/view/widgets/transaction_form.dart';
-import 'package:money_tracker_app/shared/widgets/appbar.dart';
+import 'package:finora/data/models/transaction/transaction_model.dart';
+import 'package:finora/features/transactions/view/widgets/transaction_form.dart';
+import 'package:finora/shared/widgets/appbar.dart';
 
 class EditTransactionScreen extends StatelessWidget {
   const EditTransactionScreen({

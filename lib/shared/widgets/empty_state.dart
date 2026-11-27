@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:money_tracker_app/core/constants/colors.dart';
-import 'package:money_tracker_app/core/constants/sizes.dart';
+import 'package:finora/core/constants/colors.dart';
+import 'package:finora/core/constants/sizes.dart';
 
 class MEmptyState extends StatelessWidget {
   const MEmptyState({

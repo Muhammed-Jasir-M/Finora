@@ -1,14 +1,14 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:money_tracker_app/core/currency/currency_scope.dart';
-import 'package:money_tracker_app/core/constants/colors.dart';
-import 'package:money_tracker_app/core/constants/sizes.dart';
-import 'package:money_tracker_app/core/utils/helper_functions.dart';
-import 'package:money_tracker_app/core/utils/money_format.dart';
-import 'package:money_tracker_app/data/models/transaction/transaction_model.dart';
-import 'package:money_tracker_app/features/stats/utils/stats_helpers.dart';
-import 'package:money_tracker_app/features/transactions/utils/date_filter_pickers.dart';
-import 'package:money_tracker_app/features/transactions/utils/transaction_filters.dart';
+import 'package:finora/core/currency/currency_scope.dart';
+import 'package:finora/core/constants/colors.dart';
+import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/core/utils/helper_functions.dart';
+import 'package:finora/core/utils/money_format.dart';
+import 'package:finora/data/models/transaction/transaction_model.dart';
+import 'package:finora/features/stats/utils/stats_helpers.dart';
+import 'package:finora/features/transactions/utils/date_filter_pickers.dart';
+import 'package:finora/features/transactions/utils/transaction_filters.dart';
 
 class StatsTrendChart extends StatelessWidget {
   const StatsTrendChart({
@@ -152,9 +152,8 @@ class _TrendLineChart extends StatelessWidget {
     final maxY = _niceMaxY(points);
     final yInterval = _yInterval(maxY);
     final labelStep = _xLabelStep(points.length);
-    final mutedLabelColor = isDark
-        ? Colors.white.withValues(alpha: 0.55)
-        : Colors.grey.shade600;
+    final mutedLabelColor =
+        isDark ? Colors.white.withValues(alpha: 0.55) : Colors.grey.shade600;
 
     return LineChart(
       LineChartData(
@@ -165,8 +164,7 @@ class _TrendLineChart extends StatelessWidget {
                 final index = spot.x.toInt().clamp(0, points.length - 1);
                 final point = points[index];
                 final label = spot.barIndex == 0 ? 'Income' : 'Expense';
-                final value =
-                    spot.barIndex == 0 ? point.income : point.expense;
+                final value = spot.barIndex == 0 ? point.income : point.expense;
                 return LineTooltipItem(
                   '${point.label}\n',
                   const TextStyle(
@@ -176,7 +174,8 @@ class _TrendLineChart extends StatelessWidget {
                   ),
                   children: [
                     TextSpan(
-                      text: '$label: ${MoneyFormat.amount(value, symbol, decimals: 0)}',
+                      text:
+                          '$label: ${MoneyFormat.amount(value, symbol, decimals: 0)}',
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 13,

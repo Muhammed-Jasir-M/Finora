@@ -1,8 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:money_tracker_app/core/constants/colors.dart';
-import 'package:money_tracker_app/core/utils/helper_functions.dart';
-import 'package:money_tracker_app/features/transactions/view/add_transaction_screen.dart';
+import 'package:finora/core/constants/colors.dart';
+import 'package:finora/core/utils/helper_functions.dart';
+import 'package:finora/features/transactions/view/add_transaction_screen.dart';
 
 class MFloatingActionButton extends StatelessWidget {
   const MFloatingActionButton({super.key});

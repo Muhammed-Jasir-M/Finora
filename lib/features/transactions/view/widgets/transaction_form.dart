@@ -2,21 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
-import 'package:money_tracker_app/core/constants/category_icons.dart';
-import 'package:money_tracker_app/core/constants/colors.dart';
-import 'package:money_tracker_app/core/constants/sizes.dart';
-import 'package:money_tracker_app/core/currency/currency_scope.dart';
-import 'package:money_tracker_app/core/utils/helper_functions.dart';
-import 'package:money_tracker_app/data/models/category/category_model.dart';
-import 'package:money_tracker_app/data/models/enum/enum.dart';
-import 'package:money_tracker_app/data/models/transaction/transaction_model.dart';
-import 'package:money_tracker_app/core/storage/receipt_storage.dart';
-import 'package:money_tracker_app/features/categories/bloc/category_bloc.dart';
-import 'package:money_tracker_app/features/transactions/bloc/transaction_bloc.dart';
-import 'package:money_tracker_app/features/transactions/view/widgets/category_picker_sheet.dart';
-import 'package:money_tracker_app/shared/widgets/button.dart';
-import 'package:money_tracker_app/shared/widgets/receipt_attachment_field.dart';
-import 'package:money_tracker_app/shared/widgets/text_form_field.dart';
+import 'package:finora/core/constants/category_icons.dart';
+import 'package:finora/core/constants/colors.dart';
+import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/core/currency/currency_scope.dart';
+import 'package:finora/core/utils/helper_functions.dart';
+import 'package:finora/data/models/category/category_model.dart';
+import 'package:finora/data/models/enum/enum.dart';
+import 'package:finora/data/models/transaction/transaction_model.dart';
+import 'package:finora/core/storage/receipt_storage.dart';
+import 'package:finora/features/categories/bloc/category_bloc.dart';
+import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
+import 'package:finora/features/transactions/view/widgets/category_picker_sheet.dart';
+import 'package:finora/shared/widgets/button.dart';
+import 'package:finora/shared/widgets/receipt_attachment_field.dart';
+import 'package:finora/shared/widgets/text_form_field.dart';
 import 'package:image_picker/image_picker.dart';
 
 class MTransactionForm extends StatefulWidget {
@@ -65,9 +65,8 @@ class _MTransactionFormState extends State<MTransactionForm> {
       _noteController.text = transaction.note;
       _selectedDateTime = transaction.dateTime;
       _transactionType = transaction.type;
-      _existingReceiptPath = transaction.receiptPath.isNotEmpty
-          ? transaction.receiptPath
-          : null;
+      _existingReceiptPath =
+          transaction.receiptPath.isNotEmpty ? transaction.receiptPath : null;
     }
   }
 
@@ -87,9 +86,8 @@ class _MTransactionFormState extends State<MTransactionForm> {
     final result = await showCategoryPickerSheet(
       context: context,
       categories: categories,
-      selectedCategory: _selectedCategory == CategoryModel.empty()
-          ? null
-          : _selectedCategory,
+      selectedCategory:
+          _selectedCategory == CategoryModel.empty() ? null : _selectedCategory,
       filterType: _transactionType,
     );
 
@@ -249,11 +247,10 @@ class _MTransactionFormState extends State<MTransactionForm> {
                       widthFactor: 1,
                       child: Text(
                         currencySymbol,
-                        style:
-                            Theme.of(context).textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.grey,
-                                ),
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: Colors.grey,
+                            ),
                       ),
                     ),
                   ),

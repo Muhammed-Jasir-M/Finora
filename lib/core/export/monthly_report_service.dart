@@ -2,11 +2,11 @@ import 'dart:io';
 
 import 'package:csv/csv.dart';
 import 'package:intl/intl.dart';
-import 'package:money_tracker_app/core/constants/app_branding.dart';
-import 'package:money_tracker_app/core/utils/money_format.dart';
-import 'package:money_tracker_app/data/models/enum/enum.dart';
-import 'package:money_tracker_app/data/models/transaction/transaction_model.dart';
-import 'package:money_tracker_app/data/repositories/transaction_repository.dart';
+import 'package:finora/core/constants/app_branding.dart';
+import 'package:finora/core/utils/money_format.dart';
+import 'package:finora/data/models/enum/enum.dart';
+import 'package:finora/data/models/transaction/transaction_model.dart';
+import 'package:finora/data/repositories/transaction_repository.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
@@ -75,7 +75,8 @@ class MonthlyReportService {
 
     final filesToShare = <XFile>[];
 
-    if (format == MonthlyReportFormat.csv || format == MonthlyReportFormat.both) {
+    if (format == MonthlyReportFormat.csv ||
+        format == MonthlyReportFormat.both) {
       final csvFile = File(
         p.join(tempDir.path, 'finora_report_${label}_$stamp.csv'),
       );
@@ -92,7 +93,8 @@ class MonthlyReportService {
       filesToShare.add(XFile(csvFile.path, mimeType: 'text/csv'));
     }
 
-    if (format == MonthlyReportFormat.pdf || format == MonthlyReportFormat.both) {
+    if (format == MonthlyReportFormat.pdf ||
+        format == MonthlyReportFormat.both) {
       final pdfFile = File(
         p.join(tempDir.path, 'finora_report_${label}_$stamp.pdf'),
       );

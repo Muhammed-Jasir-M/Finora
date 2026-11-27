@@ -2,19 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:money_tracker_app/core/constants/category_colors.dart';
-import 'package:money_tracker_app/core/constants/category_icons.dart';
-import 'package:money_tracker_app/core/constants/colors.dart';
-import 'package:money_tracker_app/core/constants/sizes.dart';
-import 'package:money_tracker_app/core/utils/helper_functions.dart';
-import 'package:money_tracker_app/data/models/category/category_model.dart';
-import 'package:money_tracker_app/data/models/enum/enum.dart';
-import 'package:money_tracker_app/features/categories/bloc/category_bloc.dart';
-import 'package:money_tracker_app/features/transactions/bloc/transaction_bloc.dart';
-import 'package:money_tracker_app/shared/widgets/appbar.dart';
-import 'package:money_tracker_app/shared/widgets/button.dart';
-import 'package:money_tracker_app/shared/widgets/text_form_field.dart';
-import 'package:money_tracker_app/shared/widgets/transaction_tile.dart';
+import 'package:finora/core/constants/category_colors.dart';
+import 'package:finora/core/constants/category_icons.dart';
+import 'package:finora/core/constants/colors.dart';
+import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/core/utils/helper_functions.dart';
+import 'package:finora/data/models/category/category_model.dart';
+import 'package:finora/data/models/enum/enum.dart';
+import 'package:finora/features/categories/bloc/category_bloc.dart';
+import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
+import 'package:finora/shared/widgets/appbar.dart';
+import 'package:finora/shared/widgets/button.dart';
+import 'package:finora/shared/widgets/text_form_field.dart';
+import 'package:finora/shared/widgets/transaction_tile.dart';
 
 class AddCategoryScreen extends StatefulWidget {
   const AddCategoryScreen({super.key, this.category, this.initialType});
@@ -161,234 +161,242 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-            Text('Preview', style: _sectionLabelStyle(context)),
-            const SizedBox(height: MSizes.sm),
-            MTransactionTile(
-              icon: getCategoryIcon(iconSelected),
-              title: previewTitle,
-              showPriceDate: false,
-              iconBgColor: selectedColor,
-              onTap: null,
-            ),
-            const SizedBox(height: MSizes.spaceBtwSections),
-            MTextFormField(
-              controller: titleController,
-              label: 'Name',
-              hintText: 'e.g. Food, Travel',
-              prefixIcon: Icons.category_rounded,
-              autovalidateMode: AutovalidateMode.onUserInteraction,
-              validator: (value) {
-                final trimmed = value?.trim() ?? '';
-                if (trimmed.isEmpty) {
-                  return 'Please enter a category name';
-                }
-                final categoryState = context.read<CategoryBloc>().state;
-                final existingCategories = switch (categoryState) {
-                  CategoryLoaded(:final categories) => categories,
-                  CategorySuccess(:final categories) => categories,
-                  _ => <CategoryModel>[],
-                };
-                final isDuplicate = existingCategories.any((c) {
-                  if (widget.isEditing && c.cId == widget.category!.cId) {
-                    return false;
-                  }
-                  return c.type == selectedType &&
-                      c.title.trim().toLowerCase() == trimmed.toLowerCase();
-                });
-                if (isDuplicate) {
-                  return 'A ${selectedType.name} category with this name already exists';
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: MSizes.spaceBtwItems),
-            Text('Type', style: _sectionLabelStyle(context)),
-            if (_hasLinkedTransactions) ...[
-              const SizedBox(height: MSizes.xs),
-              Text(
-                'Type cannot be changed while transactions use this category.',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context)
-                          .textTheme
-                          .bodySmall
-                          ?.color
-                          ?.withValues(alpha: 0.7),
-                    ),
+              Text('Preview', style: _sectionLabelStyle(context)),
+              const SizedBox(height: MSizes.sm),
+              MTransactionTile(
+                icon: getCategoryIcon(iconSelected),
+                title: previewTitle,
+                showPriceDate: false,
+                iconBgColor: selectedColor,
+                onTap: null,
               ),
-            ],
-            const SizedBox(height: MSizes.sm),
-            Row(
-              children: [
-                Expanded(
-                  child: _TypeOption(
-                    label: 'Income',
-                    isSelected: selectedType == TransactionType.income,
-                    color: Colors.green,
-                    baseColor: isDark ? MColors.dark : MColors.light,
-                    onTap: _hasLinkedTransactions
-                        ? null
-                        : () {
-                            setState(() => selectedType = TransactionType.income);
-                            if (titleController.text.trim().isNotEmpty) {
-                              _formKey.currentState?.validate();
-                            }
-                          },
-                  ),
-                ),
-                const SizedBox(width: MSizes.sm),
-                Expanded(
-                  child: _TypeOption(
-                    label: 'Expense',
-                    isSelected: selectedType == TransactionType.expense,
-                    color: Colors.red,
-                    baseColor: isDark ? MColors.dark : MColors.light,
-                    onTap: _hasLinkedTransactions
-                        ? null
-                        : () {
-                            setState(() => selectedType = TransactionType.expense);
-                            if (titleController.text.trim().isNotEmpty) {
-                              _formKey.currentState?.validate();
-                            }
-                          },
-                  ),
+              const SizedBox(height: MSizes.spaceBtwSections),
+              MTextFormField(
+                controller: titleController,
+                label: 'Name',
+                hintText: 'e.g. Food, Travel',
+                prefixIcon: Icons.category_rounded,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                validator: (value) {
+                  final trimmed = value?.trim() ?? '';
+                  if (trimmed.isEmpty) {
+                    return 'Please enter a category name';
+                  }
+                  final categoryState = context.read<CategoryBloc>().state;
+                  final existingCategories = switch (categoryState) {
+                    CategoryLoaded(:final categories) => categories,
+                    CategorySuccess(:final categories) => categories,
+                    _ => <CategoryModel>[],
+                  };
+                  final isDuplicate = existingCategories.any((c) {
+                    if (widget.isEditing && c.cId == widget.category!.cId) {
+                      return false;
+                    }
+                    return c.type == selectedType &&
+                        c.title.trim().toLowerCase() == trimmed.toLowerCase();
+                  });
+                  if (isDuplicate) {
+                    return 'A ${selectedType.name} category with this name already exists';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: MSizes.spaceBtwItems),
+              Text('Type', style: _sectionLabelStyle(context)),
+              if (_hasLinkedTransactions) ...[
+                const SizedBox(height: MSizes.xs),
+                Text(
+                  'Type cannot be changed while transactions use this category.',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context)
+                            .textTheme
+                            .bodySmall
+                            ?.color
+                            ?.withValues(alpha: 0.7),
+                      ),
                 ),
               ],
-            ),
-            const SizedBox(height: MSizes.spaceBtwItems),
-            Text('Icon', style: _sectionLabelStyle(context)),
-            const SizedBox(height: MSizes.sm),
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 6,
-                mainAxisSpacing: MSizes.sm,
-                crossAxisSpacing: MSizes.sm,
-              ),
-              itemCount: categoryIcons.length,
-              itemBuilder: (context, index) {
-                final isSelected = iconSelected == index;
-
-                return GestureDetector(
-                  onTap: () => setState(() => iconSelected = index),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? selectedColor.withValues(alpha: 0.2)
-                          : Theme.of(context).colorScheme.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: isSelected ? selectedColor : Colors.transparent,
-                        width: 2,
-                      ),
-                    ),
-                    child: Center(
-                      child: FaIcon(
-                        categoryIcons[index],
-                        size: 20,
-                        color: isSelected
-                            ? selectedColor
-                            : Theme.of(context).colorScheme.onSurface,
-                      ),
+              const SizedBox(height: MSizes.sm),
+              Row(
+                children: [
+                  Expanded(
+                    child: _TypeOption(
+                      label: 'Income',
+                      isSelected: selectedType == TransactionType.income,
+                      color: Colors.green,
+                      baseColor: isDark ? MColors.dark : MColors.light,
+                      onTap: _hasLinkedTransactions
+                          ? null
+                          : () {
+                              setState(
+                                  () => selectedType = TransactionType.income);
+                              if (titleController.text.trim().isNotEmpty) {
+                                _formKey.currentState?.validate();
+                              }
+                            },
                     ),
                   ),
-                );
-              },
-            ),
-            const SizedBox(height: MSizes.spaceBtwItems),
-            Text('Color', style: _sectionLabelStyle(context)),
-            const SizedBox(height: MSizes.sm),
-            Wrap(
-              spacing: MSizes.sm,
-              runSpacing: MSizes.sm,
-              children: [
-                ...categoryColorSwatches.map((color) {
-                  final isSelected =
-                      selectedColor.toARGB32() == color.toARGB32();
+                  const SizedBox(width: MSizes.sm),
+                  Expanded(
+                    child: _TypeOption(
+                      label: 'Expense',
+                      isSelected: selectedType == TransactionType.expense,
+                      color: Colors.red,
+                      baseColor: isDark ? MColors.dark : MColors.light,
+                      onTap: _hasLinkedTransactions
+                          ? null
+                          : () {
+                              setState(
+                                  () => selectedType = TransactionType.expense);
+                              if (titleController.text.trim().isNotEmpty) {
+                                _formKey.currentState?.validate();
+                              }
+                            },
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: MSizes.spaceBtwItems),
+              Text('Icon', style: _sectionLabelStyle(context)),
+              const SizedBox(height: MSizes.sm),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 6,
+                  mainAxisSpacing: MSizes.sm,
+                  crossAxisSpacing: MSizes.sm,
+                ),
+                itemCount: categoryIcons.length,
+                itemBuilder: (context, index) {
+                  final isSelected = iconSelected == index;
 
                   return GestureDetector(
-                    onTap: () => setState(() => selectedColor = color),
+                    onTap: () => setState(() => iconSelected = index),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? selectedColor.withValues(alpha: 0.2)
+                            : Theme.of(context)
+                                .colorScheme
+                                .surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color:
+                              isSelected ? selectedColor : Colors.transparent,
+                          width: 2,
+                        ),
+                      ),
+                      child: Center(
+                        child: FaIcon(
+                          categoryIcons[index],
+                          size: 20,
+                          color: isSelected
+                              ? selectedColor
+                              : Theme.of(context).colorScheme.onSurface,
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: MSizes.spaceBtwItems),
+              Text('Color', style: _sectionLabelStyle(context)),
+              const SizedBox(height: MSizes.sm),
+              Wrap(
+                spacing: MSizes.sm,
+                runSpacing: MSizes.sm,
+                children: [
+                  ...categoryColorSwatches.map((color) {
+                    final isSelected =
+                        selectedColor.toARGB32() == color.toARGB32();
+
+                    return GestureDetector(
+                      onTap: () => setState(() => selectedColor = color),
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: color,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color:
+                                isSelected ? Colors.white : Colors.transparent,
+                            width: 3,
+                          ),
+                          boxShadow: isSelected
+                              ? [
+                                  BoxShadow(
+                                    color: color.withValues(alpha: 0.5),
+                                    blurRadius: 8,
+                                    spreadRadius: 1,
+                                  ),
+                                ]
+                              : null,
+                        ),
+                        child: isSelected
+                            ? const Icon(Icons.check,
+                                color: Colors.white, size: 18)
+                            : null,
+                      ),
+                    );
+                  }),
+                  GestureDetector(
+                    onTap: _openCustomColorPicker,
                     child: Container(
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
-                        color: color,
                         shape: BoxShape.circle,
-                        border: Border.all(
-                          color: isSelected ? Colors.white : Colors.transparent,
-                          width: 3,
+                        border: Border.all(color: Colors.grey.shade400),
+                        gradient: const LinearGradient(
+                          colors: [
+                            Colors.red,
+                            Colors.orange,
+                            Colors.green,
+                            Colors.blue,
+                          ],
                         ),
-                        boxShadow: isSelected
-                            ? [
-                                BoxShadow(
-                                  color: color.withValues(alpha: 0.5),
-                                  blurRadius: 8,
-                                  spreadRadius: 1,
-                                ),
-                              ]
-                            : null,
                       ),
-                      child: isSelected
-                          ? const Icon(Icons.check, color: Colors.white, size: 18)
-                          : null,
+                      child:
+                          const Icon(Icons.add, color: Colors.white, size: 18),
                     ),
-                  );
-                }),
-                GestureDetector(
-                  onTap: _openCustomColorPicker,
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.grey.shade400),
-                      gradient: const LinearGradient(
-                        colors: [
-                          Colors.red,
-                          Colors.orange,
-                          Colors.green,
-                          Colors.blue,
-                        ],
-                      ),
-                    ),
-                    child: const Icon(Icons.add, color: Colors.white, size: 18),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: MSizes.spaceBtwSections),
-            BlocListener<CategoryBloc, CategoryState>(
-              listener: (context, state) {
-                if (state is CategorySuccess) {
-                  if (widget.isEditing) {
-                    context.read<TransactionBloc>().add(LoadTransaction());
-                  }
-                  MHelperFunctions.showSnackBar(
-                    message: state.message,
-                    context: context,
-                    title: 'Success',
-                    bgColor: Colors.green,
-                    icon: Icons.check_circle,
-                  );
-                  Navigator.pop(context);
-                } else if (state is CategoryError) {
-                  setState(() => isCategoryLoading = false);
-                }
-              },
-              child: MButton(
-                onTap: isCategoryLoading ? null : _submit,
-                width: double.infinity,
-                height: 50,
-                btnTitle: isCategoryLoading
-                    ? widget.isEditing
-                        ? 'Updating...'
-                        : 'Adding...'
-                    : widget.isEditing
-                        ? 'Update category'
-                        : 'Add category',
+                ],
               ),
-            ),
-          ],
+              const SizedBox(height: MSizes.spaceBtwSections),
+              BlocListener<CategoryBloc, CategoryState>(
+                listener: (context, state) {
+                  if (state is CategorySuccess) {
+                    if (widget.isEditing) {
+                      context.read<TransactionBloc>().add(LoadTransaction());
+                    }
+                    MHelperFunctions.showSnackBar(
+                      message: state.message,
+                      context: context,
+                      title: 'Success',
+                      bgColor: Colors.green,
+                      icon: Icons.check_circle,
+                    );
+                    Navigator.pop(context);
+                  } else if (state is CategoryError) {
+                    setState(() => isCategoryLoading = false);
+                  }
+                },
+                child: MButton(
+                  onTap: isCategoryLoading ? null : _submit,
+                  width: double.infinity,
+                  height: 50,
+                  btnTitle: isCategoryLoading
+                      ? widget.isEditing
+                          ? 'Updating...'
+                          : 'Adding...'
+                      : widget.isEditing
+                          ? 'Update category'
+                          : 'Add category',
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -421,24 +429,24 @@ class _TypeOption extends StatelessWidget {
         child: Opacity(
           opacity: onTap == null ? 0.55 : 1,
           child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: BoxDecoration(
-            color: isSelected ? color.withValues(alpha: 0.15) : baseColor,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isSelected ? color : Colors.transparent,
-              width: 2,
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            decoration: BoxDecoration(
+              color: isSelected ? color.withValues(alpha: 0.15) : baseColor,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: isSelected ? color : Colors.transparent,
+                width: 2,
+              ),
             ),
-          ),
-          child: Center(
-            child: Text(
-              label,
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: isSelected ? color : null,
-                    fontWeight: FontWeight.w600,
-                  ),
+            child: Center(
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: isSelected ? color : null,
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
             ),
-          ),
           ),
         ),
       ),

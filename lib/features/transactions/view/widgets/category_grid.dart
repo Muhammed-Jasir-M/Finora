@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:money_tracker_app/core/constants/category_icons.dart';
-import 'package:money_tracker_app/core/constants/sizes.dart';
-import 'package:money_tracker_app/data/models/category/category_model.dart';
+import 'package:finora/core/constants/category_icons.dart';
+import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/data/models/category/category_model.dart';
 
 class CategoryGrid extends StatelessWidget {
   const CategoryGrid({

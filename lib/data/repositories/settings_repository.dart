@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:money_tracker_app/core/security/lock_service.dart';
-import 'package:money_tracker_app/data/datasources/settings_local_datasource.dart';
-import 'package:money_tracker_app/data/models/settings/app_settings.dart';
+import 'package:finora/core/security/lock_service.dart';
+import 'package:finora/data/datasources/settings_local_datasource.dart';
+import 'package:finora/data/models/settings/app_settings.dart';
 
 class SettingsRepository {
   SettingsRepository({

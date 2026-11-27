@@ -1,5 +1,5 @@
-import 'package:money_tracker_app/data/datasources/category_local_datasource.dart';
-import 'package:money_tracker_app/data/models/category/category_model.dart';
+import 'package:finora/data/datasources/category_local_datasource.dart';
+import 'package:finora/data/models/category/category_model.dart';
 
 class CategoryRepository {
   CategoryRepository({

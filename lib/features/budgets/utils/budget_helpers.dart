@@ -1,9 +1,9 @@
-import 'package:money_tracker_app/data/models/budget/budget_model.dart';
-import 'package:money_tracker_app/data/models/category/category_model.dart';
-import 'package:money_tracker_app/data/models/enum/enum.dart';
-import 'package:money_tracker_app/data/models/transaction/transaction_model.dart';
-import 'package:money_tracker_app/features/stats/utils/stats_helpers.dart';
-import 'package:money_tracker_app/features/transactions/utils/transaction_filters.dart';
+import 'package:finora/data/models/budget/budget_model.dart';
+import 'package:finora/data/models/category/category_model.dart';
+import 'package:finora/data/models/enum/enum.dart';
+import 'package:finora/data/models/transaction/transaction_model.dart';
+import 'package:finora/features/stats/utils/stats_helpers.dart';
+import 'package:finora/features/transactions/utils/transaction_filters.dart';
 
 class BudgetProgress {
   const BudgetProgress({
@@ -56,9 +56,10 @@ class BudgetHelpers {
   }) {
     if (budgets.isEmpty) return [];
 
-    final periodExpenses = StatsHelpers.filterByPeriod(transactions, periodFilters)
-        .where((t) => t.type == TransactionType.expense)
-        .toList();
+    final periodExpenses =
+        StatsHelpers.filterByPeriod(transactions, periodFilters)
+            .where((t) => t.type == TransactionType.expense)
+            .toList();
 
     final categoryMap = {
       for (final category in categories) category.cId: category,
@@ -122,6 +123,8 @@ class BudgetHelpers {
   }
 
   static List<BudgetProgress> alertsFrom(List<BudgetProgress> progress) {
-    return progress.where((item) => item.isNearLimit || item.isOverBudget).toList();
+    return progress
+        .where((item) => item.isNearLimit || item.isOverBudget)
+        .toList();
   }
 }

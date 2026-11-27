@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:money_tracker_app/core/constants/colors.dart';
-import 'package:money_tracker_app/core/constants/sizes.dart';
-import 'package:money_tracker_app/core/theme/appbar_theme.dart';
-import 'package:money_tracker_app/core/theme/text_theme.dart';
+import 'package:finora/core/constants/colors.dart';
+import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/core/theme/appbar_theme.dart';
+import 'package:finora/core/theme/text_theme.dart';
 
 class MAppTheme {
   MAppTheme._();
@@ -46,7 +46,8 @@ class MAppTheme {
       bodyColor: MColors.black,
       displayColor: MColors.black,
     ),
-    iconTheme: const IconThemeData(color: MColors.darkGrey, size: MSizes.iconMd),
+    iconTheme:
+        const IconThemeData(color: MColors.darkGrey, size: MSizes.iconMd),
     colorScheme: const ColorScheme.light(
       surface: MColors.bgLight,
       onSurface: MColors.black,

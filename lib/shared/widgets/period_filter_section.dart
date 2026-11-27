@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:money_tracker_app/core/constants/colors.dart';
-import 'package:money_tracker_app/core/constants/sizes.dart';
-import 'package:money_tracker_app/core/utils/helper_functions.dart';
-import 'package:money_tracker_app/features/transactions/utils/date_filter_pickers.dart';
-import 'package:money_tracker_app/features/transactions/utils/transaction_filters.dart';
+import 'package:finora/core/constants/colors.dart';
+import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/core/utils/helper_functions.dart';
+import 'package:finora/features/transactions/utils/date_filter_pickers.dart';
+import 'package:finora/features/transactions/utils/transaction_filters.dart';
 
 class PeriodFilterSection extends StatelessWidget {
   const PeriodFilterSection({
@@ -72,10 +72,11 @@ class PeriodFilterSection extends StatelessWidget {
           children: [
             Expanded(
               child: _PeriodChip(
-                label: filters.dateFilter == TransactionDateFilter.customMonth &&
-                        filters.customMonth != null
-                    ? DateFilterPickers.monthLabel(filters.customMonth!)
-                    : 'Custom month',
+                label:
+                    filters.dateFilter == TransactionDateFilter.customMonth &&
+                            filters.customMonth != null
+                        ? DateFilterPickers.monthLabel(filters.customMonth!)
+                        : 'Custom month',
                 selected:
                     filters.dateFilter == TransactionDateFilter.customMonth,
                 onTap: () async {
@@ -88,11 +89,12 @@ class PeriodFilterSection extends StatelessWidget {
             const SizedBox(width: MSizes.sm),
             Expanded(
               child: _PeriodChip(
-                label: filters.dateFilter == TransactionDateFilter.customRange &&
-                        filters.rangeStart != null &&
-                        filters.rangeEnd != null
-                    ? 'Custom range'
-                    : 'Custom range',
+                label:
+                    filters.dateFilter == TransactionDateFilter.customRange &&
+                            filters.rangeStart != null &&
+                            filters.rangeEnd != null
+                        ? 'Custom range'
+                        : 'Custom range',
                 selected:
                     filters.dateFilter == TransactionDateFilter.customRange,
                 onTap: () async {

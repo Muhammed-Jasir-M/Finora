@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:money_tracker_app/core/constants/colors.dart';
-import 'package:money_tracker_app/core/utils/helper_functions.dart';
+import 'package:finora/core/constants/colors.dart';
+import 'package:finora/core/utils/helper_functions.dart';
 
 class MBottomNavbar extends StatelessWidget {
   const MBottomNavbar({
@@ -97,8 +97,7 @@ class _NavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final selected = currentIndex == index;
     final isDark = MHelperFunctions.isDarkMode(context);
-    final inactiveColor =
-        isDark ? const Color(0xFF9E9E9E) : MColors.darkerGrey;
+    final inactiveColor = isDark ? const Color(0xFF9E9E9E) : MColors.darkerGrey;
 
     return Expanded(
       child: Material(

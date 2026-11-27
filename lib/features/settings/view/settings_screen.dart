@@ -2,31 +2,31 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:money_tracker_app/core/constants/app_branding.dart';
+import 'package:finora/core/constants/app_branding.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:money_tracker_app/core/backup/backup_service.dart';
-import 'package:money_tracker_app/core/constants/currencies.dart';
-import 'package:money_tracker_app/core/export/csv_export_service.dart';
-import 'package:money_tracker_app/core/export/monthly_report_service.dart';
-import 'package:money_tracker_app/core/security/lock_service.dart';
-import 'package:money_tracker_app/core/storage/receipt_storage.dart';
-import 'package:money_tracker_app/core/constants/colors.dart';
-import 'package:money_tracker_app/core/constants/sizes.dart';
-import 'package:money_tracker_app/core/utils/helper_functions.dart';
-import 'package:money_tracker_app/data/models/settings/app_settings.dart';
-import 'package:money_tracker_app/features/budgets/bloc/budget_bloc.dart';
-import 'package:money_tracker_app/features/budgets/view/manage_budgets_screen.dart';
-import 'package:money_tracker_app/features/categories/bloc/category_bloc.dart';
-import 'package:money_tracker_app/features/security/view/pin_entry_sheet.dart';
-import 'package:money_tracker_app/features/settings/bloc/settings_bloc.dart';
-import 'package:money_tracker_app/features/settings/view/manage_categories_screen.dart';
-import 'package:money_tracker_app/features/transactions/bloc/transaction_bloc.dart';
-import 'package:money_tracker_app/data/seed/sample_data_seeder.dart';
-import 'package:money_tracker_app/shared/widgets/appbar.dart';
-import 'package:money_tracker_app/shared/widgets/confirm_dialog.dart';
-import 'package:money_tracker_app/shared/widgets/empty_state.dart';
-import 'package:money_tracker_app/shared/widgets/month_picker_sheet.dart';
-import 'package:money_tracker_app/shared/widgets/text_form_field.dart';
+import 'package:finora/core/backup/backup_service.dart';
+import 'package:finora/core/constants/currencies.dart';
+import 'package:finora/core/export/csv_export_service.dart';
+import 'package:finora/core/export/monthly_report_service.dart';
+import 'package:finora/core/security/lock_service.dart';
+import 'package:finora/core/storage/receipt_storage.dart';
+import 'package:finora/core/constants/colors.dart';
+import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/core/utils/helper_functions.dart';
+import 'package:finora/data/models/settings/app_settings.dart';
+import 'package:finora/features/budgets/bloc/budget_bloc.dart';
+import 'package:finora/features/budgets/view/manage_budgets_screen.dart';
+import 'package:finora/features/categories/bloc/category_bloc.dart';
+import 'package:finora/features/security/view/pin_entry_sheet.dart';
+import 'package:finora/features/settings/bloc/settings_bloc.dart';
+import 'package:finora/features/settings/view/manage_categories_screen.dart';
+import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
+import 'package:finora/data/seed/sample_data_seeder.dart';
+import 'package:finora/shared/widgets/appbar.dart';
+import 'package:finora/shared/widgets/confirm_dialog.dart';
+import 'package:finora/shared/widgets/empty_state.dart';
+import 'package:finora/shared/widgets/month_picker_sheet.dart';
+import 'package:finora/shared/widgets/text_form_field.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -269,7 +269,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   title: const Text('PDF Document',
                       style: TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: const Text('Formatted summary with category tables'),
+                  subtitle:
+                      const Text('Formatted summary with category tables'),
                   trailing: const Icon(Icons.chevron_right),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -739,9 +740,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _sendFeedback() async {
     final String email = 'jasirmm307@gmail.com';
-    final String subject = Uri.encodeComponent('Finora App Feedback (v${AppBranding.version})');
-    final String body = Uri.encodeComponent('Here is my feedback for Finora:\n\n');
-    final Uri emailLaunchUri = Uri.parse('mailto:$email?subject=$subject&body=$body');
+    final String subject =
+        Uri.encodeComponent('Finora App Feedback (v${AppBranding.version})');
+    final String body =
+        Uri.encodeComponent('Here is my feedback for Finora:\n\n');
+    final Uri emailLaunchUri =
+        Uri.parse('mailto:$email?subject=$subject&body=$body');
 
     try {
       final success = await launchUrl(
@@ -753,7 +757,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         MHelperFunctions.showErrorSnackBar(
           context,
           title: 'Could not send email',
-          message: 'Please email your feedback directly to jasirmm307@gmail.com',
+          message:
+              'Please email your feedback directly to jasirmm307@gmail.com',
         );
       }
     } catch (e) {
@@ -761,7 +766,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       MHelperFunctions.showErrorSnackBar(
         context,
         title: 'Error opening email',
-        message: 'No email client configured. Please email jasirmm307@gmail.com',
+        message:
+            'No email client configured. Please email jasirmm307@gmail.com',
       );
     }
   }
@@ -860,340 +866,347 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Scaffold(
       appBar: tabScreenAppBar(context, title: 'Settings'),
       body: BlocBuilder<SettingsBloc, SettingsState>(
-      builder: (context, state) {
-        if (state is SettingsLoading || state is SettingsInitial) {
-          return const Center(child: CircularProgressIndicator());
-        }
+        builder: (context, state) {
+          if (state is SettingsLoading || state is SettingsInitial) {
+            return const Center(child: CircularProgressIndicator());
+          }
 
-        if (state is SettingsError) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(MSizes.defaultSpace),
-              child: MEmptyState(
-                icon: Icons.error_outline,
-                title: 'Could not load settings',
-                subtitle: state.message,
-                actionLabel: 'Try again',
-                onAction: () {
-                  context.read<SettingsBloc>().add(LoadSettings());
-                },
+          if (state is SettingsError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(MSizes.defaultSpace),
+                child: MEmptyState(
+                  icon: Icons.error_outline,
+                  title: 'Could not load settings',
+                  subtitle: state.message,
+                  actionLabel: 'Try again',
+                  onAction: () {
+                    context.read<SettingsBloc>().add(LoadSettings());
+                  },
+                ),
               ),
-            ),
-          );
-        }
+            );
+          }
 
-        final settings = (state as SettingsLoaded).settings;
-        final isDark = MHelperFunctions.isDarkMode(context);
-        _syncNameField(settings.userName);
+          final settings = (state as SettingsLoaded).settings;
+          final isDark = MHelperFunctions.isDarkMode(context);
+          _syncNameField(settings.userName);
 
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(
-            MSizes.defaultSpace,
-            MSizes.sm,
-            MSizes.defaultSpace,
-            MSizes.lg,
-          ),
-          children: [
-            _SettingsSectionCard(
-              isDark: isDark,
-              title: 'Profile',
-              child: _buildProfileSection(settings),
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(
+              MSizes.defaultSpace,
+              MSizes.sm,
+              MSizes.defaultSpace,
+              MSizes.lg,
             ),
-            const SizedBox(height: MSizes.md),
-            _SettingsSectionCard(
-              isDark: isDark,
-              title: 'Appearance',
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Theme',
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                  ),
-                  const SizedBox(height: MSizes.sm),
-                  SegmentedButton<ThemeMode>(
-                    style: ButtonStyle(
-                      side: WidgetStatePropertyAll(
-                        BorderSide(
-                          color: isDark
-                              ? MColors.outline.withValues(alpha: 0.30)
-                              : MColors.outline.withValues(alpha: 0.45),
-                          width: 1.2,
-                        ),
-                      ),
-                      shape: WidgetStatePropertyAll(
-                        RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      backgroundColor:
-                          WidgetStateProperty.resolveWith((states) {
-                        if (states.contains(WidgetState.selected)) {
-                          return MColors.primary.withValues(alpha: 0.18);
-                        }
-                        return Colors.transparent;
-                      }),
+            children: [
+              _SettingsSectionCard(
+                isDark: isDark,
+                title: 'Profile',
+                child: _buildProfileSection(settings),
+              ),
+              const SizedBox(height: MSizes.md),
+              _SettingsSectionCard(
+                isDark: isDark,
+                title: 'Appearance',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Theme',
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
                     ),
-                    segments: [
-                      ButtonSegment(
-                        value: ThemeMode.system,
-                        label: const Text('System'),
-                        icon: Icon(Icons.brightness_auto, color: MColors.primary),
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.light,
-                        label: const Text('Light'),
-                        icon: Icon(Icons.light_mode, color: MColors.primary),
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.dark,
-                        label: const Text('Dark'),
-                        icon: Icon(Icons.dark_mode, color: MColors.primary),
-                      ),
-                    ],
-                    selected: {settings.themeMode},
-                    onSelectionChanged: (selection) {
-                      context
-                          .read<SettingsBloc>()
-                          .add(UpdateThemeMode(selection.first));
-                    },
-                  ),
-                  const SizedBox(height: MSizes.md),
-                  Text(
-                    'Currency',
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                  ),
-                  const SizedBox(height: MSizes.sm),
-                  Wrap(
-                    spacing: MSizes.sm,
-                    runSpacing: MSizes.sm,
-                    children: CurrencyOptions.symbols.map((symbol) {
-                      final selected = settings.currencySymbol == symbol;
-                      return ChoiceChip(
-                        label: Text(
-                          symbol,
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight:
-                                selected ? FontWeight.bold : FontWeight.w500,
+                    const SizedBox(height: MSizes.sm),
+                    SegmentedButton<ThemeMode>(
+                      style: ButtonStyle(
+                        side: WidgetStatePropertyAll(
+                          BorderSide(
+                            color: isDark
+                                ? MColors.outline.withValues(alpha: 0.30)
+                                : MColors.outline.withValues(alpha: 0.45),
+                            width: 1.2,
                           ),
                         ),
-                        selected: selected,
-                        onSelected: (_) {
-                          context
-                              .read<SettingsBloc>()
-                              .add(UpdateCurrencySymbol(symbol));
-                        },
-                        selectedColor: MColors.primary.withValues(alpha: 0.2),
-                        side: BorderSide(
-                          color: selected
-                              ? MColors.primary
-                              : (isDark
-                                  ? MColors.outline.withValues(alpha: 0.25)
-                                  : MColors.outline.withValues(alpha: 0.45)),
-                          width: selected ? 1.5 : 1.0,
+                        shape: WidgetStatePropertyAll(
+                          RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
-                      );
-                    }).toList(),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: MSizes.md),
-            _SettingsSectionCard(
-              isDark: isDark,
-              title: 'Manage',
-              child: Column(
-                children: [
-                  _SettingsTile(
-                    icon: Icons.category_outlined,
-                    title: 'Manage categories',
-                    subtitle: 'Add, edit, or delete income and expense categories',
-                    onTap: () {
-                      MHelperFunctions.navigateToScreen(
-                        context,
-                        const ManageCategoriesScreen(),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: MSizes.sm),
-                  _SettingsTile(
-                    icon: Icons.account_balance_wallet_outlined,
-                    title: 'Manage budgets',
-                    subtitle: 'Set monthly limits for expenses and categories',
-                    onTap: () {
-                      MHelperFunctions.navigateToScreen(
-                        context,
-                        const ManageBudgetsScreen(),
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: MSizes.md),
-            _SettingsSectionCard(
-              isDark: isDark,
-              title: 'Security',
-              child: Column(
-                children: [
-                  _SettingsSwitchTile(
-                    icon: Icons.lock_outline,
-                    title: 'App lock',
-                    subtitle: settings.lockEnabled
-                        ? 'Require PIN when opening the app'
-                        : 'Protect the app with a 4-digit PIN',
-                    value: settings.lockEnabled,
-                    onChanged: (value) => _onLockToggle(value, settings),
-                  ),
-                  const SizedBox(height: MSizes.sm),
-                  _SettingsSwitchTile(
-                    icon: Icons.fingerprint,
-                    title: 'Biometric unlock',
-                    subtitle: _biometricSubtitle(settings),
-                    value: settings.useBiometric,
-                    onChanged: settings.lockEnabled && _biometricAvailable == true
-                        ? (value) => _onBiometricToggle(value, settings)
-                        : null,
-                  ),
-                  if (settings.lockEnabled) ...[
+                        backgroundColor:
+                            WidgetStateProperty.resolveWith((states) {
+                          if (states.contains(WidgetState.selected)) {
+                            return MColors.primary.withValues(alpha: 0.18);
+                          }
+                          return Colors.transparent;
+                        }),
+                      ),
+                      segments: [
+                        ButtonSegment(
+                          value: ThemeMode.system,
+                          label: const Text('System'),
+                          icon: Icon(Icons.brightness_auto,
+                              color: MColors.primary),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.light,
+                          label: const Text('Light'),
+                          icon: Icon(Icons.light_mode, color: MColors.primary),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.dark,
+                          label: const Text('Dark'),
+                          icon: Icon(Icons.dark_mode, color: MColors.primary),
+                        ),
+                      ],
+                      selected: {settings.themeMode},
+                      onSelectionChanged: (selection) {
+                        context
+                            .read<SettingsBloc>()
+                            .add(UpdateThemeMode(selection.first));
+                      },
+                    ),
+                    const SizedBox(height: MSizes.md),
+                    Text(
+                      'Currency',
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
                     const SizedBox(height: MSizes.sm),
-                    _SettingsTile(
-                      icon: Icons.pin_outlined,
-                      title: 'Change PIN',
-                      subtitle: 'Update your 4-digit unlock PIN',
-                      onTap: () => _changePin(settings),
+                    Wrap(
+                      spacing: MSizes.sm,
+                      runSpacing: MSizes.sm,
+                      children: CurrencyOptions.symbols.map((symbol) {
+                        final selected = settings.currencySymbol == symbol;
+                        return ChoiceChip(
+                          label: Text(
+                            symbol,
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight:
+                                  selected ? FontWeight.bold : FontWeight.w500,
+                            ),
+                          ),
+                          selected: selected,
+                          onSelected: (_) {
+                            context
+                                .read<SettingsBloc>()
+                                .add(UpdateCurrencySymbol(symbol));
+                          },
+                          selectedColor: MColors.primary.withValues(alpha: 0.2),
+                          side: BorderSide(
+                            color: selected
+                                ? MColors.primary
+                                : (isDark
+                                    ? MColors.outline.withValues(alpha: 0.25)
+                                    : MColors.outline.withValues(alpha: 0.45)),
+                            width: selected ? 1.5 : 1.0,
+                          ),
+                        );
+                      }).toList(),
                     ),
                   ],
-                ],
+                ),
               ),
-            ),
-            const SizedBox(height: MSizes.md),
-            _SettingsSectionCard(
-              isDark: isDark,
-              title: 'Backup & restore',
-              child: Column(
-                children: [
-                  _SettingsTile(
-                    icon: Icons.folder_zip_outlined,
-                    title: 'Export backup',
-                    subtitle: _isBackupBusy
-                        ? 'Please wait...'
-                        : 'ZIP file with data.json and photo files',
-                    onTap: _isBackupBusy ? null : _exportBackup,
-                  ),
-                  const SizedBox(height: MSizes.sm),
-                  _SettingsTile(
-                    icon: Icons.restore_outlined,
-                    title: 'Restore backup',
-                    subtitle: 'Replace current data from a .zip or .json backup',
-                    onTap: _isBackupBusy ? null : _restoreBackup,
-                  ),
-                  const SizedBox(height: MSizes.sm),
-                  _SettingsTile(
-                    icon: Icons.table_chart_outlined,
-                    title: 'Export all transactions (CSV)',
-                    subtitle: _isExportBusy
-                        ? 'Please wait...'
-                        : 'Full spreadsheet export for Excel or Google Sheets',
-                    onTap: _isExportBusy || _isBackupBusy || _isReportBusy
-                        ? null
-                        : () => _exportCsv(settings),
-                  ),
-                  const SizedBox(height: MSizes.sm),
-                  _SettingsTile(
-                    icon: Icons.picture_as_pdf_outlined,
-                    title: 'Monthly report (CSV + PDF)',
-                    subtitle: _isReportBusy
-                        ? 'Please wait...'
-                        : 'Pick a month and share income, expense, and transactions',
-                    onTap: _isExportBusy || _isBackupBusy || _isReportBusy
-                        ? null
-                        : () => _exportMonthlyReport(settings),
-                  ),
-                ],
+              const SizedBox(height: MSizes.md),
+              _SettingsSectionCard(
+                isDark: isDark,
+                title: 'Manage',
+                child: Column(
+                  children: [
+                    _SettingsTile(
+                      icon: Icons.category_outlined,
+                      title: 'Manage categories',
+                      subtitle:
+                          'Add, edit, or delete income and expense categories',
+                      onTap: () {
+                        MHelperFunctions.navigateToScreen(
+                          context,
+                          const ManageCategoriesScreen(),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: MSizes.sm),
+                    _SettingsTile(
+                      icon: Icons.account_balance_wallet_outlined,
+                      title: 'Manage budgets',
+                      subtitle:
+                          'Set monthly limits for expenses and categories',
+                      onTap: () {
+                        MHelperFunctions.navigateToScreen(
+                          context,
+                          const ManageBudgetsScreen(),
+                        );
+                      },
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: MSizes.md),
-            _SettingsSectionCard(
-              isDark: isDark,
-              title: 'Clear & reset',
-              child: Column(
-                children: [
-                  _SettingsTile(
-                    icon: Icons.playlist_add_check_outlined,
-                    title: 'Load sample data',
-                    subtitle: 'Load mock transactions and budgets for screenshots/testing',
-                    onTap: _loadSampleData,
-                  ),
-                  const SizedBox(height: MSizes.sm),
-                  _SettingsTile(
-                    icon: Icons.receipt_long_outlined,
-                    title: 'Clear transactions',
-                    subtitle: 'Remove all transactions only',
-                    onTap: _clearTransactions,
-                  ),
-                  const SizedBox(height: MSizes.sm),
-                  _SettingsTile(
-                    icon: Icons.folder_off_outlined,
-                    title: 'Clear categories',
-                    subtitle: 'Remove all categories only',
-                    onTap: _clearCategories,
-                  ),
-                  const SizedBox(height: MSizes.sm),
-                  _SettingsTile(
-                    icon: Icons.account_balance_wallet_outlined,
-                    title: 'Clear budgets',
-                    subtitle: 'Remove all monthly spending limits',
-                    onTap: _clearBudgets,
-                  ),
-                  const SizedBox(height: MSizes.sm),
-                  _SettingsTile(
-                    icon: Icons.delete_forever_outlined,
-                    title: 'Reset all data',
-                    subtitle: 'Delete everything and restore defaults',
-                    onTap: _resetAllData,
-                    destructive: true,
-                  ),
-                ],
+              const SizedBox(height: MSizes.md),
+              _SettingsSectionCard(
+                isDark: isDark,
+                title: 'Security',
+                child: Column(
+                  children: [
+                    _SettingsSwitchTile(
+                      icon: Icons.lock_outline,
+                      title: 'App lock',
+                      subtitle: settings.lockEnabled
+                          ? 'Require PIN when opening the app'
+                          : 'Protect the app with a 4-digit PIN',
+                      value: settings.lockEnabled,
+                      onChanged: (value) => _onLockToggle(value, settings),
+                    ),
+                    const SizedBox(height: MSizes.sm),
+                    _SettingsSwitchTile(
+                      icon: Icons.fingerprint,
+                      title: 'Biometric unlock',
+                      subtitle: _biometricSubtitle(settings),
+                      value: settings.useBiometric,
+                      onChanged:
+                          settings.lockEnabled && _biometricAvailable == true
+                              ? (value) => _onBiometricToggle(value, settings)
+                              : null,
+                    ),
+                    if (settings.lockEnabled) ...[
+                      const SizedBox(height: MSizes.sm),
+                      _SettingsTile(
+                        icon: Icons.pin_outlined,
+                        title: 'Change PIN',
+                        subtitle: 'Update your 4-digit unlock PIN',
+                        onTap: () => _changePin(settings),
+                      ),
+                    ],
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: MSizes.md),
-            _SettingsSectionCard(
-              isDark: isDark,
-              title: 'About',
-              child: Column(
-                children: [
-                  _SettingsTile(
-                    icon: Icons.offline_bolt_outlined,
-                    title: 'Offline & private',
-                    subtitle:
-                        'All data stays on your device. No account or cloud sync.',
-                  ),
-                  const SizedBox(height: MSizes.sm),
-                  _SettingsTile(
-                    icon: Icons.feedback_outlined,
-                    title: 'Send feedback',
-                    subtitle: 'Report bugs or request features via email',
-                    onTap: _sendFeedback,
-                  ),
-                  const SizedBox(height: MSizes.sm),
-                  _SettingsTile(
-                    icon: Icons.info_outline,
-                    title: 'Version',
-                    subtitle: '${AppBranding.version} · ${AppBranding.applicationId}',
-                  ),
-                ],
+              const SizedBox(height: MSizes.md),
+              _SettingsSectionCard(
+                isDark: isDark,
+                title: 'Backup & restore',
+                child: Column(
+                  children: [
+                    _SettingsTile(
+                      icon: Icons.folder_zip_outlined,
+                      title: 'Export backup',
+                      subtitle: _isBackupBusy
+                          ? 'Please wait...'
+                          : 'ZIP file with data.json and photo files',
+                      onTap: _isBackupBusy ? null : _exportBackup,
+                    ),
+                    const SizedBox(height: MSizes.sm),
+                    _SettingsTile(
+                      icon: Icons.restore_outlined,
+                      title: 'Restore backup',
+                      subtitle:
+                          'Replace current data from a .zip or .json backup',
+                      onTap: _isBackupBusy ? null : _restoreBackup,
+                    ),
+                    const SizedBox(height: MSizes.sm),
+                    _SettingsTile(
+                      icon: Icons.table_chart_outlined,
+                      title: 'Export all transactions (CSV)',
+                      subtitle: _isExportBusy
+                          ? 'Please wait...'
+                          : 'Full spreadsheet export for Excel or Google Sheets',
+                      onTap: _isExportBusy || _isBackupBusy || _isReportBusy
+                          ? null
+                          : () => _exportCsv(settings),
+                    ),
+                    const SizedBox(height: MSizes.sm),
+                    _SettingsTile(
+                      icon: Icons.picture_as_pdf_outlined,
+                      title: 'Monthly report (CSV + PDF)',
+                      subtitle: _isReportBusy
+                          ? 'Please wait...'
+                          : 'Pick a month and share income, expense, and transactions',
+                      onTap: _isExportBusy || _isBackupBusy || _isReportBusy
+                          ? null
+                          : () => _exportMonthlyReport(settings),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
-        );
-      },
-    ),
+              const SizedBox(height: MSizes.md),
+              _SettingsSectionCard(
+                isDark: isDark,
+                title: 'Clear & reset',
+                child: Column(
+                  children: [
+                    _SettingsTile(
+                      icon: Icons.playlist_add_check_outlined,
+                      title: 'Load sample data',
+                      subtitle:
+                          'Load mock transactions and budgets for screenshots/testing',
+                      onTap: _loadSampleData,
+                    ),
+                    const SizedBox(height: MSizes.sm),
+                    _SettingsTile(
+                      icon: Icons.receipt_long_outlined,
+                      title: 'Clear transactions',
+                      subtitle: 'Remove all transactions only',
+                      onTap: _clearTransactions,
+                    ),
+                    const SizedBox(height: MSizes.sm),
+                    _SettingsTile(
+                      icon: Icons.folder_off_outlined,
+                      title: 'Clear categories',
+                      subtitle: 'Remove all categories only',
+                      onTap: _clearCategories,
+                    ),
+                    const SizedBox(height: MSizes.sm),
+                    _SettingsTile(
+                      icon: Icons.account_balance_wallet_outlined,
+                      title: 'Clear budgets',
+                      subtitle: 'Remove all monthly spending limits',
+                      onTap: _clearBudgets,
+                    ),
+                    const SizedBox(height: MSizes.sm),
+                    _SettingsTile(
+                      icon: Icons.delete_forever_outlined,
+                      title: 'Reset all data',
+                      subtitle: 'Delete everything and restore defaults',
+                      onTap: _resetAllData,
+                      destructive: true,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: MSizes.md),
+              _SettingsSectionCard(
+                isDark: isDark,
+                title: 'About',
+                child: Column(
+                  children: [
+                    _SettingsTile(
+                      icon: Icons.offline_bolt_outlined,
+                      title: 'Offline & private',
+                      subtitle:
+                          'All data stays on your device. No account or cloud sync.',
+                    ),
+                    const SizedBox(height: MSizes.sm),
+                    _SettingsTile(
+                      icon: Icons.feedback_outlined,
+                      title: 'Send feedback',
+                      subtitle: 'Report bugs or request features via email',
+                      onTap: _sendFeedback,
+                    ),
+                    const SizedBox(height: MSizes.sm),
+                    _SettingsTile(
+                      icon: Icons.info_outline,
+                      title: 'Version',
+                      subtitle:
+                          '${AppBranding.version} · ${AppBranding.applicationId}',
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

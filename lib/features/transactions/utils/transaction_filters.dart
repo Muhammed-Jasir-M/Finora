@@ -1,6 +1,6 @@
-import 'package:money_tracker_app/data/models/category/category_model.dart';
-import 'package:money_tracker_app/data/models/enum/enum.dart';
-import 'package:money_tracker_app/data/models/transaction/transaction_model.dart';
+import 'package:finora/data/models/category/category_model.dart';
+import 'package:finora/data/models/enum/enum.dart';
+import 'package:finora/data/models/transaction/transaction_model.dart';
 
 enum TransactionDateFilter {
   all,
@@ -58,8 +58,7 @@ class TransactionFilters {
       type: clearType ? null : (type ?? this.type),
       category: clearCategory ? null : (category ?? this.category),
       dateFilter: dateFilter ?? this.dateFilter,
-      customMonth:
-          clearCustomMonth ? null : (customMonth ?? this.customMonth),
+      customMonth: clearCustomMonth ? null : (customMonth ?? this.customMonth),
       rangeStart: clearRange ? null : (rangeStart ?? this.rangeStart),
       rangeEnd: clearRange ? null : (rangeEnd ?? this.rangeEnd),
       sortOrder: sortOrder ?? this.sortOrder,
@@ -127,11 +126,10 @@ class TransactionFilters {
       TransactionDateFilter.customMonth => customMonth != null &&
           dateTime.year == customMonth!.year &&
           dateTime.month == customMonth!.month,
-      TransactionDateFilter.customRange =>
-        rangeStart != null &&
-            rangeEnd != null &&
-            !_isBeforeDay(dateTime, rangeStart!) &&
-            !_isAfterDay(dateTime, rangeEnd!),
+      TransactionDateFilter.customRange => rangeStart != null &&
+          rangeEnd != null &&
+          !_isBeforeDay(dateTime, rangeStart!) &&
+          !_isAfterDay(dateTime, rangeEnd!),
     };
   }
 
@@ -160,8 +158,9 @@ class TransactionFilters {
         sorted.sort((a, b) => a.amount.compareTo(b.amount));
       case TransactionSortOrder.categoryAsc:
         sorted.sort((a, b) {
-          final byCategory =
-              a.category.title.toLowerCase().compareTo(b.category.title.toLowerCase());
+          final byCategory = a.category.title
+              .toLowerCase()
+              .compareTo(b.category.title.toLowerCase());
           if (byCategory != 0) return byCategory;
           return b.dateTime.compareTo(a.dateTime);
         });

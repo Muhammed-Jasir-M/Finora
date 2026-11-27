@@ -171,11 +171,11 @@ Before introducing any new Hive model, inspect this table to prevent type ID col
 ## 7. Modular Rules Reference
 
 For detailed standards on specific subsystems, consult the modular rule files:
-- [Architecture & Layer Organization](file:///.agent/rules/architecture.md)
-- [Flutter & Dart Coding Standards](file:///.agent/rules/flutter-standards.md)
-- [BLoC & State Management Standards](file:///.agent/rules/bloc-standards.md)
-- [Hive Local Database Standards](file:///.agent/rules/hive-standards.md)
-- [UI & Reusable Widget Standards](file:///.agent/rules/ui-standards.md)
+- [Architecture & Layer Organization](.agent/rules/architecture.md)
+- [Flutter & Dart Coding Standards](.agent/rules/flutter-standards.md)
+- [BLoC & State Management Standards](.agent/rules/bloc-standards.md)
+- [Hive Local Database Standards](.agent/rules/hive-standards.md)
+- [UI & Reusable Widget Standards](.agent/rules/ui-standards.md)
 
 ---
 

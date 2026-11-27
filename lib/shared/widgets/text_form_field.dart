@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:money_tracker_app/core/constants/colors.dart';
-import 'package:money_tracker_app/core/constants/sizes.dart';
-import 'package:money_tracker_app/core/utils/helper_functions.dart';
+import 'package:finora/core/constants/colors.dart';
+import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/core/utils/helper_functions.dart';
 
 class MTextFormField extends StatelessWidget {
   const MTextFormField({
@@ -65,8 +65,9 @@ class MTextFormField extends StatelessWidget {
       readOnly: readOnly,
       controller: controller,
       keyboardType: keyboardType,
-      textAlignVertical:
-          (maxLines ?? 1) > 1 ? TextAlignVertical.top : TextAlignVertical.center,
+      textAlignVertical: (maxLines ?? 1) > 1
+          ? TextAlignVertical.top
+          : TextAlignVertical.center,
       textAlign: textAlign,
       style: style,
       onChanged: onChanged,

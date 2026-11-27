@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:money_tracker_app/core/constants/app_branding.dart';
-import 'package:money_tracker_app/core/currency/currency_scope.dart';
-import 'package:money_tracker_app/core/security/lock_gate.dart';
-import 'package:money_tracker_app/core/theme/theme.dart';
-import 'package:money_tracker_app/features/onboarding/view/onboarding_screen.dart';
-import 'package:money_tracker_app/features/settings/bloc/settings_bloc.dart';
-import 'package:money_tracker_app/features/shell/view/main_screen.dart';
+import 'package:finora/core/constants/app_branding.dart';
+import 'package:finora/core/currency/currency_scope.dart';
+import 'package:finora/core/security/lock_gate.dart';
+import 'package:finora/core/theme/theme.dart';
+import 'package:finora/features/onboarding/view/onboarding_screen.dart';
+import 'package:finora/features/settings/bloc/settings_bloc.dart';
+import 'package:finora/features/shell/view/main_screen.dart';
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -35,9 +35,7 @@ class MyApp extends StatelessWidget {
               ),
             );
           },
-          home: showOnboarding
-              ? const OnboardingScreen()
-              : const MainScreen(),
+          home: showOnboarding ? const OnboardingScreen() : const MainScreen(),
         );
       },
     );

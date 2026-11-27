@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:money_tracker_app/core/constants/colors.dart';
+import 'package:finora/core/constants/colors.dart';
 
 class MSectionHeading extends StatelessWidget {
   const MSectionHeading({

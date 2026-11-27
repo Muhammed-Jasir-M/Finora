@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:money_tracker_app/core/constants/category_icons.dart';
-import 'package:money_tracker_app/core/constants/colors.dart';
-import 'package:money_tracker_app/core/constants/sizes.dart';
-import 'package:money_tracker_app/core/currency/currency_scope.dart';
-import 'package:money_tracker_app/core/utils/helper_functions.dart';
-import 'package:money_tracker_app/core/utils/money_format.dart';
-import 'package:money_tracker_app/features/budgets/utils/budget_helpers.dart';
-import 'package:money_tracker_app/features/budgets/view/manage_budgets_screen.dart';
-import 'package:money_tracker_app/shared/widgets/section_heading.dart';
+import 'package:finora/core/constants/category_icons.dart';
+import 'package:finora/core/constants/colors.dart';
+import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/core/currency/currency_scope.dart';
+import 'package:finora/core/utils/helper_functions.dart';
+import 'package:finora/core/utils/money_format.dart';
+import 'package:finora/features/budgets/utils/budget_helpers.dart';
+import 'package:finora/features/budgets/view/manage_budgets_screen.dart';
+import 'package:finora/shared/widgets/section_heading.dart';
 
 class BudgetProgressSection extends StatelessWidget {
   const BudgetProgressSection({
@@ -132,8 +132,7 @@ class _BudgetProgressTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final progressValue =
-        (item.percent / 100).clamp(0.0, 1.0).toDouble();
+    final progressValue = (item.percent / 100).clamp(0.0, 1.0).toDouble();
     final barColor = _progressColor(context);
 
     return Column(

@@ -1,6 +1,6 @@
-import 'package:money_tracker_app/data/datasources/transaction_local_datasource.dart';
-import 'package:money_tracker_app/data/models/category/category_model.dart';
-import 'package:money_tracker_app/data/models/transaction/transaction_model.dart';
+import 'package:finora/data/datasources/transaction_local_datasource.dart';
+import 'package:finora/data/models/category/category_model.dart';
+import 'package:finora/data/models/transaction/transaction_model.dart';
 
 class TransactionRepository {
   TransactionRepository({

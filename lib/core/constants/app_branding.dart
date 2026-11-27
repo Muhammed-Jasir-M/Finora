@@ -1,4 +1,4 @@
-/// User-visible app branding. Dart package name stays `money_tracker_app`.
+/// User-visible app branding and package metadata for Finora.
 class AppBranding {
   AppBranding._();
 

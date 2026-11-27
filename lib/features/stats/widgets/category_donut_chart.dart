@@ -1,8 +1,8 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:money_tracker_app/core/currency/currency_scope.dart';
-import 'package:money_tracker_app/core/utils/money_format.dart';
-import 'package:money_tracker_app/features/stats/utils/stats_helpers.dart';
+import 'package:finora/core/currency/currency_scope.dart';
+import 'package:finora/core/utils/money_format.dart';
+import 'package:finora/features/stats/utils/stats_helpers.dart';
 
 class CategoryDonutChart extends StatelessWidget {
   const CategoryDonutChart({
@@ -68,16 +68,14 @@ class CategoryDonutChart extends StatelessWidget {
                         children: [
                           Text(
                             'Total',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
-                                ?.copyWith(
-                                  color: Theme.of(context)
-                                      .textTheme
-                                      .bodySmall
-                                      ?.color
-                                      ?.withValues(alpha: 0.7),
-                                ),
+                            style:
+                                Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      color: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.color
+                                          ?.withValues(alpha: 0.7),
+                                    ),
                           ),
                           const SizedBox(height: 2),
                           Text(

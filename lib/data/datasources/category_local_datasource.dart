@@ -1,5 +1,5 @@
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:money_tracker_app/data/models/category/category_model.dart';
+import 'package:finora/data/models/category/category_model.dart';
 
 class CategoryLocalDatasource {
   CategoryLocalDatasource({required Box<CategoryModel> box}) : _box = box;

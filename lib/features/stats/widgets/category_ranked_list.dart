@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:money_tracker_app/core/currency/currency_scope.dart';
-import 'package:money_tracker_app/core/constants/sizes.dart';
-import 'package:money_tracker_app/core/utils/money_format.dart';
-import 'package:money_tracker_app/features/stats/utils/stats_helpers.dart';
+import 'package:finora/core/currency/currency_scope.dart';
+import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/core/utils/money_format.dart';
+import 'package:finora/features/stats/utils/stats_helpers.dart';
 
 class CategoryRankedList extends StatelessWidget {
   const CategoryRankedList({

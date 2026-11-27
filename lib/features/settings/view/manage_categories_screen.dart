@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:money_tracker_app/core/constants/category_icons.dart';
-import 'package:money_tracker_app/core/constants/sizes.dart';
-import 'package:money_tracker_app/core/utils/helper_functions.dart';
-import 'package:money_tracker_app/data/models/category/category_model.dart';
-import 'package:money_tracker_app/data/models/enum/enum.dart';
-import 'package:money_tracker_app/features/categories/bloc/category_bloc.dart';
-import 'package:money_tracker_app/features/categories/view/add_category_screen.dart';
-import 'package:money_tracker_app/features/shell/models/transactions_navigation_request.dart';
-import 'package:money_tracker_app/features/transactions/utils/transaction_filters.dart';
-import 'package:money_tracker_app/features/transactions/view/transactions_screen.dart';
-import 'package:money_tracker_app/shared/widgets/appbar.dart';
-import 'package:money_tracker_app/shared/widgets/button.dart';
-import 'package:money_tracker_app/shared/widgets/confirm_dialog.dart';
-import 'package:money_tracker_app/shared/widgets/empty_state.dart';
-import 'package:money_tracker_app/shared/widgets/transaction_tile.dart';
+import 'package:finora/core/constants/category_icons.dart';
+import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/core/utils/helper_functions.dart';
+import 'package:finora/data/models/category/category_model.dart';
+import 'package:finora/data/models/enum/enum.dart';
+import 'package:finora/features/categories/bloc/category_bloc.dart';
+import 'package:finora/features/categories/view/add_category_screen.dart';
+import 'package:finora/features/shell/models/transactions_navigation_request.dart';
+import 'package:finora/features/transactions/utils/transaction_filters.dart';
+import 'package:finora/features/transactions/view/transactions_screen.dart';
+import 'package:finora/shared/widgets/appbar.dart';
+import 'package:finora/shared/widgets/button.dart';
+import 'package:finora/shared/widgets/confirm_dialog.dart';
+import 'package:finora/shared/widgets/empty_state.dart';
+import 'package:finora/shared/widgets/transaction_tile.dart';
 
 class ManageCategoriesScreen extends StatelessWidget {
   const ManageCategoriesScreen({super.key});
@@ -45,7 +45,8 @@ class ManageCategoriesScreen extends StatelessWidget {
     }
   }
 
-  Future<void> _confirmDelete(BuildContext context, CategoryModel category) async {
+  Future<void> _confirmDelete(
+      BuildContext context, CategoryModel category) async {
     final confirmed = await MConfirmDialog.show(
       context: context,
       title: 'Delete category?',

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:money_tracker_app/core/constants/colors.dart';
+import 'package:finora/core/constants/colors.dart';
 
 class MTextTheme {
   MTextTheme._();

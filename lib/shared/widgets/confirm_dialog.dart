@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:money_tracker_app/core/constants/colors.dart';
-import 'package:money_tracker_app/core/constants/sizes.dart';
-import 'package:money_tracker_app/core/utils/helper_functions.dart';
+import 'package:finora/core/constants/colors.dart';
+import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/core/utils/helper_functions.dart';
 
 class MConfirmDialog extends StatelessWidget {
   const MConfirmDialog({
@@ -54,7 +54,9 @@ class MConfirmDialog extends StatelessWidget {
     final isDark = MHelperFunctions.isDarkMode(context);
     final accent = isDestructive ? Colors.red : MColors.primary;
     final dialogIcon = icon ??
-        (isDestructive ? Icons.delete_outline_rounded : Icons.info_outline_rounded);
+        (isDestructive
+            ? Icons.delete_outline_rounded
+            : Icons.info_outline_rounded);
 
     return Dialog(
       backgroundColor: isDark ? MColors.cardDark : MColors.cardLight,
@@ -66,7 +68,8 @@ class MConfirmDialog extends StatelessWidget {
       ),
       insetPadding: const EdgeInsets.symmetric(horizontal: MSizes.lg),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(MSizes.lg, MSizes.lg, MSizes.lg, MSizes.md),
+        padding: const EdgeInsets.fromLTRB(
+            MSizes.lg, MSizes.lg, MSizes.lg, MSizes.md),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -108,7 +111,8 @@ class MConfirmDialog extends StatelessWidget {
                     child: OutlinedButton(
                       onPressed: () => Navigator.pop(context, false),
                       style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: MSizes.md),
+                        padding:
+                            const EdgeInsets.symmetric(vertical: MSizes.md),
                         side: BorderSide(
                           color: isDark
                               ? MColors.outline
@@ -128,7 +132,8 @@ class MConfirmDialog extends StatelessWidget {
                       onPressed: () => Navigator.pop(context, true),
                       style: FilledButton.styleFrom(
                         backgroundColor: accent,
-                        padding: const EdgeInsets.symmetric(vertical: MSizes.md),
+                        padding:
+                            const EdgeInsets.symmetric(vertical: MSizes.md),
                         shape: RoundedRectangleBorder(
                           borderRadius:
                               BorderRadius.circular(MSizes.buttonRadius),

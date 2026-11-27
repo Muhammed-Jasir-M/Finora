@@ -1,8 +1,8 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
-import 'package:money_tracker_app/data/models/settings/app_settings.dart';
-import 'package:money_tracker_app/data/repositories/settings_repository.dart';
+import 'package:finora/data/models/settings/app_settings.dart';
+import 'package:finora/data/repositories/settings_repository.dart';
 
 part 'settings_event.dart';
 part 'settings_state.dart';

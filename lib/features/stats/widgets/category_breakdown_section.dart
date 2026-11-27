@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:money_tracker_app/core/constants/colors.dart';
-import 'package:money_tracker_app/core/constants/sizes.dart';
-import 'package:money_tracker_app/core/utils/helper_functions.dart';
-import 'package:money_tracker_app/data/models/transaction/transaction_model.dart';
-import 'package:money_tracker_app/features/stats/utils/stats_helpers.dart';
-import 'package:money_tracker_app/features/stats/widgets/category_donut_chart.dart';
-import 'package:money_tracker_app/features/stats/widgets/category_ranked_list.dart';
+import 'package:finora/core/constants/colors.dart';
+import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/core/utils/helper_functions.dart';
+import 'package:finora/data/models/transaction/transaction_model.dart';
+import 'package:finora/features/stats/utils/stats_helpers.dart';
+import 'package:finora/features/stats/widgets/category_donut_chart.dart';
+import 'package:finora/features/stats/widgets/category_ranked_list.dart';
 
 class CategoryBreakdownSection extends StatelessWidget {
   const CategoryBreakdownSection({

@@ -1,23 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:money_tracker_app/core/constants/category_icons.dart';
-import 'package:money_tracker_app/core/constants/sizes.dart';
-import 'package:money_tracker_app/core/currency/currency_scope.dart';
-import 'package:money_tracker_app/core/utils/helper_functions.dart';
-import 'package:money_tracker_app/core/utils/money_format.dart';
-import 'package:money_tracker_app/data/models/budget/budget_model.dart';
-import 'package:money_tracker_app/data/models/category/category_model.dart';
-import 'package:money_tracker_app/data/models/transaction/transaction_model.dart';
-import 'package:money_tracker_app/features/budgets/bloc/budget_bloc.dart';
-import 'package:money_tracker_app/features/budgets/utils/budget_helpers.dart';
-import 'package:money_tracker_app/features/budgets/view/add_budget_screen.dart';
-import 'package:money_tracker_app/features/categories/bloc/category_bloc.dart';
-import 'package:money_tracker_app/features/transactions/bloc/transaction_bloc.dart';
-import 'package:money_tracker_app/shared/widgets/appbar.dart';
-import 'package:money_tracker_app/shared/widgets/button.dart';
-import 'package:money_tracker_app/shared/widgets/confirm_dialog.dart';
-import 'package:money_tracker_app/shared/widgets/empty_state.dart';
-import 'package:money_tracker_app/shared/widgets/transaction_tile.dart';
+import 'package:finora/core/constants/category_icons.dart';
+import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/core/currency/currency_scope.dart';
+import 'package:finora/core/utils/helper_functions.dart';
+import 'package:finora/core/utils/money_format.dart';
+import 'package:finora/data/models/budget/budget_model.dart';
+import 'package:finora/data/models/category/category_model.dart';
+import 'package:finora/data/models/transaction/transaction_model.dart';
+import 'package:finora/features/budgets/bloc/budget_bloc.dart';
+import 'package:finora/features/budgets/utils/budget_helpers.dart';
+import 'package:finora/features/budgets/view/add_budget_screen.dart';
+import 'package:finora/features/categories/bloc/category_bloc.dart';
+import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
+import 'package:finora/shared/widgets/appbar.dart';
+import 'package:finora/shared/widgets/button.dart';
+import 'package:finora/shared/widgets/confirm_dialog.dart';
+import 'package:finora/shared/widgets/empty_state.dart';
+import 'package:finora/shared/widgets/transaction_tile.dart';
 
 class ManageBudgetsScreen extends StatelessWidget {
   const ManageBudgetsScreen({super.key});
@@ -124,8 +124,8 @@ class ManageBudgetsScreen extends StatelessWidget {
                       _ => <TransactionModel>[],
                     };
 
-                    final categories = switch (
-                        context.watch<CategoryBloc>().state) {
+                    final categories =
+                        switch (context.watch<CategoryBloc>().state) {
                       CategoryLoaded(:final categories) => categories,
                       CategorySuccess(:final categories) => categories,
                       _ => <CategoryModel>[],

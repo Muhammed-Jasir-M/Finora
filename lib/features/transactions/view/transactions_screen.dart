@@ -1,25 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:money_tracker_app/core/constants/category_icons.dart';
-import 'package:money_tracker_app/core/constants/colors.dart';
-import 'package:money_tracker_app/core/constants/sizes.dart';
-import 'package:money_tracker_app/core/utils/helper_functions.dart';
-import 'package:money_tracker_app/data/models/category/category_model.dart';
-import 'package:money_tracker_app/data/models/enum/enum.dart';
-import 'package:money_tracker_app/data/models/transaction/transaction_model.dart';
-import 'package:money_tracker_app/features/categories/bloc/category_bloc.dart';
-import 'package:money_tracker_app/features/settings/view/manage_categories_screen.dart';
-import 'package:money_tracker_app/features/shell/models/transactions_navigation_request.dart';
-import 'package:money_tracker_app/features/transactions/bloc/transaction_bloc.dart';
-import 'package:money_tracker_app/features/transactions/utils/transaction_filters.dart';
-import 'package:money_tracker_app/features/transactions/view/transaction_detail_screen.dart';
-import 'package:money_tracker_app/features/transactions/view/widgets/category_picker_sheet.dart';
-import 'package:money_tracker_app/shared/widgets/appbar.dart';
-import 'package:money_tracker_app/shared/widgets/confirm_dialog.dart';
-import 'package:money_tracker_app/shared/widgets/empty_state.dart';
-import 'package:money_tracker_app/shared/widgets/period_filter_section.dart';
-import 'package:money_tracker_app/shared/widgets/text_form_field.dart';
-import 'package:money_tracker_app/shared/widgets/transaction_tile.dart';
+import 'package:finora/core/constants/category_icons.dart';
+import 'package:finora/core/constants/colors.dart';
+import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/core/utils/helper_functions.dart';
+import 'package:finora/data/models/category/category_model.dart';
+import 'package:finora/data/models/enum/enum.dart';
+import 'package:finora/data/models/transaction/transaction_model.dart';
+import 'package:finora/features/categories/bloc/category_bloc.dart';
+import 'package:finora/features/settings/view/manage_categories_screen.dart';
+import 'package:finora/features/shell/models/transactions_navigation_request.dart';
+import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
+import 'package:finora/features/transactions/utils/transaction_filters.dart';
+import 'package:finora/features/transactions/view/transaction_detail_screen.dart';
+import 'package:finora/features/transactions/view/widgets/category_picker_sheet.dart';
+import 'package:finora/shared/widgets/appbar.dart';
+import 'package:finora/shared/widgets/confirm_dialog.dart';
+import 'package:finora/shared/widgets/empty_state.dart';
+import 'package:finora/shared/widgets/period_filter_section.dart';
+import 'package:finora/shared/widgets/text_form_field.dart';
+import 'package:finora/shared/widgets/transaction_tile.dart';
 
 class TransactionsScreen extends StatefulWidget {
   const TransactionsScreen({
@@ -110,9 +110,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       clearType: type == null,
     );
 
-    if (next.category != null &&
-        type != null &&
-        next.category!.type != type) {
+    if (next.category != null && type != null && next.category!.type != type) {
       next = next.copyWith(clearCategory: true);
     }
 
@@ -231,178 +229,179 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       ),
       body: BlocConsumer<TransactionBloc, TransactionState>(
         listener: (context, state) {
-        if (state is TransactionError) {
-          setState(() {
-            _pendingDismissedIds.clear();
-          });
-          MHelperFunctions.showSnackBar(
-            message: state.message,
-            context: context,
-            title: 'Error',
-            bgColor: Colors.red,
-            icon: Icons.error,
-          );
-        } else if (state is TransactionSuccess) {
-          setState(() {
-            _pendingDismissedIds.removeWhere(
-              (id) => !state.transactions.any((t) => t.tId == id),
-            );
-          });
-          if (state.message.contains('deleted')) {
+          if (state is TransactionError) {
+            setState(() {
+              _pendingDismissedIds.clear();
+            });
             MHelperFunctions.showSnackBar(
               message: state.message,
               context: context,
-              title: 'Success',
-              bgColor: Colors.green,
-              icon: Icons.check_circle,
+              title: 'Error',
+              bgColor: Colors.red,
+              icon: Icons.error,
             );
+          } else if (state is TransactionSuccess) {
+            setState(() {
+              _pendingDismissedIds.removeWhere(
+                (id) => !state.transactions.any((t) => t.tId == id),
+              );
+            });
+            if (state.message.contains('deleted')) {
+              MHelperFunctions.showSnackBar(
+                message: state.message,
+                context: context,
+                title: 'Success',
+                bgColor: Colors.green,
+                icon: Icons.check_circle,
+              );
+            }
           }
-        }
-      },
-      builder: (context, state) {
-        if (state is TransactionLoading || state is TransactionInitial) {
-          return const Center(child: CircularProgressIndicator());
-        }
+        },
+        builder: (context, state) {
+          if (state is TransactionLoading || state is TransactionInitial) {
+            return const Center(child: CircularProgressIndicator());
+          }
 
-        final transactions = switch (state) {
-          TransactionLoaded(:final transactions) => transactions,
-          TransactionSuccess(:final transactions) => transactions,
-          _ => <TransactionModel>[],
-        };
+          final transactions = switch (state) {
+            TransactionLoaded(:final transactions) => transactions,
+            TransactionSuccess(:final transactions) => transactions,
+            _ => <TransactionModel>[],
+          };
 
-        final filtered = _filters
-            .apply(transactions)
-            .where((t) => !_pendingDismissedIds.contains(t.tId))
-            .toList();
+          final filtered = _filters
+              .apply(transactions)
+              .where((t) => !_pendingDismissedIds.contains(t.tId))
+              .toList();
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                MSizes.defaultSpace,
-                MSizes.sm,
-                MSizes.defaultSpace,
-                MSizes.sm,
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  MSizes.defaultSpace,
+                  MSizes.sm,
+                  MSizes.defaultSpace,
+                  MSizes.sm,
+                ),
+                child: MTextFormField(
+                  controller: _searchController,
+                  focusNode: _searchFocusNode,
+                  label: 'Search',
+                  hintText: 'Note, amount, or category',
+                  prefixIcon: Icons.search,
+                  suffixIcon:
+                      _filters.searchQuery.isNotEmpty ? Icons.close : null,
+                  onIconPressed: _filters.searchQuery.isNotEmpty
+                      ? () {
+                          _searchController.clear();
+                          _updateFilters(
+                            _filters.copyWith(searchQuery: ''),
+                          );
+                        }
+                      : null,
+                  onChanged: (value) =>
+                      _updateFilters(_filters.copyWith(searchQuery: value)),
+                ),
               ),
-              child: MTextFormField(
-                controller: _searchController,
-                focusNode: _searchFocusNode,
-                label: 'Search',
-                hintText: 'Note, amount, or category',
-                prefixIcon: Icons.search,
-                suffixIcon: _filters.searchQuery.isNotEmpty
-                    ? Icons.close
-                    : null,
-                onIconPressed: _filters.searchQuery.isNotEmpty
-                    ? () {
-                        _searchController.clear();
-                        _updateFilters(
-                          _filters.copyWith(searchQuery: ''),
-                        );
-                      }
-                    : null,
-                onChanged: (value) =>
-                    _updateFilters(_filters.copyWith(searchQuery: value)),
-              ),
-            ),
-            Expanded(
-              child: filtered.isEmpty
-                  ? MEmptyState(
-                      compact: true,
-                      icon: transactions.isEmpty
-                          ? Icons.receipt_long_outlined
-                          : Icons.search_off_outlined,
-                      title: transactions.isEmpty
-                          ? 'No transactions yet'
-                          : 'No matches found',
-                      subtitle: transactions.isEmpty
-                          ? 'Tap + to record your first transaction'
-                          : 'Try changing search or filters',
-                    )
-                  : ListView.builder(
-                      padding: const EdgeInsets.all(MSizes.defaultSpace),
-                      itemCount: filtered.length,
-                      itemBuilder: (context, index) {
-                        final transaction = filtered[index];
-                        final showHeader = index == 0 ||
-                            !MHelperFunctions.isSameDay(
-                              transaction.dateTime,
-                              filtered[index - 1].dateTime,
-                            );
+              Expanded(
+                child: filtered.isEmpty
+                    ? MEmptyState(
+                        compact: true,
+                        icon: transactions.isEmpty
+                            ? Icons.receipt_long_outlined
+                            : Icons.search_off_outlined,
+                        title: transactions.isEmpty
+                            ? 'No transactions yet'
+                            : 'No matches found',
+                        subtitle: transactions.isEmpty
+                            ? 'Tap + to record your first transaction'
+                            : 'Try changing search or filters',
+                      )
+                    : ListView.builder(
+                        padding: const EdgeInsets.all(MSizes.defaultSpace),
+                        itemCount: filtered.length,
+                        itemBuilder: (context, index) {
+                          final transaction = filtered[index];
+                          final showHeader = index == 0 ||
+                              !MHelperFunctions.isSameDay(
+                                transaction.dateTime,
+                                filtered[index - 1].dateTime,
+                              );
 
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (showHeader)
-                              Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 8),
-                                child: Text(
-                                  MHelperFunctions.formatDateHeader(
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (showHeader)
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 8),
+                                  child: Text(
+                                    MHelperFunctions.formatDateHeader(
+                                      transaction.dateTime,
+                                    ),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleSmall
+                                        ?.copyWith(
+                                          fontWeight: FontWeight.bold,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurface,
+                                        ),
+                                  ),
+                                ),
+                              Dismissible(
+                                key: ValueKey(transaction.tId),
+                                direction: DismissDirection.endToStart,
+                                background: Container(
+                                  alignment: Alignment.centerRight,
+                                  margin:
+                                      const EdgeInsets.only(bottom: MSizes.sm),
+                                  padding:
+                                      const EdgeInsets.only(right: MSizes.lg),
+                                  decoration: BoxDecoration(
+                                    color: Colors.red.withValues(alpha: 0.9),
+                                    borderRadius: BorderRadius.circular(15),
+                                  ),
+                                  child: const Icon(
+                                    Icons.delete_outline,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                confirmDismiss: (_) =>
+                                    _confirmDeleteTransaction(transaction),
+                                onDismissed: (_) {},
+                                child: MTransactionTile(
+                                  icon: getCategoryIcon(
+                                      transaction.category.iconIndex),
+                                  title: transaction.category.title,
+                                  note: transaction.note,
+                                  iconBgColor:
+                                      Color(transaction.category.color),
+                                  amount: transaction.amount,
+                                  time: MHelperFunctions.formatTime(
                                     transaction.dateTime,
                                   ),
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleSmall
-                                      ?.copyWith(
-                                        fontWeight: FontWeight.bold,
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onSurface,
+                                  type: transaction.type,
+                                  onTap: () {
+                                    MHelperFunctions.navigateToScreen(
+                                      context,
+                                      TransactionDetailScreen(
+                                        transaction: transaction,
                                       ),
+                                    );
+                                  },
                                 ),
                               ),
-                            Dismissible(
-                              key: ValueKey(transaction.tId),
-                              direction: DismissDirection.endToStart,
-                              background: Container(
-                                alignment: Alignment.centerRight,
-                                margin: const EdgeInsets.only(bottom: MSizes.sm),
-                                padding: const EdgeInsets.only(right: MSizes.lg),
-                                decoration: BoxDecoration(
-                                  color: Colors.red.withValues(alpha: 0.9),
-                                  borderRadius: BorderRadius.circular(15),
-                                ),
-                                child: const Icon(
-                                  Icons.delete_outline,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              confirmDismiss: (_) =>
-                                  _confirmDeleteTransaction(transaction),
-                              onDismissed: (_) {},
-                              child: MTransactionTile(
-                                icon: getCategoryIcon(
-                                    transaction.category.iconIndex),
-                                title: transaction.category.title,
-                                note: transaction.note,
-                                iconBgColor:
-                                    Color(transaction.category.color),
-                                amount: transaction.amount,
-                                time: MHelperFunctions.formatTime(
-                                  transaction.dateTime,
-                                ),
-                                type: transaction.type,
-                                onTap: () {
-                                  MHelperFunctions.navigateToScreen(
-                                    context,
-                                    TransactionDetailScreen(
-                                      transaction: transaction,
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-            ),
-          ],
-        );
-      },
-    ),
+                            ],
+                          );
+                        },
+                      ),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }
@@ -526,8 +525,7 @@ class _TransactionFiltersSortSheetState
                       label: 'Income',
                       selected: filters.type == TransactionType.income,
                       selectedColor: Colors.green,
-                      onTap: () =>
-                          widget.onTypeChanged(TransactionType.income),
+                      onTap: () => widget.onTypeChanged(TransactionType.income),
                     ),
                   ),
                   const SizedBox(width: MSizes.sm),

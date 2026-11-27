@@ -1,5 +1,5 @@
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:money_tracker_app/data/models/budget/budget_model.dart';
+import 'package:finora/data/models/budget/budget_model.dart';
 
 class BudgetLocalDatasource {
   BudgetLocalDatasource({required Box<BudgetModel> box}) : _box = box;

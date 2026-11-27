@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:money_tracker_app/data/models/category/category_model.dart';
-import 'package:money_tracker_app/data/models/transaction/transaction_model.dart';
-import 'package:money_tracker_app/features/budgets/bloc/budget_bloc.dart';
-import 'package:money_tracker_app/features/budgets/utils/budget_helpers.dart';
-import 'package:money_tracker_app/features/budgets/widgets/budget_progress_section.dart';
-import 'package:money_tracker_app/features/categories/bloc/category_bloc.dart';
-import 'package:money_tracker_app/features/transactions/bloc/transaction_bloc.dart';
-import 'package:money_tracker_app/features/transactions/utils/transaction_filters.dart';
+import 'package:finora/data/models/category/category_model.dart';
+import 'package:finora/data/models/transaction/transaction_model.dart';
+import 'package:finora/features/budgets/bloc/budget_bloc.dart';
+import 'package:finora/features/budgets/utils/budget_helpers.dart';
+import 'package:finora/features/budgets/widgets/budget_progress_section.dart';
+import 'package:finora/features/categories/bloc/category_bloc.dart';
+import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
+import 'package:finora/features/transactions/utils/transaction_filters.dart';
 
 class BudgetProgressLoader extends StatelessWidget {
   const BudgetProgressLoader({

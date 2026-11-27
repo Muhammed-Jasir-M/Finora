@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:money_tracker_app/core/constants/category_icons.dart';
-import 'package:money_tracker_app/core/constants/colors.dart';
-import 'package:money_tracker_app/core/constants/sizes.dart';
-import 'package:money_tracker_app/core/utils/helper_functions.dart';
-import 'package:money_tracker_app/data/models/enum/enum.dart';
-import 'package:money_tracker_app/data/models/transaction/transaction_model.dart';
-import 'package:money_tracker_app/core/currency/currency_scope.dart';
-import 'package:money_tracker_app/core/utils/money_format.dart';
-import 'package:money_tracker_app/features/transactions/bloc/transaction_bloc.dart';
-import 'package:money_tracker_app/features/transactions/view/edit_transaction_screen.dart';
-import 'package:money_tracker_app/shared/widgets/appbar.dart';
-import 'package:money_tracker_app/shared/widgets/button.dart';
-import 'package:money_tracker_app/shared/widgets/confirm_dialog.dart';
-import 'package:money_tracker_app/shared/widgets/receipt_attachment_field.dart';
-import 'package:money_tracker_app/core/storage/receipt_storage.dart';
+import 'package:finora/core/constants/category_icons.dart';
+import 'package:finora/core/constants/colors.dart';
+import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/core/utils/helper_functions.dart';
+import 'package:finora/data/models/enum/enum.dart';
+import 'package:finora/data/models/transaction/transaction_model.dart';
+import 'package:finora/core/currency/currency_scope.dart';
+import 'package:finora/core/utils/money_format.dart';
+import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
+import 'package:finora/features/transactions/view/edit_transaction_screen.dart';
+import 'package:finora/shared/widgets/appbar.dart';
+import 'package:finora/shared/widgets/button.dart';
+import 'package:finora/shared/widgets/confirm_dialog.dart';
+import 'package:finora/shared/widgets/receipt_attachment_field.dart';
+import 'package:finora/core/storage/receipt_storage.dart';
 
 Future<void> _confirmDeleteTransaction(
   BuildContext context,
@@ -97,157 +97,157 @@ class _TransactionDetailBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = MHelperFunctions.isDarkMode(context);
-    final subtitleColor =
-        isDark ? const Color(0xFF9E9E9E) : MColors.darkerGrey;
+    final subtitleColor = isDark ? const Color(0xFF9E9E9E) : MColors.darkerGrey;
     final isIncome = transaction.type == TransactionType.income;
     final symbol = CurrencyScope.of(context);
     final receiptFile = ReceiptStorage().fileAt(transaction.receiptPath);
 
     return Scaffold(
-        appBar: MAppBar(
-          showBackArrow: true,
-          title: Text(
-            'Transaction Details',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
+      appBar: MAppBar(
+        showBackArrow: true,
+        title: Text(
+          'Transaction Details',
+          style: Theme.of(context).textTheme.titleLarge,
         ),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(MSizes.defaultSpace),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(MSizes.defaultSpace),
-                decoration: BoxDecoration(
-                  color: isDark ? MColors.cardDark : MColors.cardLight,
-                  borderRadius: BorderRadius.circular(16),
-                  border: isDark
-                      ? null
-                      : Border.all(
-                          color: MColors.outline.withValues(alpha: 0.35),
-                        ),
-                ),
-                child: Column(
-                  children: [
-                    Container(
-                      width: 64,
-                      height: 64,
-                      decoration: BoxDecoration(
-                        color: Color(transaction.category.color),
-                        shape: BoxShape.circle,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(MSizes.defaultSpace),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(MSizes.defaultSpace),
+              decoration: BoxDecoration(
+                color: isDark ? MColors.cardDark : MColors.cardLight,
+                borderRadius: BorderRadius.circular(16),
+                border: isDark
+                    ? null
+                    : Border.all(
+                        color: MColors.outline.withValues(alpha: 0.35),
                       ),
-                      child: Icon(
-                        getCategoryIcon(transaction.category.iconIndex),
-                        color: Colors.white,
-                        size: 28,
-                      ),
-                    ),
-                    const SizedBox(height: MSizes.md),
-                    Text(
-                      transaction.category.title,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                    ),
-                    const SizedBox(height: MSizes.sm),
-                    Text(
-                      MoneyFormat.signed(
-                        transaction.amount,
-                        symbol,
-                        isIncome: isIncome,
-                      ),
-                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                            color: isIncome ? Colors.green : Colors.red,
-                            fontWeight: FontWeight.bold,
-                          ),
-                    ),
-                    const SizedBox(height: MSizes.xs),
-                    Text(
-                      transaction.type.name.toUpperCase(),
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                            color: subtitleColor,
-                            fontWeight: FontWeight.w600,
-                          ),
-                    ),
-                  ],
-                ),
               ),
-              const SizedBox(height: MSizes.spaceBtwSections),
-              _DetailRow(
-                label: 'Date',
-                value: MHelperFunctions.formatDate(transaction.dateTime),
-                labelColor: subtitleColor,
-              ),
-              _DetailRow(
-                label: 'Time',
-                value: MHelperFunctions.formatTime(transaction.dateTime),
-                labelColor: subtitleColor,
-              ),
-              if (transaction.note.isNotEmpty)
-                _DetailRow(
-                  label: 'Note',
-                  value: transaction.note,
-                  labelColor: subtitleColor,
-                ),
-              if (receiptFile != null) ...[
-                const SizedBox(height: MSizes.sm),
-                Text(
-                  'Photo',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: subtitleColor,
-                        fontWeight: FontWeight.w600,
-                      ),
-                ),
-                const SizedBox(height: MSizes.sm),
-                Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: () => openReceiptPreview(context, receiptFile.path),
-                    borderRadius: BorderRadius.circular(12),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Image.file(
-                        receiptFile,
-                        height: 180,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-              const SizedBox(height: MSizes.spaceBtwSections),
-              Row(
+              child: Column(
                 children: [
-                  Expanded(
-                    child: MButton(
-                      btnTitle: 'Edit',
-                      width: double.infinity,
-                      height: 48,
-                      onTap: () {
-                        MHelperFunctions.navigateToScreen(
-                          context,
-                          EditTransactionScreen(transaction: transaction),
-                        );
-                      },
+                  Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      color: Color(transaction.category.color),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      getCategoryIcon(transaction.category.iconIndex),
+                      color: Colors.white,
+                      size: 28,
                     ),
                   ),
-                  const SizedBox(width: MSizes.md),
-                  Expanded(
-                    child: MButton(
-                      btnTitle: 'Delete',
-                      width: double.infinity,
-                      height: 48,
-                      onTap: () => _confirmDeleteTransaction(context, transaction),
+                  const SizedBox(height: MSizes.md),
+                  Text(
+                    transaction.category.title,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
+                  const SizedBox(height: MSizes.sm),
+                  Text(
+                    MoneyFormat.signed(
+                      transaction.amount,
+                      symbol,
+                      isIncome: isIncome,
                     ),
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                          color: isIncome ? Colors.green : Colors.red,
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
+                  const SizedBox(height: MSizes.xs),
+                  Text(
+                    transaction.type.name.toUpperCase(),
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: subtitleColor,
+                          fontWeight: FontWeight.w600,
+                        ),
                   ),
                 ],
               ),
+            ),
+            const SizedBox(height: MSizes.spaceBtwSections),
+            _DetailRow(
+              label: 'Date',
+              value: MHelperFunctions.formatDate(transaction.dateTime),
+              labelColor: subtitleColor,
+            ),
+            _DetailRow(
+              label: 'Time',
+              value: MHelperFunctions.formatTime(transaction.dateTime),
+              labelColor: subtitleColor,
+            ),
+            if (transaction.note.isNotEmpty)
+              _DetailRow(
+                label: 'Note',
+                value: transaction.note,
+                labelColor: subtitleColor,
+              ),
+            if (receiptFile != null) ...[
+              const SizedBox(height: MSizes.sm),
+              Text(
+                'Photo',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: subtitleColor,
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
+              const SizedBox(height: MSizes.sm),
+              Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () => openReceiptPreview(context, receiptFile.path),
+                  borderRadius: BorderRadius.circular(12),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.file(
+                      receiptFile,
+                      height: 180,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+              ),
             ],
-          ),
+            const SizedBox(height: MSizes.spaceBtwSections),
+            Row(
+              children: [
+                Expanded(
+                  child: MButton(
+                    btnTitle: 'Edit',
+                    width: double.infinity,
+                    height: 48,
+                    onTap: () {
+                      MHelperFunctions.navigateToScreen(
+                        context,
+                        EditTransactionScreen(transaction: transaction),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(width: MSizes.md),
+                Expanded(
+                  child: MButton(
+                    btnTitle: 'Delete',
+                    width: double.infinity,
+                    height: 48,
+                    onTap: () =>
+                        _confirmDeleteTransaction(context, transaction),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
-      );
+      ),
+    );
   }
 }
 

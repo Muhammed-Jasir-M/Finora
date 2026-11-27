@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:money_tracker_app/core/currency/currency_scope.dart';
-import 'package:money_tracker_app/core/constants/colors.dart';
-import 'package:money_tracker_app/core/utils/helper_functions.dart';
-import 'package:money_tracker_app/core/utils/money_format.dart';
-import 'package:money_tracker_app/data/models/enum/enum.dart';
+import 'package:finora/core/currency/currency_scope.dart';
+import 'package:finora/core/constants/colors.dart';
+import 'package:finora/core/utils/helper_functions.dart';
+import 'package:finora/core/utils/money_format.dart';
+import 'package:finora/data/models/enum/enum.dart';
+
 class MTransactionTile extends StatelessWidget {
   const MTransactionTile({
     super.key,
@@ -40,8 +41,7 @@ class MTransactionTile extends StatelessWidget {
     final isDark = MHelperFunctions.isDarkMode(context);
     final symbol = CurrencyScope.of(context);
     final tileBg = bgColor ?? (isDark ? MColors.cardDark : MColors.cardLight);
-    final subtitleColor =
-        isDark ? const Color(0xFF9E9E9E) : MColors.darkerGrey;
+    final subtitleColor = isDark ? const Color(0xFF9E9E9E) : MColors.darkerGrey;
     final borderColor = isDark
         ? MColors.outline.withValues(alpha: 0.22)
         : MColors.outline.withValues(alpha: 0.45);

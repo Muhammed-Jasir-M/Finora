@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:money_tracker_app/core/constants/currencies.dart';
+import 'package:finora/core/constants/currencies.dart';
 
 class CurrencyScope extends InheritedWidget {
   const CurrencyScope({

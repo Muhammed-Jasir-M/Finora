@@ -1,10 +1,10 @@
 import 'dart:io';
 
 import 'package:csv/csv.dart';
-import 'package:money_tracker_app/core/constants/app_branding.dart';
+import 'package:finora/core/constants/app_branding.dart';
 import 'package:intl/intl.dart';
-import 'package:money_tracker_app/data/models/transaction/transaction_model.dart';
-import 'package:money_tracker_app/data/repositories/transaction_repository.dart';
+import 'package:finora/data/models/transaction/transaction_model.dart';
+import 'package:finora/data/repositories/transaction_repository.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -49,7 +49,8 @@ class CsvExportService {
     final csv = const ListToCsvConverter().convert(rows);
     final tempDir = await getTemporaryDirectory();
     final timestamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
-    final file = File('${tempDir.path}/money_tracker_transactions_$timestamp.csv');
+    final file =
+        File('${tempDir.path}/money_tracker_transactions_$timestamp.csv');
     await file.writeAsString(csv);
 
     await Share.shareXFiles(

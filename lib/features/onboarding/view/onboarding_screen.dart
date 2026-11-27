@@ -1,13 +1,13 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:money_tracker_app/core/constants/app_branding.dart';
-import 'package:money_tracker_app/core/constants/colors.dart';
-import 'package:money_tracker_app/core/constants/currencies.dart';
-import 'package:money_tracker_app/core/constants/sizes.dart';
-import 'package:money_tracker_app/core/utils/helper_functions.dart';
-import 'package:money_tracker_app/features/settings/bloc/settings_bloc.dart';
-import 'package:money_tracker_app/shared/widgets/text_form_field.dart';
+import 'package:finora/core/constants/app_branding.dart';
+import 'package:finora/core/constants/colors.dart';
+import 'package:finora/core/constants/currencies.dart';
+import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/core/utils/helper_functions.dart';
+import 'package:finora/features/settings/bloc/settings_bloc.dart';
+import 'package:finora/shared/widgets/text_form_field.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
