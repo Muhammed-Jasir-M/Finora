@@ -21,6 +21,7 @@ import 'package:money_tracker_app/features/security/view/pin_entry_sheet.dart';
 import 'package:money_tracker_app/features/settings/bloc/settings_bloc.dart';
 import 'package:money_tracker_app/features/settings/view/manage_categories_screen.dart';
 import 'package:money_tracker_app/features/transactions/bloc/transaction_bloc.dart';
+import 'package:money_tracker_app/data/seed/sample_data_seeder.dart';
 import 'package:money_tracker_app/shared/widgets/appbar.dart';
 import 'package:money_tracker_app/shared/widgets/confirm_dialog.dart';
 import 'package:money_tracker_app/shared/widgets/empty_state.dart';
@@ -531,6 +532,52 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  Future<void> _loadSampleData() async {
+    final confirmed = await _confirmAction(
+      title: 'Load sample data?',
+      message:
+          'This will clear all current transactions, categories, and budgets, and load sample data to test the app features or take screenshots.',
+      confirmLabel: 'Load Data',
+      isDestructive: false,
+      icon: Icons.playlist_add_check_outlined,
+    );
+    if (!confirmed || !mounted) return;
+
+    final transactionBloc = context.read<TransactionBloc>();
+    final categoryBloc = context.read<CategoryBloc>();
+    final budgetBloc = context.read<BudgetBloc>();
+
+    try {
+      await SampleDataSeeder.seedSampleData(
+        categoryRepository: categoryBloc.repository,
+        budgetRepository: budgetBloc.repository,
+        transactionRepository: transactionBloc.repository,
+      );
+
+      transactionBloc.add(LoadTransaction());
+      categoryBloc.add(LoadCategories());
+      budgetBloc.add(LoadBudgets());
+
+      if (!mounted) return;
+      MHelperFunctions.showSnackBar(
+        context: context,
+        title: 'Loaded',
+        message: 'Sample data loaded successfully',
+        bgColor: Colors.green,
+        icon: Icons.check_circle,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      MHelperFunctions.showSnackBar(
+        context: context,
+        title: 'Error',
+        message: 'Failed to load sample data: ${e.toString()}',
+        bgColor: Colors.red,
+        icon: Icons.error,
+      );
+    }
+  }
+
   Future<bool> _confirmAction({
     required String title,
     required String message,
@@ -917,6 +964,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
               title: 'Clear & reset',
               child: Column(
                 children: [
+                  _SettingsTile(
+                    icon: Icons.playlist_add_check_outlined,
+                    title: 'Load sample data',
+                    subtitle: 'Load mock transactions and budgets for screenshots/testing',
+                    onTap: _loadSampleData,
+                  ),
+                  const SizedBox(height: MSizes.sm),
                   _SettingsTile(
                     icon: Icons.receipt_long_outlined,
                     title: 'Clear transactions',

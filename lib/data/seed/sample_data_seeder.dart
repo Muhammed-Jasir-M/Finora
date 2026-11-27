@@ -1,0 +1,183 @@
+import 'package:money_tracker_app/core/constants/category_colors.dart';
+import 'package:money_tracker_app/data/models/budget/budget_model.dart';
+import 'package:money_tracker_app/data/models/category/category_model.dart';
+import 'package:money_tracker_app/data/models/enum/enum.dart';
+import 'package:money_tracker_app/data/models/transaction/transaction_model.dart';
+import 'package:money_tracker_app/data/repositories/budget_repository.dart';
+import 'package:money_tracker_app/data/repositories/category_repository.dart';
+import 'package:money_tracker_app/data/repositories/transaction_repository.dart';
+
+class SampleDataSeeder {
+  SampleDataSeeder._();
+
+  static Future<void> seedSampleData({
+    required CategoryRepository categoryRepository,
+    required BudgetRepository budgetRepository,
+    required TransactionRepository transactionRepository,
+  }) async {
+    // 1. Clear everything
+    await transactionRepository.clearAll();
+    await budgetRepository.clearAll();
+    await categoryRepository.clearAll();
+
+    // 2. Add custom/default categories (similar to default_categories but let's insert them and hold references)
+    final categories = [
+      CategoryModel(
+        cId: 'cat_food',
+        title: 'Food',
+        iconIndex: 0,
+        color: categoryColorSwatches[2].toARGB32(),
+        type: TransactionType.expense,
+      ),
+      CategoryModel(
+        cId: 'cat_travel',
+        title: 'Travel',
+        iconIndex: 4,
+        color: categoryColorSwatches[0].toARGB32(),
+        type: TransactionType.expense,
+      ),
+      CategoryModel(
+        cId: 'cat_shopping',
+        title: 'Shopping',
+        iconIndex: 1,
+        color: categoryColorSwatches[3].toARGB32(),
+        type: TransactionType.expense,
+      ),
+      CategoryModel(
+        cId: 'cat_health',
+        title: 'Health',
+        iconIndex: 6,
+        color: categoryColorSwatches[1].toARGB32(),
+        type: TransactionType.expense,
+      ),
+      CategoryModel(
+        cId: 'cat_bills',
+        title: 'Bills',
+        iconIndex: 8,
+        color: categoryColorSwatches[9].toARGB32(),
+        type: TransactionType.expense,
+      ),
+      CategoryModel(
+        cId: 'cat_entertainment',
+        title: 'Entertainment',
+        iconIndex: 3,
+        color: categoryColorSwatches[7].toARGB32(),
+        type: TransactionType.expense,
+      ),
+      CategoryModel(
+        cId: 'cat_salary',
+        title: 'Salary',
+        iconIndex: 18,
+        color: categoryColorSwatches[1].toARGB32(),
+        type: TransactionType.income,
+      ),
+      CategoryModel(
+        cId: 'cat_freelance',
+        title: 'Freelance',
+        iconIndex: 20,
+        color: categoryColorSwatches[0].toARGB32(),
+        type: TransactionType.income,
+      ),
+      CategoryModel(
+        cId: 'cat_investment',
+        title: 'Investment',
+        iconIndex: 17,
+        color: categoryColorSwatches[6].toARGB32(),
+        type: TransactionType.income,
+      ),
+    ];
+
+    for (final cat in categories) {
+      await categoryRepository.add(cat);
+    }
+
+    // 3. Add budgets
+    // Total budget: 1800
+    await budgetRepository.add(BudgetModel(bId: 'b_total', categoryId: null, amountLimit: 1800));
+    // Food budget: 500
+    await budgetRepository.add(BudgetModel(bId: 'b_food', categoryId: 'cat_food', amountLimit: 500));
+    // Travel budget: 300
+    await budgetRepository.add(BudgetModel(bId: 'b_travel', categoryId: 'cat_travel', amountLimit: 300));
+    // Entertainment budget: 200
+    await budgetRepository.add(BudgetModel(bId: 'b_ent', categoryId: 'cat_entertainment', amountLimit: 200));
+
+    // 4. Add transactions spread over the last 15 days relative to now
+    final now = DateTime.now();
+
+    final txData = [
+      // Income
+      _TxItem(type: TransactionType.income, categoryId: 'cat_salary', amount: 3500.0, daysAgo: 14, note: 'Monthly Salary'),
+      _TxItem(type: TransactionType.income, categoryId: 'cat_freelance', amount: 650.0, daysAgo: 8, note: 'Website design project'),
+      _TxItem(type: TransactionType.income, categoryId: 'cat_investment', amount: 120.0, daysAgo: 3, note: 'Dividend payout'),
+
+      // Food expenses
+      _TxItem(type: TransactionType.expense, categoryId: 'cat_food', amount: 45.50, daysAgo: 14, note: 'Weekly groceries'),
+      _TxItem(type: TransactionType.expense, categoryId: 'cat_food', amount: 12.00, daysAgo: 13, note: 'Lunch at McDonald\'s'),
+      _TxItem(type: TransactionType.expense, categoryId: 'cat_food', amount: 6.50, daysAgo: 12, note: 'Starbucks coffee'),
+      _TxItem(type: TransactionType.expense, categoryId: 'cat_food', amount: 55.00, daysAgo: 10, note: 'Dinner with friends'),
+      _TxItem(type: TransactionType.expense, categoryId: 'cat_food', amount: 38.20, daysAgo: 8, note: 'Supermarket grocery'),
+      _TxItem(type: TransactionType.expense, categoryId: 'cat_food', amount: 15.00, daysAgo: 6, note: 'Lunch box'),
+      _TxItem(type: TransactionType.expense, categoryId: 'cat_food', amount: 8.00, daysAgo: 4, note: 'Boba tea'),
+      _TxItem(type: TransactionType.expense, categoryId: 'cat_food', amount: 62.10, daysAgo: 2, note: 'Steak house dinner'),
+      _TxItem(type: TransactionType.expense, categoryId: 'cat_food', amount: 18.50, daysAgo: 0, note: 'Breakfast & coffee'),
+
+      // Travel expenses
+      _TxItem(type: TransactionType.expense, categoryId: 'cat_travel', amount: 15.00, daysAgo: 14, note: 'Bus pass'),
+      _TxItem(type: TransactionType.expense, categoryId: 'cat_travel', amount: 45.00, daysAgo: 11, note: 'Fuel refuel'),
+      _TxItem(type: TransactionType.expense, categoryId: 'cat_travel', amount: 18.50, daysAgo: 9, note: 'Uber ride'),
+      _TxItem(type: TransactionType.expense, categoryId: 'cat_travel', amount: 48.00, daysAgo: 5, note: 'Car wash & petrol'),
+      _TxItem(type: TransactionType.expense, categoryId: 'cat_travel', amount: 22.00, daysAgo: 1, note: 'Taxi to downtown'),
+
+      // Shopping expenses
+      _TxItem(type: TransactionType.expense, categoryId: 'cat_shopping', amount: 89.90, daysAgo: 12, note: 'Winter jacket'),
+      _TxItem(type: TransactionType.expense, categoryId: 'cat_shopping', amount: 120.00, daysAgo: 7, note: 'Running shoes'),
+      _TxItem(type: TransactionType.expense, categoryId: 'cat_shopping', amount: 24.50, daysAgo: 5, note: 'Book from Amazon'),
+      _TxItem(type: TransactionType.expense, categoryId: 'cat_shopping', amount: 15.00, daysAgo: 2, note: 'Office stationery'),
+
+      // Bills
+      _TxItem(type: TransactionType.expense, categoryId: 'cat_bills', amount: 85.00, daysAgo: 13, note: 'Electricity bill'),
+      _TxItem(type: TransactionType.expense, categoryId: 'cat_bills', amount: 45.00, daysAgo: 10, note: 'Mobile internet subscription'),
+      _TxItem(type: TransactionType.expense, categoryId: 'cat_bills', amount: 35.00, daysAgo: 1, note: 'Water bill'),
+
+      // Health
+      _TxItem(type: TransactionType.expense, categoryId: 'cat_health', amount: 24.00, daysAgo: 11, note: 'Vitamins & pharmacy'),
+      _TxItem(type: TransactionType.expense, categoryId: 'cat_health', amount: 75.00, daysAgo: 4, note: 'Eye checkup clinic'),
+
+      // Entertainment
+      _TxItem(type: TransactionType.expense, categoryId: 'cat_entertainment', amount: 14.99, daysAgo: 13, note: 'Netflix subscription'),
+      _TxItem(type: TransactionType.expense, categoryId: 'cat_entertainment', amount: 28.00, daysAgo: 9, note: 'Cinema tickets'),
+      _TxItem(type: TransactionType.expense, categoryId: 'cat_entertainment', amount: 55.00, daysAgo: 6, note: 'Amusement park entry'),
+      _TxItem(type: TransactionType.expense, categoryId: 'cat_entertainment', amount: 12.00, daysAgo: 3, note: 'Mobile game purchase'),
+    ];
+
+    int idCounter = 1;
+    for (final item in txData) {
+      final category = categories.firstWhere((c) => c.cId == item.categoryId);
+      final transaction = TransactionModel(
+        tId: 't_sample_${idCounter++}',
+        category: category,
+        amount: item.amount,
+        dateTime: now.subtract(Duration(days: item.daysAgo)),
+        type: item.type,
+        note: item.note,
+      );
+      await transactionRepository.add(transaction);
+    }
+  }
+}
+
+class _TxItem {
+  final TransactionType type;
+  final String categoryId;
+  final double amount;
+  final int daysAgo;
+  final String note;
+
+  _TxItem({
+    required this.type,
+    required this.categoryId,
+    required this.amount,
+    required this.daysAgo,
+    required this.note,
+  });
+}
