@@ -43,7 +43,6 @@ class _MTransactionFormState extends State<MTransactionForm> {
   TransactionType _transactionType = TransactionType.income;
   CategoryModel _selectedCategory = CategoryModel.empty();
   DateTime _selectedDateTime = DateTime.now();
-  final _categoryFieldKey = GlobalKey<FormFieldState<void>>();
 
   final _receiptStorage = ReceiptStorage();
   String? _pendingReceiptPath;
@@ -101,7 +100,7 @@ class _MTransactionFormState extends State<MTransactionForm> {
         _selectedCategory = result;
         _categoryController.text = result.title;
       });
-      _categoryFieldKey.currentState?.validate();
+      _formKey.currentState?.validate();
     } else if (result == null) {
       context.read<CategoryBloc>().add(LoadCategories());
     }
@@ -272,47 +271,24 @@ class _MTransactionFormState extends State<MTransactionForm> {
                 ),
               ),
               const SizedBox(height: MSizes.spaceBtwItems),
-              FormField<void>(
-                key: _categoryFieldKey,
+              MTextFormField(
+                controller: _categoryController,
+                label: 'Category',
+                hintText: 'Tap to select',
+                readOnly: true,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
                 validator: (_) {
-                  if (_selectedCategory == CategoryModel.empty()) {
+                  if (_selectedCategory == CategoryModel.empty() ||
+                      _categoryController.text.trim().isEmpty) {
                     return 'Please select a category';
                   }
                   return null;
                 },
-                builder: (field) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      MTextFormField(
-                        controller: _categoryController,
-                        label: 'Category',
-                        hintText: 'Tap to select',
-                        readOnly: true,
-                        prefixIcon: _selectedCategory != CategoryModel.empty()
-                            ? categoryIcons[_selectedCategory.iconIndex]
-                            : FontAwesomeIcons.list,
-                        suffixIcon: Icons.chevron_right,
-                        onTap: _openCategoryPicker,
-                      ),
-                      if (field.hasError) ...[
-                        const SizedBox(height: MSizes.xs),
-                        Padding(
-                          padding: const EdgeInsets.only(left: MSizes.sm),
-                          child: Text(
-                            field.errorText!,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
-                                ?.copyWith(
-                                  color: Theme.of(context).colorScheme.error,
-                                ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  );
-                },
+                prefixIcon: _selectedCategory != CategoryModel.empty()
+                    ? getCategoryIcon(_selectedCategory.iconIndex)
+                    : FontAwesomeIcons.list,
+                suffixIcon: Icons.chevron_right,
+                onTap: _openCategoryPicker,
               ),
               const SizedBox(height: MSizes.spaceBtwItems),
               MTextFormField(
@@ -406,8 +382,7 @@ class _MTransactionFormState extends State<MTransactionForm> {
   }
 
   void _validateAndSubmitTask() async {
-    final isValid = _formKey.currentState!.validate() &&
-        (_categoryFieldKey.currentState?.validate() ?? true);
+    final isValid = _formKey.currentState!.validate();
     if (!isValid) return;
 
     final amount = double.parse(_amountController.text.trim());

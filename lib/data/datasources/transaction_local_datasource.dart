@@ -15,12 +15,31 @@ class TransactionLocalDatasource {
     await _box.add(transaction);
   }
 
+  dynamic _resolveKey(TransactionModel transaction) {
+    if (transaction.key != null && _box.containsKey(transaction.key)) {
+      return transaction.key;
+    }
+    for (final key in _box.keys) {
+      final item = _box.get(key);
+      if (item != null && item.tId == transaction.tId) {
+        return key;
+      }
+    }
+    return null;
+  }
+
   Future<void> update(TransactionModel transaction) async {
-    await _box.put(transaction.key, transaction);
+    final key = _resolveKey(transaction);
+    if (key != null) {
+      await _box.put(key, transaction);
+    }
   }
 
   Future<void> delete(TransactionModel transaction) async {
-    await _box.delete(transaction.key);
+    final key = _resolveKey(transaction);
+    if (key != null) {
+      await _box.delete(key);
+    }
   }
 
   Future<void> clearAll() async {

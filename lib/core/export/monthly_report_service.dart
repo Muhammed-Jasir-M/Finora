@@ -13,6 +13,8 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
+enum MonthlyReportFormat { pdf, csv, both }
+
 class MonthlyReportException implements Exception {
   MonthlyReportException(this.message);
 
@@ -43,6 +45,7 @@ class MonthlyReportService {
   Future<void> exportMonthAndShare({
     required DateTime month,
     required String currencySymbol,
+    MonthlyReportFormat format = MonthlyReportFormat.both,
   }) async {
     final monthStart = DateTime(month.year, month.month);
     final monthEnd = DateTime(month.year, month.month + 1);
@@ -70,41 +73,52 @@ class MonthlyReportService {
     final tempDir = await getTemporaryDirectory();
     final stamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
 
-    final csvFile = File(
-      p.join(tempDir.path, 'finora_report_${label}_$stamp.csv'),
-    );
-    await csvFile.writeAsString(
-      _buildCsv(
+    final filesToShare = <XFile>[];
+
+    if (format == MonthlyReportFormat.csv || format == MonthlyReportFormat.both) {
+      final csvFile = File(
+        p.join(tempDir.path, 'finora_report_${label}_$stamp.csv'),
+      );
+      await csvFile.writeAsString(
+        _buildCsv(
+          transactions: transactions,
+          currencySymbol: currencySymbol,
+          income: income,
+          expense: expense,
+          balance: balance,
+          titleLabel: titleLabel,
+        ),
+      );
+      filesToShare.add(XFile(csvFile.path, mimeType: 'text/csv'));
+    }
+
+    if (format == MonthlyReportFormat.pdf || format == MonthlyReportFormat.both) {
+      final pdfFile = File(
+        p.join(tempDir.path, 'finora_report_${label}_$stamp.pdf'),
+      );
+      final pdfBytes = await _buildPdf(
         transactions: transactions,
         currencySymbol: currencySymbol,
         income: income,
         expense: expense,
         balance: balance,
         titleLabel: titleLabel,
-      ),
-    );
+      );
+      await pdfFile.writeAsBytes(pdfBytes, flush: true);
+      filesToShare.add(XFile(pdfFile.path, mimeType: 'application/pdf'));
+    }
 
-    final pdfFile = File(
-      p.join(tempDir.path, 'finora_report_${label}_$stamp.pdf'),
-    );
-    final pdfBytes = await _buildPdf(
-      transactions: transactions,
-      currencySymbol: currencySymbol,
-      income: income,
-      expense: expense,
-      balance: balance,
-      titleLabel: titleLabel,
-    );
-    await pdfFile.writeAsBytes(pdfBytes, flush: true);
+    final formatLabel = switch (format) {
+      MonthlyReportFormat.pdf => 'PDF',
+      MonthlyReportFormat.csv => 'CSV',
+      MonthlyReportFormat.both => 'CSV + PDF',
+    };
 
     await Share.shareXFiles(
-      [
-        XFile(csvFile.path, mimeType: 'text/csv'),
-        XFile(pdfFile.path, mimeType: 'application/pdf'),
-      ],
+      filesToShare,
       subject: '${AppBranding.displayName} report · $titleLabel',
       text:
-          '$titleLabel report: ${transactions.length} transactions · CSV + PDF',
+          '$titleLabel report: ${transactions.length} transactions · $formatLabel',
     );
   }
 

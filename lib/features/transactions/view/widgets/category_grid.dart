@@ -69,7 +69,7 @@ class CategoryGrid extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   FaIcon(
-                    categoryIcons[category.iconIndex],
+                    getCategoryIcon(category.iconIndex),
                     color: color,
                     size: 22,
                   ),

@@ -27,9 +27,11 @@ class MRadioButton extends StatelessWidget {
         value: value,
         dense: true,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        // ignore: deprecated_member_use
         groupValue: transactionType,
         title: Text(title),
         tileColor: isDark ? MColors.dark : MColors.light,
+        // ignore: deprecated_member_use
         onChanged: onChanged,
       ),
     );

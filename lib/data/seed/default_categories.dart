@@ -29,6 +29,20 @@ class DefaultCategoriesSeeder {
         type: TransactionType.expense,
       ),
       CategoryModel(
+        cId: 'default_fuel',
+        title: 'Fuel / Petrol',
+        iconIndex: 32,
+        color: categoryColorSwatches[5].toARGB32(),
+        type: TransactionType.expense,
+      ),
+      CategoryModel(
+        cId: 'default_groceries',
+        title: 'Groceries',
+        iconIndex: 41,
+        color: categoryColorSwatches[4].toARGB32(),
+        type: TransactionType.expense,
+      ),
+      CategoryModel(
         cId: 'default_travel',
         title: 'Travel',
         iconIndex: 4,

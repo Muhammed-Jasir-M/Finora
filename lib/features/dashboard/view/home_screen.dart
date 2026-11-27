@@ -157,8 +157,8 @@ class HomeScreen extends StatelessWidget {
                               ),
                             ),
                           MTransactionTile(
-                            icon: categoryIcons[
-                                transaction.category.iconIndex],
+                            icon: getCategoryIcon(
+                                transaction.category.iconIndex),
                             title: transaction.category.title,
                             note: transaction.note,
                             iconBgColor: Color(transaction.category.color),

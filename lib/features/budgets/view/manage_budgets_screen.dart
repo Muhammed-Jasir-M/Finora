@@ -154,7 +154,7 @@ class ManageBudgetsScreen extends StatelessWidget {
                           padding: const EdgeInsets.only(bottom: MSizes.md),
                           child: MTransactionTile(
                             icon: item.iconIndex != null
-                                ? categoryIcons[item.iconIndex!]
+                                ? getCategoryIcon(item.iconIndex)
                                 : Icons.pie_chart_outline,
                             title: item.title,
                             note:

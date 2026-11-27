@@ -164,7 +164,7 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
             Text('Preview', style: _sectionLabelStyle(context)),
             const SizedBox(height: MSizes.sm),
             MTransactionTile(
-              icon: categoryIcons[iconSelected],
+              icon: getCategoryIcon(iconSelected),
               title: previewTitle,
               showPriceDate: false,
               iconBgColor: selectedColor,
@@ -178,8 +178,25 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
               prefixIcon: Icons.category_rounded,
               autovalidateMode: AutovalidateMode.onUserInteraction,
               validator: (value) {
-                if (value == null || value.trim().isEmpty) {
+                final trimmed = value?.trim() ?? '';
+                if (trimmed.isEmpty) {
                   return 'Please enter a category name';
+                }
+                final categoryState = context.read<CategoryBloc>().state;
+                final existingCategories = switch (categoryState) {
+                  CategoryLoaded(:final categories) => categories,
+                  CategorySuccess(:final categories) => categories,
+                  _ => <CategoryModel>[],
+                };
+                final isDuplicate = existingCategories.any((c) {
+                  if (widget.isEditing && c.cId == widget.category!.cId) {
+                    return false;
+                  }
+                  return c.type == selectedType &&
+                      c.title.trim().toLowerCase() == trimmed.toLowerCase();
+                });
+                if (isDuplicate) {
+                  return 'A ${selectedType.name} category with this name already exists';
                 }
                 return null;
               },
@@ -210,9 +227,12 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
                     baseColor: isDark ? MColors.dark : MColors.light,
                     onTap: _hasLinkedTransactions
                         ? null
-                        : () => setState(
-                              () => selectedType = TransactionType.income,
-                            ),
+                        : () {
+                            setState(() => selectedType = TransactionType.income);
+                            if (titleController.text.trim().isNotEmpty) {
+                              _formKey.currentState?.validate();
+                            }
+                          },
                   ),
                 ),
                 const SizedBox(width: MSizes.sm),
@@ -224,9 +244,12 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
                     baseColor: isDark ? MColors.dark : MColors.light,
                     onTap: _hasLinkedTransactions
                         ? null
-                        : () => setState(
-                              () => selectedType = TransactionType.expense,
-                            ),
+                        : () {
+                            setState(() => selectedType = TransactionType.expense);
+                            if (titleController.text.trim().isNotEmpty) {
+                              _formKey.currentState?.validate();
+                            }
+                          },
                   ),
                 ),
               ],

@@ -26,10 +26,12 @@ class TransactionsScreen extends StatefulWidget {
     super.key,
     this.navigationRequest,
     this.onNavigationRequestHandled,
+    this.showBackButton = false,
   });
 
   final TransactionsNavigationRequest? navigationRequest;
   final VoidCallback? onNavigationRequestHandled;
+  final bool showBackButton;
 
   @override
   State<TransactionsScreen> createState() => _TransactionsScreenState();
@@ -178,7 +180,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     );
   }
 
-  Future<void> _confirmDeleteTransaction(TransactionModel transaction) async {
+  final Set<String> _pendingDismissedIds = {};
+
+  Future<bool> _confirmDeleteTransaction(TransactionModel transaction) async {
     final confirmed = await MConfirmDialog.show(
       context: context,
       title: 'Delete transaction?',
@@ -186,8 +190,12 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       confirmLabel: 'Delete',
       isDestructive: true,
     );
-    if (!confirmed || !mounted) return;
+    if (!confirmed || !mounted) return false;
+    setState(() {
+      _pendingDismissedIds.add(transaction.tId);
+    });
     context.read<TransactionBloc>().add(DeleteTransaction(transaction));
+    return true;
   }
 
   @override
@@ -195,7 +203,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     return Scaffold(
       appBar: tabScreenAppBar(
         context,
-        title: 'Transactions',
+        title: _filters.category != null
+            ? '${_filters.category!.title} Transactions'
+            : 'Transactions',
+        showBackArrow: widget.showBackButton,
         actions: [
           IconButton(
             onPressed: () {
@@ -221,6 +232,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       body: BlocConsumer<TransactionBloc, TransactionState>(
         listener: (context, state) {
         if (state is TransactionError) {
+          setState(() {
+            _pendingDismissedIds.clear();
+          });
           MHelperFunctions.showSnackBar(
             message: state.message,
             context: context,
@@ -228,6 +242,21 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             bgColor: Colors.red,
             icon: Icons.error,
           );
+        } else if (state is TransactionSuccess) {
+          setState(() {
+            _pendingDismissedIds.removeWhere(
+              (id) => !state.transactions.any((t) => t.tId == id),
+            );
+          });
+          if (state.message.contains('deleted')) {
+            MHelperFunctions.showSnackBar(
+              message: state.message,
+              context: context,
+              title: 'Success',
+              bgColor: Colors.green,
+              icon: Icons.check_circle,
+            );
+          }
         }
       },
       builder: (context, state) {
@@ -241,7 +270,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           _ => <TransactionModel>[],
         };
 
-        final filtered = _filters.apply(transactions);
+        final filtered = _filters
+            .apply(transactions)
+            .where((t) => !_pendingDismissedIds.contains(t.tId))
+            .toList();
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -337,13 +369,12 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                   color: Colors.white,
                                 ),
                               ),
-                              confirmDismiss: (_) async {
-                                await _confirmDeleteTransaction(transaction);
-                                return false;
-                              },
+                              confirmDismiss: (_) =>
+                                  _confirmDeleteTransaction(transaction),
+                              onDismissed: (_) {},
                               child: MTransactionTile(
-                                icon: categoryIcons[
-                                    transaction.category.iconIndex],
+                                icon: getCategoryIcon(
+                                    transaction.category.iconIndex),
                                 title: transaction.category.title,
                                 note: transaction.note,
                                 iconBgColor:
@@ -524,7 +555,7 @@ class _TransactionFiltersSortSheetState
                 label: 'Category',
                 hintText: 'All categories',
                 prefixIcon: filters.category != null
-                    ? categoryIcons[filters.category!.iconIndex]
+                    ? getCategoryIcon(filters.category!.iconIndex)
                     : Icons.category_outlined,
                 readOnly: true,
                 suffixIcon: Icons.chevron_right,

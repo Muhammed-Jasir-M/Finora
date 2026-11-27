@@ -80,7 +80,11 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
   ) async {
     emit(TransactionLoading());
     try {
-      await _receiptStorage.deleteForTransaction(event.transaction.tId);
+      try {
+        await _receiptStorage.deleteForTransaction(event.transaction.tId);
+      } catch (_) {
+        // Guard against file deletion errors on web or non-existent files
+      }
       await _repository.delete(event.transaction);
       final transactions = await _repository.getAll();
       emit(TransactionSuccess(

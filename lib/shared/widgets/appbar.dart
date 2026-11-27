@@ -62,10 +62,12 @@ PreferredSizeWidget tabScreenAppBar(
   BuildContext context, {
   required String title,
   List<Widget>? actions,
+  bool showBackArrow = false,
 }) {
   return MAppBar(
     centerTitle: false,
-    titleSpacing: MSizes.defaultSpace,
+    showBackArrow: showBackArrow,
+    titleSpacing: showBackArrow ? 0 : MSizes.defaultSpace,
     title: Text(
       title,
       style: Theme.of(context).textTheme.titleLarge?.copyWith(

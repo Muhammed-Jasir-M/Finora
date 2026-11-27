@@ -29,9 +29,6 @@ Future<void> _confirmDeleteTransaction(
   );
   if (!confirmed || !context.mounted) return;
   context.read<TransactionBloc>().add(DeleteTransaction(transaction));
-  if (context.mounted) {
-    Navigator.pop(context);
-  }
 }
 
 class TransactionDetailScreen extends StatelessWidget {
@@ -141,7 +138,7 @@ class _TransactionDetailBody extends StatelessWidget {
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
-                        categoryIcons[transaction.category.iconIndex],
+                        getCategoryIcon(transaction.category.iconIndex),
                         color: Colors.white,
                         size: 28,
                       ),

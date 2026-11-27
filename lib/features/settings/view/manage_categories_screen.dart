@@ -7,6 +7,9 @@ import 'package:money_tracker_app/data/models/category/category_model.dart';
 import 'package:money_tracker_app/data/models/enum/enum.dart';
 import 'package:money_tracker_app/features/categories/bloc/category_bloc.dart';
 import 'package:money_tracker_app/features/categories/view/add_category_screen.dart';
+import 'package:money_tracker_app/features/shell/models/transactions_navigation_request.dart';
+import 'package:money_tracker_app/features/transactions/utils/transaction_filters.dart';
+import 'package:money_tracker_app/features/transactions/view/transactions_screen.dart';
 import 'package:money_tracker_app/shared/widgets/appbar.dart';
 import 'package:money_tracker_app/shared/widgets/button.dart';
 import 'package:money_tracker_app/shared/widgets/confirm_dialog.dart';
@@ -116,13 +119,27 @@ class ManageCategoriesScreen extends StatelessWidget {
                     final category = categories[index];
 
                     return MTransactionTile(
-                      icon: categoryIcons[category.iconIndex],
+                      icon: getCategoryIcon(category.iconIndex),
                       title: category.title,
                       note: category.type == TransactionType.income
                           ? 'Income'
                           : 'Expense',
                       showPriceDate: false,
                       iconBgColor: Color(category.color),
+                      onTap: () {
+                        MHelperFunctions.navigateToScreen(
+                          context,
+                          TransactionsScreen(
+                            showBackButton: true,
+                            navigationRequest: TransactionsNavigationRequest(
+                              filters: TransactionFilters(
+                                category: category,
+                                type: category.type,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [

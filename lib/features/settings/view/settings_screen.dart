@@ -210,21 +210,158 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return showMonthPickerSheet(context: context);
   }
 
+  Future<MonthlyReportFormat?> _pickReportFormat(DateTime month) async {
+    final title = DateFormat('MMMM yyyy').format(month);
+    return showModalBottomSheet<MonthlyReportFormat>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        final isDark = MHelperFunctions.isDarkMode(ctx);
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: MSizes.defaultSpace,
+              vertical: MSizes.md,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.grey.withValues(alpha: 0.3),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: MSizes.md),
+                Text(
+                  'Export $title Report',
+                  style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Choose the format for your monthly export',
+                  style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(ctx)
+                            .textTheme
+                            .bodySmall
+                            ?.color
+                            ?.withValues(alpha: 0.7),
+                      ),
+                ),
+                const SizedBox(height: MSizes.md),
+                ListTile(
+                  leading: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.red.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(Icons.picture_as_pdf, color: Colors.red),
+                  ),
+                  title: const Text('PDF Document',
+                      style: TextStyle(fontWeight: FontWeight.w600)),
+                  subtitle: const Text('Formatted summary with category tables'),
+                  trailing: const Icon(Icons.chevron_right),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    side: BorderSide(
+                      color: isDark
+                          ? MColors.outline.withValues(alpha: 0.2)
+                          : MColors.outline.withValues(alpha: 0.4),
+                    ),
+                  ),
+                  onTap: () => Navigator.pop(ctx, MonthlyReportFormat.pdf),
+                ),
+                const SizedBox(height: MSizes.sm),
+                ListTile(
+                  leading: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.green.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(Icons.table_chart, color: Colors.green),
+                  ),
+                  title: const Text('CSV Spreadsheet',
+                      style: TextStyle(fontWeight: FontWeight.w600)),
+                  subtitle: const Text('Raw transactions for Excel or Sheets'),
+                  trailing: const Icon(Icons.chevron_right),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    side: BorderSide(
+                      color: isDark
+                          ? MColors.outline.withValues(alpha: 0.2)
+                          : MColors.outline.withValues(alpha: 0.4),
+                    ),
+                  ),
+                  onTap: () => Navigator.pop(ctx, MonthlyReportFormat.csv),
+                ),
+                const SizedBox(height: MSizes.sm),
+                ListTile(
+                  leading: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: MColors.primary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(Icons.folder_zip, color: MColors.primary),
+                  ),
+                  title: const Text('Both (PDF + CSV)',
+                      style: TextStyle(fontWeight: FontWeight.w600)),
+                  subtitle: const Text('Share both PDF summary and CSV data'),
+                  trailing: const Icon(Icons.chevron_right),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    side: BorderSide(
+                      color: isDark
+                          ? MColors.outline.withValues(alpha: 0.2)
+                          : MColors.outline.withValues(alpha: 0.4),
+                    ),
+                  ),
+                  onTap: () => Navigator.pop(ctx, MonthlyReportFormat.both),
+                ),
+                const SizedBox(height: MSizes.sm),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   Future<void> _exportMonthlyReport(AppSettings settings) async {
     final month = await _pickReportMonth();
     if (month == null || !mounted) return;
+
+    final format = await _pickReportFormat(month);
+    if (format == null || !mounted) return;
 
     setState(() => _isReportBusy = true);
     try {
       await _monthlyReportService().exportMonthAndShare(
         month: month,
         currencySymbol: settings.currencySymbol,
+        format: format,
       );
       if (!mounted) return;
+      final formatName = switch (format) {
+        MonthlyReportFormat.pdf => 'PDF',
+        MonthlyReportFormat.csv => 'CSV',
+        MonthlyReportFormat.both => 'CSV and PDF',
+      };
       MHelperFunctions.showSuccessSnackBar(
         context,
         title: 'Report ready',
-        message: 'CSV and PDF for ${DateFormat('MMMM yyyy').format(month)}',
+        message: '$formatName for ${DateFormat('MMMM yyyy').format(month)}',
       );
     } on MonthlyReportException catch (e) {
       if (!mounted) return;
@@ -777,6 +914,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   const SizedBox(height: MSizes.sm),
                   SegmentedButton<ThemeMode>(
+                    style: ButtonStyle(
+                      side: WidgetStatePropertyAll(
+                        BorderSide(
+                          color: isDark
+                              ? MColors.outline.withValues(alpha: 0.30)
+                              : MColors.outline.withValues(alpha: 0.45),
+                          width: 1.2,
+                        ),
+                      ),
+                      shape: WidgetStatePropertyAll(
+                        RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      backgroundColor:
+                          WidgetStateProperty.resolveWith((states) {
+                        if (states.contains(WidgetState.selected)) {
+                          return MColors.primary.withValues(alpha: 0.18);
+                        }
+                        return Colors.transparent;
+                      }),
+                    ),
                     segments: [
                       ButtonSegment(
                         value: ThemeMode.system,
@@ -834,8 +993,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           color: selected
                               ? MColors.primary
                               : (isDark
-                                  ? MColors.outline
-                                  : MColors.outline.withValues(alpha: 0.5)),
+                                  ? MColors.outline.withValues(alpha: 0.25)
+                                  : MColors.outline.withValues(alpha: 0.45)),
+                          width: selected ? 1.5 : 1.0,
                         ),
                       );
                     }).toList(),
@@ -1057,9 +1217,11 @@ class _SettingsSectionCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? MColors.cardDark : MColors.cardLight,
         borderRadius: BorderRadius.circular(MSizes.borderRadiusLg),
-        border: isDark
-            ? null
-            : Border.all(color: MColors.outline.withValues(alpha: 0.35)),
+        border: Border.all(
+          color: isDark
+              ? MColors.outline.withValues(alpha: 0.20)
+              : MColors.outline.withValues(alpha: 0.35),
+        ),
         boxShadow: isDark
             ? null
             : [

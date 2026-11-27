@@ -150,7 +150,7 @@ class _BudgetProgressTile extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  categoryIcons[item.iconIndex!],
+                  getCategoryIcon(item.iconIndex),
                   size: 14,
                   color: Color(item.color ?? 0),
                 ),

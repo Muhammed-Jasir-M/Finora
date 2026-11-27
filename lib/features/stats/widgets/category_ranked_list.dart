@@ -20,8 +20,11 @@ class CategoryRankedList extends StatelessWidget {
 
     return Column(
       children: items.map((item) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: MSizes.xs),
+        final rowContent = Padding(
+          padding: const EdgeInsets.symmetric(
+            vertical: MSizes.xs + 2,
+            horizontal: MSizes.xs,
+          ),
           child: Row(
             children: [
               Container(
@@ -34,34 +37,16 @@ class CategoryRankedList extends StatelessWidget {
               ),
               const SizedBox(width: MSizes.sm),
               Expanded(
-                child: onItemTap == null
-                    ? Text(
-                        item.title,
-                        style:
-                            Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  fontWeight: FontWeight.w500,
-                                ),
-                        overflow: TextOverflow.ellipsis,
-                      )
-                    : InkWell(
-                        onTap: () => onItemTap!(item),
-                        borderRadius: BorderRadius.circular(4),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 2),
-                          child: Text(
-                            item.title,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
-                                ?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color:
-                                      Theme.of(context).colorScheme.primary,
-                                ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
+                child: Text(
+                  item.title,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w500,
+                        color: onItemTap != null
+                            ? Theme.of(context).colorScheme.primary
+                            : null,
                       ),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
               const SizedBox(width: MSizes.sm),
               Text(
@@ -87,8 +72,28 @@ class CategoryRankedList extends StatelessWidget {
                       ),
                 ),
               ),
+              if (onItemTap != null) ...[
+                const SizedBox(width: 4),
+                Icon(
+                  Icons.chevron_right,
+                  size: 16,
+                  color: Theme.of(context)
+                      .textTheme
+                      .bodySmall
+                      ?.color
+                      ?.withValues(alpha: 0.4),
+                ),
+              ],
             ],
           ),
+        );
+
+        if (onItemTap == null) return rowContent;
+
+        return InkWell(
+          onTap: () => onItemTap!(item),
+          borderRadius: BorderRadius.circular(8),
+          child: rowContent,
         );
       }).toList(),
     );
