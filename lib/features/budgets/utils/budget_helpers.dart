@@ -30,34 +30,40 @@ class BudgetProgress {
 
   bool get isNearLimit => !isOverBudget && percent >= 80;
 
-  String get statusLabel {
+  String statusLabel([String? symbol]) {
+    final prefix = symbol ?? '';
     if (isOverBudget) {
-      return 'Over by ${(spent - limit).toStringAsFixed(0)}';
+      return 'Over by $prefix${(spent - limit).toStringAsFixed(0)}';
     }
     if (isNearLimit) {
       return '${percent.toStringAsFixed(0)}% used';
     }
-    return '${remaining.toStringAsFixed(0)} left';
+    return '$prefix${remaining.toStringAsFixed(0)} left';
   }
 }
 
 class BudgetHelpers {
   BudgetHelpers._();
 
-  static const monthlyFilters = TransactionFilters(
-    dateFilter: TransactionDateFilter.thisMonth,
-  );
+  static TransactionFilters get monthlyFilters {
+    final now = DateTime.now();
+    return TransactionFilters(
+      dateFilter: TransactionDateFilter.customMonth,
+      customMonth: DateTime(now.year, now.month),
+    );
+  }
 
   static List<BudgetProgress> computeProgress({
     required List<BudgetModel> budgets,
     required List<TransactionModel> transactions,
     required List<CategoryModel> categories,
-    TransactionFilters periodFilters = monthlyFilters,
+    TransactionFilters? periodFilters,
   }) {
     if (budgets.isEmpty) return [];
 
+    final effectiveFilters = periodFilters ?? monthlyFilters;
     final periodExpenses =
-        StatsHelpers.filterByPeriod(transactions, periodFilters)
+        StatsHelpers.filterByPeriod(transactions, effectiveFilters)
             .where((t) => t.type == TransactionType.expense)
             .toList();
 

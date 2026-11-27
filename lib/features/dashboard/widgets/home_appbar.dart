@@ -26,9 +26,12 @@ class MHomeAppbar extends StatelessWidget {
           decoration: BoxDecoration(
             color: isDark ? MColors.cardDark : MColors.cardLight,
             borderRadius: BorderRadius.circular(MSizes.borderRadiusXl),
-            border: isDark
-                ? null
-                : Border.all(color: MColors.outline.withValues(alpha: 0.35)),
+            border: Border.all(
+              color: isDark
+                  ? MColors.darkBorder
+                  : MColors.outline.withValues(alpha: 0.35),
+              width: 1.0,
+            ),
             boxShadow: isDark
                 ? null
                 : [

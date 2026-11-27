@@ -222,6 +222,7 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
               MTextFormField(
                 controller: titleController,
                 label: 'Name',
+                isRequired: true,
                 hintText: 'e.g. Food, Travel',
                 prefixIcon: Icons.category_rounded,
                 autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -250,20 +251,7 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
                 },
               ),
               const SizedBox(height: MSizes.spaceBtwItems),
-              Text('Type', style: _sectionLabelStyle(context)),
-              if (_hasLinkedTransactions) ...[
-                const SizedBox(height: MSizes.xs),
-                Text(
-                  'Type cannot be changed while transactions use this category.',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context)
-                            .textTheme
-                            .bodySmall
-                            ?.color
-                            ?.withValues(alpha: 0.7),
-                      ),
-                ),
-              ],
+              Text('Type *', style: _sectionLabelStyle(context)),
               const SizedBox(height: MSizes.sm),
               Row(
                 children: [
@@ -304,6 +292,48 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
                   ),
                 ],
               ),
+              if (_hasLinkedTransactions) ...[
+                const SizedBox(height: MSizes.sm),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: MSizes.md,
+                    vertical: MSizes.sm,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? MColors.darkSurfaceSubtle
+                        : MColors.lightSurfaceSubtle,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: isDark ? MColors.darkBorder : MColors.lightBorder,
+                      width: 1.0,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.lock_outline,
+                        size: 16,
+                        color: isDark
+                            ? MColors.darkInkTertiary
+                            : MColors.lightInkSecondary,
+                      ),
+                      const SizedBox(width: MSizes.sm),
+                      Expanded(
+                        child: Text(
+                          'Type cannot be changed while transactions use this category.',
+                          style:
+                              Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: isDark
+                                        ? MColors.darkInkTertiary
+                                        : MColors.lightInkSecondary,
+                                  ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: MSizes.spaceBtwItems),
               Text('Icon', style: _sectionLabelStyle(context)),
               const SizedBox(height: MSizes.sm),
@@ -487,6 +517,12 @@ class _TypeOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = MHelperFunctions.isDarkMode(context);
+    final surfaceColor =
+        isDark ? MColors.darkSurfaceSubtle : MColors.lightSurfaceSubtle;
+    final unselectedBorder =
+        isDark ? MColors.darkBorder : MColors.lightBorder;
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -497,19 +533,24 @@ class _TypeOption extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 14),
             decoration: BoxDecoration(
-              color: isSelected ? color.withValues(alpha: 0.15) : baseColor,
+              color: isSelected ? color.withValues(alpha: 0.15) : surfaceColor,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: isSelected ? color : Colors.transparent,
-                width: 2,
+                color: isSelected ? color : unselectedBorder,
+                width: isSelected ? 1.5 : 1.0,
               ),
             ),
             child: Center(
               child: Text(
                 label,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      color: isSelected ? color : null,
-                      fontWeight: FontWeight.w600,
+                      color: isSelected
+                          ? color
+                          : (isDark
+                              ? MColors.darkInkPrimary
+                              : MColors.lightInkPrimary),
+                      fontWeight:
+                          isSelected ? FontWeight.w600 : FontWeight.w500,
                     ),
               ),
             ),

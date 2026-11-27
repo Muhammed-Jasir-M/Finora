@@ -20,17 +20,42 @@ class MRadioButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = MHelperFunctions.isDarkMode(context);
+    final isSelected = transactionType == value;
+    final borderColor = isSelected
+        ? Theme.of(context).colorScheme.primary
+        : (isDark ? MColors.darkBorder : MColors.lightBorder);
+    final tileBg = isDark
+        ? (isSelected
+            ? MColors.primary.withValues(alpha: 0.15)
+            : MColors.darkSurfaceSubtle)
+        : (isSelected
+            ? MColors.primary.withValues(alpha: 0.12)
+            : MColors.lightSurfaceSubtle);
 
     return Expanded(
       child: RadioListTile<TransactionType>(
-        contentPadding: const EdgeInsets.all(0),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 4),
         value: value,
         dense: true,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+          side: BorderSide(
+            color: borderColor,
+            width: isSelected ? 1.5 : 1.0,
+          ),
+        ),
         // ignore: deprecated_member_use
         groupValue: transactionType,
-        title: Text(title),
-        tileColor: isDark ? MColors.dark : MColors.light,
+        title: Text(
+          title,
+          style: TextStyle(
+            color: isSelected
+                ? Theme.of(context).colorScheme.primary
+                : (isDark ? MColors.darkInkPrimary : MColors.lightInkPrimary),
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+          ),
+        ),
+        tileColor: tileBg,
         // ignore: deprecated_member_use
         onChanged: onChanged,
       ),

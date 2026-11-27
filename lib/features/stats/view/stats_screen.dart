@@ -4,7 +4,6 @@ import 'package:finora/core/constants/sizes.dart';
 import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/data/models/enum/enum.dart';
 import 'package:finora/data/models/transaction/transaction_model.dart';
-import 'package:finora/features/budgets/widgets/budget_progress_loader.dart';
 import 'package:finora/features/stats/utils/stats_helpers.dart';
 import 'package:finora/features/stats/widgets/category_breakdown_section.dart';
 import 'package:finora/features/stats/widgets/stats_summary_row.dart';
@@ -28,9 +27,17 @@ class StatsScreen extends StatefulWidget {
 }
 
 class _StatsScreenState extends State<StatsScreen> {
-  TransactionFilters _periodFilters = const TransactionFilters(
-    dateFilter: TransactionDateFilter.thisMonth,
-  );
+  late TransactionFilters _periodFilters;
+
+  @override
+  void initState() {
+    super.initState();
+    final now = DateTime.now();
+    _periodFilters = TransactionFilters(
+      dateFilter: TransactionDateFilter.customMonth,
+      customMonth: DateTime(now.year, now.month),
+    );
+  }
 
   void _openCategoryTransactions(
     CategoryBreakdownItem item,
@@ -119,12 +126,6 @@ class _StatsScreenState extends State<StatsScreen> {
                   totalIncome: totalIncome,
                   totalExpense: totalExpense,
                   net: totalIncome - totalExpense,
-                ),
-                const SizedBox(height: MSizes.spaceBtwSections),
-                BudgetProgressLoader(
-                  compact: true,
-                  periodFilters: _periodFilters,
-                  monthlyViewOnly: true,
                 ),
                 const SizedBox(height: MSizes.spaceBtwSections),
                 CategoryBreakdownSection(

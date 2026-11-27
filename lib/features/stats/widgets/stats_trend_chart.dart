@@ -24,7 +24,6 @@ class StatsTrendChart extends StatelessWidget {
 
   String get _title => switch (periodFilters.dateFilter) {
         TransactionDateFilter.all => 'Monthly trend',
-        TransactionDateFilter.thisMonth => 'Daily trend this month',
         TransactionDateFilter.thisWeek => 'Daily trend this week',
         TransactionDateFilter.customMonth =>
           'Daily trend ${periodFilters.customMonth != null ? DateFilterPickers.monthLabel(periodFilters.customMonth!) : ''}',
@@ -34,8 +33,6 @@ class StatsTrendChart extends StatelessWidget {
   String get _emptyMessage => switch (periodFilters.dateFilter) {
         TransactionDateFilter.all =>
           'Add transactions across multiple months to see trend',
-        TransactionDateFilter.thisMonth =>
-          'Add transactions this month to see daily trend',
         TransactionDateFilter.thisWeek =>
           'Add transactions this week to see daily trend',
         TransactionDateFilter.customMonth =>
@@ -61,8 +58,12 @@ class StatsTrendChart extends StatelessWidget {
         MSizes.sm,
       ),
       decoration: BoxDecoration(
-        color: isDark ? MColors.dark : MColors.light,
+        color: isDark ? MColors.cardDark : MColors.cardLight,
         borderRadius: BorderRadius.circular(MSizes.borderRadiusLg),
+        border: Border.all(
+          color: isDark ? MColors.darkBorder : MColors.lightBorder,
+          width: 1.0,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -35,8 +35,12 @@ class CategoryBreakdownSection extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(MSizes.md),
       decoration: BoxDecoration(
-        color: isDark ? MColors.dark : MColors.light,
+        color: isDark ? MColors.cardDark : MColors.cardLight,
         borderRadius: BorderRadius.circular(MSizes.borderRadiusLg),
+        border: Border.all(
+          color: isDark ? MColors.darkBorder : MColors.lightBorder,
+          width: 1.0,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

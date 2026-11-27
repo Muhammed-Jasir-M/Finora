@@ -159,11 +159,9 @@ class HomeScreen extends StatelessWidget {
                                   _RecentTransactionRow(
                                     transaction: recent[i],
                                     onTap: () {
-                                      MHelperFunctions.navigateToScreen(
+                                      showTransactionDetailSheet(
                                         context,
-                                        TransactionDetailScreen(
-                                          transaction: recent[i],
-                                        ),
+                                        recent[i],
                                       );
                                     },
                                   ),

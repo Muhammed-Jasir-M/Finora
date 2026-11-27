@@ -384,11 +384,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                   ),
                                   type: transaction.type,
                                   onTap: () {
-                                    MHelperFunctions.navigateToScreen(
+                                    showTransactionDetailSheet(
                                       context,
-                                      TransactionDetailScreen(
-                                        transaction: transaction,
-                                      ),
+                                      transaction,
                                     );
                                   },
                                 ),
@@ -501,11 +499,21 @@ class _TransactionFiltersSortSheetState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Filter & sort',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Filter & sort',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
+                  if (widget.onClear != null)
+                    TextButton(
+                      onPressed: widget.onClear,
+                      child: const Text('Reset all'),
                     ),
+                ],
               ),
               const SizedBox(height: MSizes.lg),
               Text('Type', style: sectionTitleStyle),
@@ -556,19 +564,22 @@ class _TransactionFiltersSortSheetState
                     ? getCategoryIcon(filters.category!.iconIndex)
                     : Icons.category_outlined,
                 readOnly: true,
-                suffixIcon: Icons.chevron_right,
+                suffixWidget: filters.category != null
+                    ? IconButton(
+                        icon: const Icon(Icons.close, size: 18),
+                        tooltip: 'Clear category',
+                        onPressed: () {
+                          widget.onChanged(
+                            widget.filters.copyWith(clearCategory: true),
+                          );
+                        },
+                      )
+                    : const Padding(
+                        padding: EdgeInsets.only(right: 12),
+                        child: Icon(Icons.chevron_right, size: 20),
+                      ),
                 onTap: _openCategoryFilter,
               ),
-              if (widget.onClear != null) ...[
-                const SizedBox(height: MSizes.md),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: widget.onClear,
-                    child: const Text('Clear filters'),
-                  ),
-                ),
-              ],
               const SizedBox(height: MSizes.lg),
               Text('Sort by', style: sectionTitleStyle),
               const SizedBox(height: MSizes.sm),

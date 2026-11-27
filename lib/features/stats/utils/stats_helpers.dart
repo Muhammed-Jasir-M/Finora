@@ -90,7 +90,6 @@ class StatsHelpers {
   ) {
     return switch (periodFilters.dateFilter) {
       TransactionDateFilter.all => _groupByMonth(transactions),
-      TransactionDateFilter.thisMonth => _groupByDay(transactions),
       TransactionDateFilter.thisWeek => _groupByDay(transactions),
       TransactionDateFilter.customMonth => _groupByDay(transactions),
       TransactionDateFilter.customRange =>

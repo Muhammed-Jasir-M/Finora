@@ -26,9 +26,13 @@ class MGradientBalanceCard extends StatefulWidget {
 class _MGradientBalanceCardState extends State<MGradientBalanceCard> {
   BalanceCardPeriod _period = BalanceCardPeriod.allTime;
 
-  static const _thisMonthFilters = TransactionFilters(
-    dateFilter: TransactionDateFilter.thisMonth,
-  );
+  TransactionFilters get _thisMonthFilters {
+    final now = DateTime.now();
+    return TransactionFilters(
+      dateFilter: TransactionDateFilter.customMonth,
+      customMonth: DateTime(now.year, now.month),
+    );
+  }
 
   List<TransactionModel> get _filteredTransactions {
     if (_period == BalanceCardPeriod.allTime) {
@@ -288,13 +292,16 @@ class _ToggleChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
           decoration: BoxDecoration(
             color: selected ? selectedBg : Colors.transparent,
             borderRadius: BorderRadius.circular(6),
-            border: selected && !isDark
-                ? Border.all(color: MColors.lightBorder, width: 0.8)
-                : null,
+            border: Border.all(
+              color: selected && !isDark
+                  ? MColors.lightBorder
+                  : Colors.transparent,
+              width: 0.8,
+            ),
           ),
           child: Text(
             label,

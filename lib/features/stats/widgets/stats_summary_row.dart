@@ -77,9 +77,9 @@ class _SummaryCard extends StatelessWidget {
         vertical: MSizes.md,
       ),
       decoration: BoxDecoration(
-        color: isDark ? MColors.dark : MColors.light,
+        color: isDark ? MColors.cardDark : MColors.cardLight,
         borderRadius: BorderRadius.circular(MSizes.borderRadiusLg),
-        border: Border.all(color: color.withValues(alpha: 0.25)),
+        border: Border.all(color: color.withValues(alpha: 0.35), width: 1.0),
       ),
       child: Column(
         children: [

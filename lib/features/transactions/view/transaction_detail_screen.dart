@@ -16,6 +16,33 @@ import 'package:finora/shared/widgets/confirm_dialog.dart';
 import 'package:finora/shared/widgets/receipt_attachment_field.dart';
 import 'package:finora/core/storage/receipt_storage.dart';
 
+Future<void> showTransactionDetailSheet(
+  BuildContext context,
+  TransactionModel transaction,
+) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder: (sheetContext) {
+      return BlocProvider.value(
+        value: context.read<TransactionBloc>(),
+        child: FractionallySizedBox(
+          heightFactor: 0.85,
+          child: TransactionDetailScreen(
+            transaction: transaction,
+            isBottomSheet: true,
+          ),
+        ),
+      );
+    },
+  );
+}
+
 Future<void> _confirmDeleteTransaction(
   BuildContext context,
   TransactionModel transaction,
@@ -35,9 +62,11 @@ class TransactionDetailScreen extends StatelessWidget {
   const TransactionDetailScreen({
     super.key,
     required this.transaction,
+    this.isBottomSheet = false,
   });
 
   final TransactionModel transaction;
+  final bool isBottomSheet;
 
   TransactionModel _resolveTransaction(TransactionState state) {
     final transactions = switch (state) {
@@ -82,7 +111,10 @@ class TransactionDetailScreen extends StatelessWidget {
       child: BlocBuilder<TransactionBloc, TransactionState>(
         builder: (context, state) {
           final current = _resolveTransaction(state);
-          return _TransactionDetailBody(transaction: current);
+          return _TransactionDetailBody(
+            transaction: current,
+            isBottomSheet: isBottomSheet,
+          );
         },
       ),
     );
@@ -90,9 +122,13 @@ class TransactionDetailScreen extends StatelessWidget {
 }
 
 class _TransactionDetailBody extends StatelessWidget {
-  const _TransactionDetailBody({required this.transaction});
+  const _TransactionDetailBody({
+    required this.transaction,
+    this.isBottomSheet = false,
+  });
 
   final TransactionModel transaction;
+  final bool isBottomSheet;
 
   @override
   Widget build(BuildContext context) {
@@ -102,108 +138,114 @@ class _TransactionDetailBody extends StatelessWidget {
     final symbol = CurrencyScope.of(context);
     final receiptFile = ReceiptStorage().fileAt(transaction.receiptPath);
 
-    return Scaffold(
-      appBar: MAppBar(
-        showBackArrow: true,
-        title: Text(
-          'Transaction Details',
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
+    final content = SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+        MSizes.defaultSpace,
+        MSizes.sm,
+        MSizes.defaultSpace,
+        MSizes.xl,
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(MSizes.defaultSpace),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(MSizes.defaultSpace),
-              decoration: BoxDecoration(
-                color: isDark ? MColors.cardDark : MColors.cardLight,
-                borderRadius: BorderRadius.circular(16),
-                border: isDark
-                    ? null
-                    : Border.all(
-                        color: MColors.outline.withValues(alpha: 0.35),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(MSizes.defaultSpace),
+            decoration: BoxDecoration(
+              color: isDark ? MColors.cardDark : MColors.cardLight,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: isDark ? MColors.darkBorder : MColors.lightBorder,
+                width: 1.0,
+              ),
+            ),
+            child: Column(
+              children: [
+                Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    color: Color(transaction.category.color),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    getCategoryIcon(transaction.category.iconIndex),
+                    color: Colors.white,
+                    size: 28,
+                  ),
+                ),
+                const SizedBox(height: MSizes.md),
+                Text(
+                  transaction.category.title,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
                       ),
-              ),
-              child: Column(
-                children: [
-                  Container(
-                    width: 64,
-                    height: 64,
-                    decoration: BoxDecoration(
-                      color: Color(transaction.category.color),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      getCategoryIcon(transaction.category.iconIndex),
-                      color: Colors.white,
-                      size: 28,
-                    ),
+                ),
+                const SizedBox(height: MSizes.sm),
+                Text(
+                  MoneyFormat.signed(
+                    transaction.amount,
+                    symbol,
+                    isIncome: isIncome,
                   ),
-                  const SizedBox(height: MSizes.md),
-                  Text(
-                    transaction.category.title,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                  ),
-                  const SizedBox(height: MSizes.sm),
-                  Text(
-                    MoneyFormat.signed(
-                      transaction.amount,
-                      symbol,
-                      isIncome: isIncome,
-                    ),
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                          color: isIncome ? Colors.green : Colors.red,
-                          fontWeight: FontWeight.bold,
-                        ),
-                  ),
-                  const SizedBox(height: MSizes.xs),
-                  Text(
-                    transaction.type.name.toUpperCase(),
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: subtitleColor,
-                          fontWeight: FontWeight.w600,
-                        ),
-                  ),
-                ],
-              ),
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                        color: isIncome
+                            ? MColors.incomeGreen
+                            : MColors.expenseRed,
+                        fontWeight: FontWeight.bold,
+                      ),
+                ),
+                const SizedBox(height: MSizes.xs),
+                Text(
+                  transaction.type.name.toUpperCase(),
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: subtitleColor,
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
+              ],
             ),
-            const SizedBox(height: MSizes.spaceBtwSections),
+          ),
+          const SizedBox(height: MSizes.spaceBtwSections),
+          _DetailRow(
+            label: 'Date',
+            value: MHelperFunctions.formatDate(transaction.dateTime),
+            labelColor: subtitleColor,
+          ),
+          _DetailRow(
+            label: 'Time',
+            value: MHelperFunctions.formatTime(transaction.dateTime),
+            labelColor: subtitleColor,
+          ),
+          if (transaction.note.isNotEmpty)
             _DetailRow(
-              label: 'Date',
-              value: MHelperFunctions.formatDate(transaction.dateTime),
+              label: 'Note',
+              value: transaction.note,
               labelColor: subtitleColor,
             ),
-            _DetailRow(
-              label: 'Time',
-              value: MHelperFunctions.formatTime(transaction.dateTime),
-              labelColor: subtitleColor,
+          if (receiptFile != null) ...[
+            const SizedBox(height: MSizes.sm),
+            Text(
+              'Photo',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: subtitleColor,
+                    fontWeight: FontWeight.w600,
+                  ),
             ),
-            if (transaction.note.isNotEmpty)
-              _DetailRow(
-                label: 'Note',
-                value: transaction.note,
-                labelColor: subtitleColor,
-              ),
-            if (receiptFile != null) ...[
-              const SizedBox(height: MSizes.sm),
-              Text(
-                'Photo',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: subtitleColor,
-                      fontWeight: FontWeight.w600,
+            const SizedBox(height: MSizes.sm),
+            Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () => openReceiptPreview(context, receiptFile.path),
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: isDark ? MColors.darkBorder : MColors.lightBorder,
+                      width: 1.0,
                     ),
-              ),
-              const SizedBox(height: MSizes.sm),
-              Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: () => openReceiptPreview(context, receiptFile.path),
-                  borderRadius: BorderRadius.circular(12),
+                  ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(12),
                     child: Image.file(
@@ -215,38 +257,55 @@ class _TransactionDetailBody extends StatelessWidget {
                   ),
                 ),
               ),
-            ],
-            const SizedBox(height: MSizes.spaceBtwSections),
-            Row(
-              children: [
-                Expanded(
-                  child: MButton(
-                    btnTitle: 'Edit',
-                    width: double.infinity,
-                    height: 48,
-                    onTap: () {
-                      MHelperFunctions.navigateToScreen(
-                        context,
-                        EditTransactionScreen(transaction: transaction),
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(width: MSizes.md),
-                Expanded(
-                  child: MButton(
-                    btnTitle: 'Delete',
-                    width: double.infinity,
-                    height: 48,
-                    onTap: () =>
-                        _confirmDeleteTransaction(context, transaction),
-                  ),
-                ),
-              ],
             ),
           ],
+          const SizedBox(height: MSizes.spaceBtwSections),
+          Row(
+            children: [
+              Expanded(
+                child: MButton(
+                  btnTitle: 'Edit',
+                  width: double.infinity,
+                  height: 48,
+                  onTap: () {
+                    if (isBottomSheet) {
+                      Navigator.pop(context);
+                    }
+                    MHelperFunctions.navigateToScreen(
+                      context,
+                      EditTransactionScreen(transaction: transaction),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(width: MSizes.md),
+              Expanded(
+                child: MButton(
+                  btnTitle: 'Delete',
+                  width: double.infinity,
+                  height: 48,
+                  onTap: () => _confirmDeleteTransaction(context, transaction),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    if (isBottomSheet) {
+      return content;
+    }
+
+    return Scaffold(
+      appBar: MAppBar(
+        showBackArrow: true,
+        title: Text(
+          'Transaction Details',
+          style: Theme.of(context).textTheme.titleLarge,
         ),
       ),
+      body: content,
     );
   }
 }

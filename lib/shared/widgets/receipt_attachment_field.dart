@@ -40,8 +40,12 @@ class ReceiptAttachmentField extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.all(MSizes.md),
           decoration: BoxDecoration(
-            color: isDark ? MColors.dark : MColors.light,
-            borderRadius: BorderRadius.circular(15),
+            color: isDark ? MColors.cardDark : MColors.cardLight,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isDark ? MColors.darkBorder : MColors.lightBorder,
+              width: 1.0,
+            ),
           ),
           child: Column(
             children: [
@@ -61,11 +65,13 @@ class ReceiptAttachmentField extends StatelessWidget {
                   height: 120,
                   width: double.infinity,
                   decoration: BoxDecoration(
+                    color: isDark
+                        ? MColors.darkSurfaceSubtle
+                        : MColors.lightSurfaceSubtle,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: isDark
-                          ? MColors.outline.withValues(alpha: 0.35)
-                          : MColors.outline.withValues(alpha: 0.5),
+                      color: isDark ? MColors.darkBorder : MColors.lightBorder,
+                      width: 1.0,
                     ),
                   ),
                   child: Column(

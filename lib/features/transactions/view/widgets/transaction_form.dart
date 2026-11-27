@@ -185,7 +185,7 @@ class _MTransactionFormState extends State<MTransactionForm> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Type',
+                'Type *',
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w600,
                       fontSize: MSizes.formLabelSize,
@@ -215,7 +215,7 @@ class _MTransactionFormState extends State<MTransactionForm> {
               ),
               const SizedBox(height: MSizes.spaceBtwItems),
               Text(
-                'Amount',
+                'Amount *',
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w600,
                       fontSize: MSizes.formLabelSize,
@@ -271,6 +271,7 @@ class _MTransactionFormState extends State<MTransactionForm> {
               MTextFormField(
                 controller: _categoryController,
                 label: 'Category',
+                isRequired: true,
                 hintText: 'Tap to select',
                 readOnly: true,
                 autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -290,6 +291,7 @@ class _MTransactionFormState extends State<MTransactionForm> {
               const SizedBox(height: MSizes.spaceBtwItems),
               MTextFormField(
                 label: 'Date',
+                isRequired: true,
                 hintText: DateFormat('dd/MM/yyyy').format(_selectedDateTime),
                 prefixIcon: FontAwesomeIcons.calendar,
                 readOnly: true,
@@ -435,7 +437,10 @@ class _TypeChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = MHelperFunctions.isDarkMode(context);
-    final baseColor = isDark ? MColors.dark : MColors.light;
+    final baseColor =
+        isDark ? MColors.darkSurfaceSubtle : MColors.lightSurfaceSubtle;
+    final unselectedBorder =
+        isDark ? MColors.darkBorder : MColors.lightBorder;
 
     return Material(
       color: Colors.transparent,
@@ -448,16 +453,20 @@ class _TypeChip extends StatelessWidget {
             color: isSelected ? color.withValues(alpha: 0.15) : baseColor,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: isSelected ? color : Colors.transparent,
-              width: 2,
+              color: isSelected ? color : unselectedBorder,
+              width: isSelected ? 1.5 : 1.0,
             ),
           ),
           child: Center(
             child: Text(
               label,
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: isSelected ? color : null,
-                    fontWeight: FontWeight.w600,
+                    color: isSelected
+                        ? color
+                        : (isDark
+                            ? MColors.darkInkPrimary
+                            : MColors.lightInkPrimary),
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                   ),
             ),
           ),

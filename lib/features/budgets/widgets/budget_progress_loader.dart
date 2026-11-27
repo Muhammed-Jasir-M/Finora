@@ -13,17 +13,16 @@ class BudgetProgressLoader extends StatelessWidget {
   const BudgetProgressLoader({
     super.key,
     this.compact = false,
-    this.periodFilters = BudgetHelpers.monthlyFilters,
+    this.periodFilters,
     this.monthlyViewOnly = false,
   });
 
   final bool compact;
-  final TransactionFilters periodFilters;
+  final TransactionFilters? periodFilters;
   final bool monthlyViewOnly;
 
   bool _supportsPeriod(TransactionFilters filters) {
     return switch (filters.dateFilter) {
-      TransactionDateFilter.thisMonth => true,
       TransactionDateFilter.customMonth => filters.customMonth != null,
       _ => false,
     };
@@ -31,7 +30,8 @@ class BudgetProgressLoader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (monthlyViewOnly && !_supportsPeriod(periodFilters)) {
+    final effectiveFilters = periodFilters ?? BudgetHelpers.monthlyFilters;
+    if (monthlyViewOnly && !_supportsPeriod(effectiveFilters)) {
       return const SizedBox.shrink();
     }
 
@@ -58,7 +58,7 @@ class BudgetProgressLoader extends StatelessWidget {
               budgets: budgets,
               transactions: transactions,
               categories: categories,
-              periodFilters: periodFilters,
+              periodFilters: effectiveFilters,
             );
 
             return BudgetProgressSection(

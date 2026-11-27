@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:finora/features/transactions/utils/transaction_filters.dart';
+import 'package:finora/shared/widgets/month_picker_sheet.dart';
 
 class DateFilterPickers {
   DateFilterPickers._();
@@ -22,7 +23,6 @@ class DateFilterPickers {
     return switch (filters.dateFilter) {
       TransactionDateFilter.all => 'All time',
       TransactionDateFilter.thisWeek => 'This week',
-      TransactionDateFilter.thisMonth => 'This month',
       TransactionDateFilter.customMonth => filters.customMonth == null
           ? 'Custom month'
           : monthLabel(filters.customMonth!),
@@ -37,12 +37,9 @@ class DateFilterPickers {
     BuildContext context,
     TransactionFilters current,
   ) async {
-    final picked = await showDatePicker(
+    final picked = await showMonthPickerSheet(
       context: context,
-      initialDate: current.customMonth ?? DateTime.now(),
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
-      helpText: 'Select month',
+      initialMonth: current.customMonth ?? DateTime.now(),
     );
     if (picked == null) return null;
 
@@ -57,28 +54,24 @@ class DateFilterPickers {
     BuildContext context,
     TransactionFilters current,
   ) async {
-    final start = await showDatePicker(
+    final initialRange =
+        current.rangeStart != null && current.rangeEnd != null
+            ? DateTimeRange(start: current.rangeStart!, end: current.rangeEnd!)
+            : null;
+
+    final picked = await showDateRangePicker(
       context: context,
-      initialDate: current.rangeStart ?? DateTime.now(),
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
-      helpText: 'Start date',
+      initialDateRange: initialRange,
+      helpText: 'Select date range',
     );
-    if (start == null || !context.mounted) return null;
-
-    final end = await showDatePicker(
-      context: context,
-      initialDate: current.rangeEnd ?? start,
-      firstDate: start,
-      lastDate: DateTime(2100),
-      helpText: 'End date',
-    );
-    if (end == null) return null;
+    if (picked == null) return null;
 
     return current.copyWith(
       dateFilter: TransactionDateFilter.customRange,
-      rangeStart: start,
-      rangeEnd: end,
+      rangeStart: picked.start,
+      rangeEnd: picked.end,
       clearCustomMonth: true,
     );
   }

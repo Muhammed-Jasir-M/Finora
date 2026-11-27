@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/data/models/budget/budget_model.dart';
 import 'package:finora/data/models/category/category_model.dart';
 import 'package:finora/data/models/enum/enum.dart';
@@ -13,10 +15,47 @@ import 'package:finora/shared/widgets/text_form_field.dart';
 
 enum _BudgetTarget { total, category }
 
+Future<void> showAddEditBudgetSheet(
+  BuildContext context, {
+  BudgetModel? budget,
+}) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder: (sheetContext) {
+      return MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: context.read<BudgetBloc>()),
+          BlocProvider.value(value: context.read<CategoryBloc>()),
+        ],
+        child: Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(sheetContext).viewInsets.bottom,
+          ),
+          child: AddBudgetScreen(
+            budget: budget,
+            isBottomSheet: true,
+          ),
+        ),
+      );
+    },
+  );
+}
+
 class AddBudgetScreen extends StatefulWidget {
-  const AddBudgetScreen({super.key, this.budget});
+  const AddBudgetScreen({
+    super.key,
+    this.budget,
+    this.isBottomSheet = false,
+  });
 
   final BudgetModel? budget;
+  final bool isBottomSheet;
 
   bool get isEditing => budget != null;
 
@@ -156,6 +195,137 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final formBody = Form(
+      key: _formKey,
+      child: ListView(
+        shrinkWrap: widget.isBottomSheet,
+        physics: widget.isBottomSheet
+            ? const ClampingScrollPhysics()
+            : null,
+        padding: const EdgeInsets.all(MSizes.defaultSpace),
+        children: [
+          if (widget.isBottomSheet) ...[
+            Text(
+              widget.isEditing ? 'Edit Budget' : 'Add Budget',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+            ),
+            const SizedBox(height: MSizes.lg),
+          ],
+          Text('Budget for *', style: _sectionLabelStyle(context)),
+          const SizedBox(height: MSizes.sm),
+          Row(
+            children: [
+              Expanded(
+                child: _TargetChip(
+                  label: 'Total expenses',
+                  selected: _target == _BudgetTarget.total,
+                  onTap: () => setState(() {
+                    _target = _BudgetTarget.total;
+                    _selectedCategory = null;
+                    _categoryFieldKey.currentState?.validate();
+                  }),
+                ),
+              ),
+              const SizedBox(width: MSizes.sm),
+              Expanded(
+                child: _TargetChip(
+                  label: 'Category',
+                  selected: _target == _BudgetTarget.category,
+                  onTap: () =>
+                      setState(() => _target = _BudgetTarget.category),
+                ),
+              ),
+            ],
+          ),
+          if (_target == _BudgetTarget.category) ...[
+            const SizedBox(height: MSizes.md),
+            FormField<void>(
+              key: _categoryFieldKey,
+              validator: (_) {
+                if (_selectedCategory == null) {
+                  return 'Choose a category for this budget';
+                }
+                return null;
+              },
+              builder: (field) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    MTextFormField(
+                      label: 'Category',
+                      isRequired: true,
+                      hintText: _selectedCategory?.title ?? 'Select category',
+                      prefixIcon: Icons.category_outlined,
+                      readOnly: true,
+                      suffixIcon: Icons.chevron_right,
+                      onTap: _openCategoryPicker,
+                    ),
+                    if (field.hasError) ...[
+                      const SizedBox(height: MSizes.xs),
+                      Padding(
+                        padding: const EdgeInsets.only(left: MSizes.sm),
+                        child: Text(
+                          field.errorText!,
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodySmall
+                              ?.copyWith(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                        ),
+                      ),
+                    ],
+                  ],
+                );
+              },
+            ),
+          ],
+          const SizedBox(height: MSizes.md),
+          MTextFormField(
+            controller: _amountController,
+            label: 'Monthly limit',
+            isRequired: true,
+            hintText: 'e.g. 8000',
+            prefixIcon: Icons.payments_outlined,
+            keyboardType:
+                const TextInputType.numberWithOptions(decimal: true),
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            validator: (value) {
+              final amount = double.tryParse(value?.trim() ?? '');
+              if (amount == null || amount <= 0) {
+                return 'Enter a budget limit greater than zero';
+              }
+              return null;
+            },
+          ),
+          const SizedBox(height: MSizes.sm),
+          Text(
+            'Tracks spending for the current calendar month.',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context)
+                      .textTheme
+                      .bodySmall
+                      ?.color
+                      ?.withValues(alpha: 0.7),
+                ),
+          ),
+          const SizedBox(height: MSizes.xl),
+          MButton(
+            btnTitle: widget.isEditing ? 'Save budget' : 'Add budget',
+            width: double.infinity,
+            height: 50,
+            onTap: _isLoading ? null : _save,
+          ),
+        ],
+      ),
+    );
+
+    if (widget.isBottomSheet) {
+      return SafeArea(child: formBody);
+    }
+
     return Scaffold(
       appBar: MAppBar(
         showBackArrow: true,
@@ -164,117 +334,7 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
           style: Theme.of(context).textTheme.titleLarge,
         ),
       ),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(MSizes.defaultSpace),
-          children: [
-            Text('Budget for', style: _sectionLabelStyle(context)),
-            const SizedBox(height: MSizes.sm),
-            Row(
-              children: [
-                Expanded(
-                  child: _TargetChip(
-                    label: 'Total expenses',
-                    selected: _target == _BudgetTarget.total,
-                    onTap: () => setState(() {
-                      _target = _BudgetTarget.total;
-                      _selectedCategory = null;
-                      _categoryFieldKey.currentState?.validate();
-                    }),
-                  ),
-                ),
-                const SizedBox(width: MSizes.sm),
-                Expanded(
-                  child: _TargetChip(
-                    label: 'Category',
-                    selected: _target == _BudgetTarget.category,
-                    onTap: () =>
-                        setState(() => _target = _BudgetTarget.category),
-                  ),
-                ),
-              ],
-            ),
-            if (_target == _BudgetTarget.category) ...[
-              const SizedBox(height: MSizes.md),
-              FormField<void>(
-                key: _categoryFieldKey,
-                validator: (_) {
-                  if (_selectedCategory == null) {
-                    return 'Choose a category for this budget';
-                  }
-                  return null;
-                },
-                builder: (field) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      MTextFormField(
-                        label: 'Category',
-                        hintText: _selectedCategory?.title ?? 'Select category',
-                        prefixIcon: Icons.category_outlined,
-                        readOnly: true,
-                        suffixIcon: Icons.chevron_right,
-                        onTap: _openCategoryPicker,
-                      ),
-                      if (field.hasError) ...[
-                        const SizedBox(height: MSizes.xs),
-                        Padding(
-                          padding: const EdgeInsets.only(left: MSizes.sm),
-                          child: Text(
-                            field.errorText!,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
-                                ?.copyWith(
-                                  color: Theme.of(context).colorScheme.error,
-                                ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  );
-                },
-              ),
-            ],
-            const SizedBox(height: MSizes.md),
-            MTextFormField(
-              controller: _amountController,
-              label: 'Monthly limit',
-              hintText: 'e.g. 8000',
-              prefixIcon: Icons.payments_outlined,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              autovalidateMode: AutovalidateMode.onUserInteraction,
-              validator: (value) {
-                final amount = double.tryParse(value?.trim() ?? '');
-                if (amount == null || amount <= 0) {
-                  return 'Enter a budget limit greater than zero';
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: MSizes.sm),
-            Text(
-              'Tracks spending for the current calendar month.',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.color
-                        ?.withValues(alpha: 0.7),
-                  ),
-            ),
-            const SizedBox(height: MSizes.xl),
-            MButton(
-              btnTitle: widget.isEditing ? 'Save budget' : 'Add budget',
-              width: double.infinity,
-              height: 50,
-              onTap: _isLoading ? null : _save,
-            ),
-          ],
-        ),
-      ),
+      body: formBody,
     );
   }
 }
@@ -293,6 +353,11 @@ class _TargetChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = Theme.of(context).colorScheme.primary;
+    final isDark = MHelperFunctions.isDarkMode(context);
+    final baseColor =
+        isDark ? MColors.darkSurfaceSubtle : MColors.lightSurfaceSubtle;
+    final unselectedBorder =
+        isDark ? MColors.darkBorder : MColors.lightBorder;
 
     return Material(
       color: Colors.transparent,
@@ -302,13 +367,11 @@ class _TargetChip extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
           decoration: BoxDecoration(
-            color: selected
-                ? accent.withValues(alpha: 0.15)
-                : Theme.of(context).colorScheme.surface,
+            color: selected ? accent.withValues(alpha: 0.15) : baseColor,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: selected ? accent : Colors.transparent,
-              width: 1.5,
+              color: selected ? accent : unselectedBorder,
+              width: selected ? 1.5 : 1.0,
             ),
           ),
           child: Center(
@@ -316,7 +379,11 @@ class _TargetChip extends StatelessWidget {
               label,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: selected ? accent : null,
+                    color: selected
+                        ? accent
+                        : (isDark
+                            ? MColors.darkInkPrimary
+                            : MColors.lightInkPrimary),
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                   ),
             ),

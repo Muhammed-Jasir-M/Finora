@@ -26,39 +26,25 @@ class PeriodFilterSection extends StatelessWidget {
           children: [
             Expanded(
               child: _PeriodChip(
-                label: 'This week',
-                selected: filters.dateFilter == TransactionDateFilter.thisWeek,
-                onTap: () => onChanged(
-                  filters.copyWith(
-                    dateFilter: TransactionDateFilter.thisWeek,
-                    clearCustomMonth: true,
-                    clearRange: true,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: MSizes.sm),
-            Expanded(
-              child: _PeriodChip(
-                label: 'This month',
-                selected: filters.dateFilter == TransactionDateFilter.thisMonth,
-                onTap: () => onChanged(
-                  filters.copyWith(
-                    dateFilter: TransactionDateFilter.thisMonth,
-                    clearCustomMonth: true,
-                    clearRange: true,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: MSizes.sm),
-            Expanded(
-              child: _PeriodChip(
                 label: 'All time',
                 selected: filters.dateFilter == TransactionDateFilter.all,
                 onTap: () => onChanged(
                   filters.copyWith(
                     dateFilter: TransactionDateFilter.all,
+                    clearCustomMonth: true,
+                    clearRange: true,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: MSizes.sm),
+            Expanded(
+              child: _PeriodChip(
+                label: 'This week',
+                selected: filters.dateFilter == TransactionDateFilter.thisWeek,
+                onTap: () => onChanged(
+                  filters.copyWith(
+                    dateFilter: TransactionDateFilter.thisWeek,
                     clearCustomMonth: true,
                     clearRange: true,
                   ),
@@ -93,7 +79,8 @@ class PeriodFilterSection extends StatelessWidget {
                     filters.dateFilter == TransactionDateFilter.customRange &&
                             filters.rangeStart != null &&
                             filters.rangeEnd != null
-                        ? 'Custom range'
+                        ? DateFilterPickers.rangeLabel(
+                            filters.rangeStart, filters.rangeEnd)
                         : 'Custom range',
                 selected:
                     filters.dateFilter == TransactionDateFilter.customRange,

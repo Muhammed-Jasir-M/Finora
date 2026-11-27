@@ -5,7 +5,6 @@ import 'package:finora/data/models/transaction/transaction_model.dart';
 enum TransactionDateFilter {
   all,
   thisWeek,
-  thisMonth,
   customMonth,
   customRange,
 }
@@ -121,8 +120,6 @@ class TransactionFilters {
       TransactionDateFilter.thisWeek => !dateTime.isBefore(
           today.subtract(Duration(days: today.weekday - DateTime.monday)),
         ),
-      TransactionDateFilter.thisMonth =>
-        dateTime.year == now.year && dateTime.month == now.month,
       TransactionDateFilter.customMonth => customMonth != null &&
           dateTime.year == customMonth!.year &&
           dateTime.month == customMonth!.month,

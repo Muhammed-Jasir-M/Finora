@@ -23,26 +23,14 @@ class ManageBudgetsScreen extends StatelessWidget {
   const ManageBudgetsScreen({super.key});
 
   Future<void> _openAdd(BuildContext context) async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const AddBudgetScreen(),
-      ),
-    );
-
+    await showAddEditBudgetSheet(context);
     if (context.mounted) {
       context.read<BudgetBloc>().add(LoadBudgets());
     }
   }
 
   Future<void> _openEdit(BuildContext context, BudgetModel budget) async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => AddBudgetScreen(budget: budget),
-      ),
-    );
-
+    await showAddEditBudgetSheet(context, budget: budget);
     if (context.mounted) {
       context.read<BudgetBloc>().add(LoadBudgets());
     }
@@ -151,14 +139,14 @@ class ManageBudgetsScreen extends StatelessWidget {
                                 : Theme.of(context).colorScheme.primary;
 
                         return Padding(
-                          padding: const EdgeInsets.only(bottom: MSizes.md),
+                          padding: const EdgeInsets.only(bottom: MSizes.sm),
                           child: MTransactionTile(
                             icon: item.iconIndex != null
                                 ? getCategoryIcon(item.iconIndex)
                                 : Icons.pie_chart_outline,
                             title: item.title,
                             note:
-                                '${MoneyFormat.amount(item.spent, symbol, decimals: 0)} of ${MoneyFormat.amount(item.limit, symbol, decimals: 0)} • ${item.statusLabel}',
+                                '${MoneyFormat.amount(item.spent, symbol, decimals: 0)} of ${MoneyFormat.amount(item.limit, symbol, decimals: 0)} • ${item.statusLabel(symbol)}',
                             noteMaxLines: null,
                             showPriceDate: false,
                             iconBgColor: item.color != null

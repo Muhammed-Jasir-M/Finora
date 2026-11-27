@@ -206,7 +206,7 @@ class _BudgetProgressTile extends StatelessWidget {
               ),
             ),
             Text(
-              item.statusLabel,
+              item.statusLabel(symbol),
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: barColor,
                     fontWeight: FontWeight.w600,

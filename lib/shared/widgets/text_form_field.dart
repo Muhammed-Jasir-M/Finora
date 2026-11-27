@@ -30,10 +30,12 @@ class MTextFormField extends StatelessWidget {
     this.autovalidateMode,
     this.prefixText,
     this.prefixWidget,
+    this.isRequired = false,
   });
 
   final TextEditingController? controller;
   final String? label;
+  final bool isRequired;
   final String hintText;
   final IconData prefixIcon;
   final IconData? suffixIcon;
@@ -122,12 +124,13 @@ class MTextFormField extends StatelessWidget {
     );
 
     if (label == null) return field;
+    final displayLabel = isRequired ? '${label!} *' : label!;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label!,
+          displayLabel,
           style: Theme.of(context).textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w600,
                 fontSize: MSizes.formLabelSize,
