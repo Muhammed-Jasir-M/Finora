@@ -31,6 +31,10 @@ These standards govern all Dart and Flutter code written in this project. Every 
 - **Const Constructors**:
   - Add `const` to constructors and widget instantiations wherever properties are compile-time constants.
   - This informs Flutter's framework to skip subtree rebuilds during change notifications.
+- **Centralized Constants Enforcement**:
+  - **NEVER** declare raw color hex codes (`Color(0xFF...)`), ad-hoc color variables, or magic spacing numbers in single widget/screen files.
+  - **ALWAYS** import and consume constants from `MColors` (`lib/core/constants/colors.dart`) and `MSizes` (`lib/core/constants/sizes.dart`).
+  - If a new semantic token, border color, or size is required, add it to `MColors` or `MSizes` first.
 - **Pure `build()` Methods**:
   - Keep the `build()` method strictly declarative.
   - **Forbidden inside `build()`**:
@@ -73,12 +77,19 @@ These standards govern all Dart and Flutter code written in this project. Every 
 
 ---
 
-## 6. Linter & Static Analysis
+## 6. Zero Problems Policy & Linter Compliance
 
+- **Zero Problems in IDE Policy**:
+  - Code must produce **0 errors**, **0 warnings**, and **0 informational lints** in the editor.
+  - **No Unused Imports**: Never leave unused imports (e.g. `import 'dart:math';`).
+  - **No Redundant Imports**: Never import `dart:ui` when importing `package:flutter/material.dart` (which already exports `FontFeature`, `Color`, etc.).
+  - **Flutter 3.29+ Compatibility**: Always use modern Flutter SDK types:
+    - Use `CardThemeData` in `ThemeData.cardTheme`, NOT `CardTheme` (which is a widget).
+    - Use `WidgetStateProperty` instead of deprecated `MaterialStateProperty`.
 - The codebase adheres to `package:flutter_lints/flutter.yaml`.
 - Run before finalizing any changes:
   ```bash
   flutter analyze
   dart format lib/
   ```
-- **Zero tolerance**: All commits must pass with 0 errors and 0 warnings.
+- **Zero tolerance**: All changes must leave the IDE with 0 problems.

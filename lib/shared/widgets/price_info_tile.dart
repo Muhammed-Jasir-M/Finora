@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:finora/core/utils/money_format.dart';
 
 class MPriceInfoTextWithIcon extends StatelessWidget {
   const MPriceInfoTextWithIcon({
@@ -17,18 +18,20 @@ class MPriceInfoTextWithIcon extends StatelessWidget {
         Text(
           title,
           style: const TextStyle(
-            fontSize: 14,
-            color: Colors.white,
+            fontSize: 13,
+            color: Colors.white70,
             fontWeight: FontWeight.w400,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           amount,
-          style: const TextStyle(
-            fontSize: 14,
-            color: Colors.white,
-            fontWeight: FontWeight.w600,
+          style: MoneyFormat.tabularStyle(
+            const TextStyle(
+              fontSize: 15,
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ],

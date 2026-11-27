@@ -11,16 +11,18 @@ class MFloatingActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return FloatingActionButton(
       backgroundColor: MColors.primary,
+      elevation: 2,
       onPressed: () {
-        MHelperFunctions.navigateToScreen(context, AddTransactionScreen());
+        MHelperFunctions.navigateToScreen(
+          context,
+          const AddTransactionScreen(),
+        );
       },
-      shape: CircleBorder(),
-      child: Container(
-        width: 60,
-        height: 60,
-        decoration: BoxDecoration(
-            shape: BoxShape.circle, gradient: MColors.floatingButtonGradient),
-        child: Icon(CupertinoIcons.add),
+      shape: const CircleBorder(),
+      child: const Icon(
+        CupertinoIcons.add,
+        color: Colors.black,
+        size: 26,
       ),
     );
   }

@@ -59,6 +59,11 @@ class MTextFormField extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = MHelperFunctions.isDarkMode(context);
 
+    final borderColor = isDark ? MColors.darkBorder : MColors.lightBorder;
+    final radius = isOpened
+        ? const BorderRadius.vertical(top: Radius.circular(10))
+        : BorderRadius.circular(10);
+
     final field = TextFormField(
       focusNode: focusNode,
       onTap: onTap,
@@ -92,13 +97,27 @@ class MTextFormField extends StatelessWidget {
                   )
                 : null),
         border: OutlineInputBorder(
-          borderRadius: isOpened
-              ? const BorderRadius.vertical(top: Radius.circular(15))
-              : BorderRadius.circular(15),
-          borderSide: BorderSide.none,
+          borderRadius: radius,
+          borderSide: BorderSide(color: borderColor, width: 1.0),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: radius,
+          borderSide: BorderSide(color: borderColor, width: 1.0),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: radius,
+          borderSide: const BorderSide(color: MColors.primary, width: 1.5),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: radius,
+          borderSide: const BorderSide(color: MColors.expenseRed, width: 1.0),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: radius,
+          borderSide: const BorderSide(color: MColors.expenseRed, width: 1.5),
         ),
         filled: true,
-        fillColor: fillColor ?? (isDark ? MColors.dark : MColors.light),
+        fillColor: fillColor ?? (isDark ? MColors.cardDark : MColors.cardLight),
       ),
     );
 

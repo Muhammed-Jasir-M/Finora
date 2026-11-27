@@ -59,6 +59,13 @@ class BudgetProgressSection extends StatelessWidget {
                       : Colors.orange)
                   .withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: (alerts.any((a) => a.isOverBudget)
+                        ? Colors.red
+                        : Colors.orange)
+                    .withValues(alpha: 0.3),
+                width: 1.0,
+              ),
             ),
             child: Row(
               children: [
@@ -92,8 +99,12 @@ class BudgetProgressSection extends StatelessWidget {
           width: double.infinity,
           padding: EdgeInsets.all(compact ? MSizes.md : MSizes.defaultSpace),
           decoration: BoxDecoration(
-            color: isDark ? MColors.dark : MColors.light,
+            color: isDark ? MColors.cardDark : MColors.cardLight,
             borderRadius: BorderRadius.circular(MSizes.borderRadiusLg),
+            border: Border.all(
+              color: isDark ? MColors.darkBorder : MColors.lightBorder,
+              width: 1.0,
+            ),
           ),
           child: Column(
             children: [

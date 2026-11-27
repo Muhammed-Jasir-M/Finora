@@ -1229,21 +1229,11 @@ class _SettingsSectionCard extends StatelessWidget {
       padding: const EdgeInsets.all(MSizes.md),
       decoration: BoxDecoration(
         color: isDark ? MColors.cardDark : MColors.cardLight,
-        borderRadius: BorderRadius.circular(MSizes.borderRadiusLg),
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: isDark
-              ? MColors.outline.withValues(alpha: 0.20)
-              : MColors.outline.withValues(alpha: 0.35),
+          color: isDark ? MColors.darkBorder : MColors.lightBorder,
+          width: 1.0,
         ),
-        boxShadow: isDark
-            ? null
-            : [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1252,7 +1242,11 @@ class _SettingsSectionCard extends StatelessWidget {
             title,
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: MColors.primary,
+                  fontSize: 13,
+                  letterSpacing: 0.3,
+                  color: isDark
+                      ? MColors.darkInkSecondary
+                      : MColors.lightInkSecondary,
                 ),
           ),
           const SizedBox(height: MSizes.md),
@@ -1281,14 +1275,14 @@ class _SettingsTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = MHelperFunctions.isDarkMode(context);
-    final accent = destructive ? Colors.red : MColors.primary;
+    final accent = destructive ? MColors.expenseRed : MColors.primary;
 
     return Material(
-      color: isDark ? MColors.dark : MColors.bgLight,
-      borderRadius: BorderRadius.circular(12),
+      color: isDark ? MColors.darkSurfaceSubtle : MColors.lightSurfaceSubtle,
+      borderRadius: BorderRadius.circular(8),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: MSizes.sm,
@@ -1301,7 +1295,7 @@ class _SettingsTile extends StatelessWidget {
                 height: 36,
                 decoration: BoxDecoration(
                   color: accent.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(icon, size: 20, color: accent),
               ),
@@ -1314,7 +1308,7 @@ class _SettingsTile extends StatelessWidget {
                       title,
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                             fontWeight: FontWeight.w600,
-                            color: destructive ? Colors.red : null,
+                            color: destructive ? MColors.expenseRed : null,
                           ),
                     ),
                     if (subtitle != null) ...[
@@ -1370,8 +1364,8 @@ class _SettingsSwitchTile extends StatelessWidget {
     final isDark = MHelperFunctions.isDarkMode(context);
 
     return Material(
-      color: isDark ? MColors.dark : MColors.bgLight,
-      borderRadius: BorderRadius.circular(12),
+      color: isDark ? MColors.darkSurfaceSubtle : MColors.lightSurfaceSubtle,
+      borderRadius: BorderRadius.circular(8),
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: MSizes.sm,
@@ -1384,7 +1378,7 @@ class _SettingsSwitchTile extends StatelessWidget {
               height: 36,
               decoration: BoxDecoration(
                 color: MColors.primary.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(icon, size: 20, color: MColors.primary),
             ),

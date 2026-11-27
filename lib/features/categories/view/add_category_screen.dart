@@ -84,25 +84,73 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
   }
 
   Future<void> _openCustomColorPicker() async {
-    await showDialog(
+    final isDark = MHelperFunctions.isDarkMode(context);
+    final sheetBg = isDark ? MColors.cardDark : MColors.cardLight;
+    final handleColor = isDark ? MColors.darkBorder : MColors.lightBorder;
+
+    await showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
       builder: (ctx) {
-        return AlertDialog(
-          title: const Center(child: Text('Custom color')),
-          content: SingleChildScrollView(
-            child: ColorPicker(
-              pickerColor: selectedColor,
-              onColorChanged: (value) {
-                setState(() => selectedColor = value);
-              },
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Done'),
-            ),
-          ],
+        Color tempColor = selectedColor;
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            return Container(
+              decoration: BoxDecoration(
+                color: sheetBg,
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(16)),
+                border: Border.all(
+                  color: isDark ? MColors.darkBorder : MColors.lightBorder,
+                  width: 1.0,
+                ),
+              ),
+              padding: EdgeInsets.fromLTRB(
+                20,
+                12,
+                20,
+                MediaQuery.of(ctx).viewInsets.bottom + 24,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 38,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: handleColor,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Custom Color',
+                    style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                  const SizedBox(height: 16),
+                  ColorPicker(
+                    pickerColor: tempColor,
+                    onColorChanged: (value) {
+                      setSheetState(() => tempColor = value);
+                      setState(() => selectedColor = value);
+                    },
+                    enableAlpha: false,
+                    displayThumbColor: true,
+                    paletteType: PaletteType.hsvWithHue,
+                  ),
+                  const SizedBox(height: 20),
+                  MButton(
+                    btnTitle: 'Select Color',
+                    width: double.infinity,
+                    onTap: () => Navigator.pop(ctx),
+                  ),
+                ],
+              ),
+            );
+          },
         );
       },
     );
@@ -259,46 +307,64 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
               const SizedBox(height: MSizes.spaceBtwItems),
               Text('Icon', style: _sectionLabelStyle(context)),
               const SizedBox(height: MSizes.sm),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 6,
-                  mainAxisSpacing: MSizes.sm,
-                  crossAxisSpacing: MSizes.sm,
+              Container(
+                height: 220,
+                decoration: BoxDecoration(
+                  color: isDark ? MColors.cardDark : MColors.cardLight,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: isDark ? MColors.darkBorder : MColors.lightBorder,
+                    width: 1.0,
+                  ),
                 ),
-                itemCount: categoryIcons.length,
-                itemBuilder: (context, index) {
-                  final isSelected = iconSelected == index;
-
-                  return GestureDetector(
-                    onTap: () => setState(() => iconSelected = index),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? selectedColor.withValues(alpha: 0.2)
-                            : Theme.of(context)
-                                .colorScheme
-                                .surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color:
-                              isSelected ? selectedColor : Colors.transparent,
-                          width: 2,
-                        ),
-                      ),
-                      child: Center(
-                        child: FaIcon(
-                          categoryIcons[index],
-                          size: 20,
-                          color: isSelected
-                              ? selectedColor
-                              : Theme.of(context).colorScheme.onSurface,
-                        ),
-                      ),
+                padding: const EdgeInsets.all(MSizes.sm),
+                child: Scrollbar(
+                  thumbVisibility: true,
+                  child: GridView.builder(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 6,
+                      mainAxisSpacing: MSizes.sm,
+                      crossAxisSpacing: MSizes.sm,
                     ),
-                  );
-                },
+                    itemCount: categoryIcons.length,
+                    itemBuilder: (context, index) {
+                      final isSelected = iconSelected == index;
+
+                      return GestureDetector(
+                        onTap: () => setState(() => iconSelected = index),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? selectedColor.withValues(alpha: 0.2)
+                                : Theme.of(context)
+                                    .colorScheme
+                                    .surfaceContainerHighest,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: isSelected
+                                  ? selectedColor
+                                  : (isDark
+                                      ? MColors.darkBorder
+                                      : MColors.lightBorder),
+                              width: isSelected ? 2 : 0.8,
+                            ),
+                          ),
+                          child: Center(
+                            child: FaIcon(
+                              categoryIcons[index],
+                              size: 18,
+                              color: isSelected
+                                  ? selectedColor
+                                  : Theme.of(context).colorScheme.onSurface,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
               ),
               const SizedBox(height: MSizes.spaceBtwItems),
               Text('Color', style: _sectionLabelStyle(context)),

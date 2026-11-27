@@ -157,7 +157,9 @@ Before introducing any new Hive model, inspect this table to prevent type ID col
    - `ReceiptAttachmentField`: Image picker for transaction receipt attachments.
    - `MSectionHeading`: Standard header with optional trailing action.
 2. **Design Tokens (`MColors` & `MSizes`)**:
-   - **Colors**: Never use raw hex codes in widgets (`#00B2E7` or `Color(0xFF...)`). Use `MColors.primary`, `MColors.secondary`, `MColors.tertiary`, `MColors.bgLight`, `MColors.cardDark`, etc.
+   - **Centralized Constants Enforcement**: NEVER declare raw color hex codes (`Color(0xFF...)`), ad-hoc color variables, or magic spacing numbers in single widget or feature files.
+   - **Always Import**: Always import and use `MColors` (`lib/core/constants/colors.dart`) and `MSizes` (`lib/core/constants/sizes.dart`).
+   - **Colors**: Use `MColors.primary`, `MColors.secondary`, `MColors.tertiary`, `MColors.bgLight`, `MColors.cardDark`, `MColors.lightBorder`, `MColors.darkBorder`, etc.
    - **Sizes**: Never use arbitrary integers for spacing/radii. Use `MSizes.xs` (4), `MSizes.sm` (8), `MSizes.md` (16), `MSizes.lg` (24), `MSizes.spaceBtwItems` (16), `MSizes.spaceBtwSections` (32), `MSizes.borderRadiusMd` (8), `MSizes.buttonRadius` (12).
 3. **Currency & Localization**:
    - Never hardcode `$`, `€`, or `₹` in UI strings.
@@ -171,15 +173,21 @@ Before introducing any new Hive model, inspect this table to prevent type ID col
 ## 7. Modular Rules Reference
 
 For detailed standards on specific subsystems, consult the modular rule files:
-- [Architecture & Layer Organization](.agent/rules/architecture.md)
-- [Flutter & Dart Coding Standards](.agent/rules/flutter-standards.md)
-- [BLoC & State Management Standards](.agent/rules/bloc-standards.md)
-- [Hive Local Database Standards](.agent/rules/hive-standards.md)
-- [UI & Reusable Widget Standards](.agent/rules/ui-standards.md)
+- [Architecture & Layer Organization](.agents/rules/architecture.md)
+- [Flutter & Dart Coding Standards](.agents/rules/flutter-standards.md)
+- [BLoC & State Management Standards](.agents/rules/bloc-standards.md)
+- [Hive Local Database Standards](.agents/rules/hive-standards.md)
+- [UI & Reusable Widget Standards](.agents/rules/ui-standards.md)
 
 ---
 
-## 8. AI Agent Pre-Completion Checklist
+## 8. AI Agent Pre-Completion Checklist & Zero Problems Policy
+
+> [!IMPORTANT]
+> **Zero Problems in IDE Policy**: Before ending ANY turn or submitting any response, the agent **MUST** ensure the IDE Problems tab has **0 errors, 0 warnings, and 0 infos**.
+> - **Clean Imports**: No unused imports (`dart:math`), no redundant imports (`dart:ui` when importing `material.dart`).
+> - **SDK Version Accuracy**: Use Flutter 3.29+ compatible types (e.g. `CardThemeData` instead of `CardTheme` in `ThemeData.cardTheme`).
+> - **No Broken Contracts**: Type arguments must be valid, null safety respected, and const applied cleanly.
 
 Before marking any task as complete, every AI agent must execute this verification workflow:
 
@@ -190,11 +198,8 @@ Before marking any task as complete, every AI agent must execute this verificati
    ```bash
    dart run build_runner build --delete-conflicting-outputs
    ```
-5. [ ] **Run Static Analysis**:
-   ```bash
-   flutter analyze
-   ```
-   Ensure **0 errors** and **0 warnings**.
+5. [ ] **Verify Zero IDE Problems**:
+   Ensure **0 errors**, **0 warnings**, and **0 infos** across all modified files. Check imports, deprecated API aliases, and type compatibility.
 6. [ ] **Format Dart Files**:
    ```bash
    dart format lib/

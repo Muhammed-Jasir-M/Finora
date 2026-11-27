@@ -142,7 +142,10 @@ class _PeriodChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final accent = Theme.of(context).colorScheme.primary;
     final isDark = MHelperFunctions.isDarkMode(context);
-    final baseColor = isDark ? MColors.bgDark : MColors.bgLight;
+    final baseColor =
+        isDark ? MColors.darkSurfaceSubtle : MColors.lightSurfaceSubtle;
+    final unselectedBorder =
+        isDark ? MColors.darkBorder : MColors.lightBorder;
 
     return Material(
       color: Colors.transparent,
@@ -155,8 +158,8 @@ class _PeriodChip extends StatelessWidget {
             color: selected ? accent.withValues(alpha: 0.15) : baseColor,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: selected ? accent : Colors.transparent,
-              width: 1.5,
+              color: selected ? accent : unselectedBorder,
+              width: selected ? 1.5 : 1.0,
             ),
           ),
           child: Center(
@@ -165,7 +168,11 @@ class _PeriodChip extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: selected ? accent : null,
+                    color: selected
+                        ? accent
+                        : (isDark
+                            ? MColors.darkInkPrimary
+                            : MColors.lightInkPrimary),
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                   ),
             ),
@@ -203,7 +210,10 @@ class SortOrderSection extends StatelessWidget {
         final selected = sortOrder == order;
         final accent = Theme.of(context).colorScheme.primary;
         final isDark = MHelperFunctions.isDarkMode(context);
-        final baseColor = isDark ? MColors.bgDark : MColors.bgLight;
+        final baseColor =
+            isDark ? MColors.darkSurfaceSubtle : MColors.lightSurfaceSubtle;
+        final unselectedBorder =
+            isDark ? MColors.darkBorder : MColors.lightBorder;
 
         return Material(
           color: Colors.transparent,
@@ -216,14 +226,18 @@ class SortOrderSection extends StatelessWidget {
                 color: selected ? accent.withValues(alpha: 0.15) : baseColor,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: selected ? accent : Colors.transparent,
-                  width: 1.5,
+                  color: selected ? accent : unselectedBorder,
+                  width: selected ? 1.5 : 1.0,
                 ),
               ),
               child: Text(
                 _labels[order]!,
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: selected ? accent : null,
+                      color: selected
+                          ? accent
+                          : (isDark
+                              ? MColors.darkInkPrimary
+                              : MColors.lightInkPrimary),
                       fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                     ),
               ),

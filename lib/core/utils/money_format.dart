@@ -1,5 +1,21 @@
+import 'package:flutter/material.dart';
+
 class MoneyFormat {
   MoneyFormat._();
+
+  static const List<FontFeature> tabularFigures = [
+    FontFeature.tabularFigures(),
+  ];
+
+  /// Enforces tabular figures so numbers and decimals align vertically.
+  static TextStyle tabularStyle([TextStyle? base]) {
+    return (base ?? const TextStyle()).copyWith(
+      fontFeatures: [
+        ...?base?.fontFeatures,
+        const FontFeature.tabularFigures(),
+      ],
+    );
+  }
 
   static String amount(
     double value,

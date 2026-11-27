@@ -8,7 +8,6 @@ import 'package:finora/data/models/enum/enum.dart';
 import 'package:finora/data/models/transaction/transaction_model.dart';
 import 'package:finora/features/stats/utils/stats_helpers.dart';
 import 'package:finora/features/transactions/utils/transaction_filters.dart';
-import 'package:finora/shared/widgets/price_info_tile.dart';
 
 enum BalanceCardPeriod { allTime, thisMonth }
 
@@ -62,66 +61,95 @@ class _MGradientBalanceCardState extends State<MGradientBalanceCard> {
     final symbol = CurrencyScope.of(context);
     final totals = _totals;
 
+    final cardBg = isDark ? const Color(0xFF18222C) : MColors.cardLight;
+    final borderColor = isDark ? MColors.darkBorder : MColors.lightBorder;
+    final titleColor = isDark
+        ? Colors.white.withValues(alpha: 0.78)
+        : MColors.lightInkSecondary;
+    final balanceColor = isDark ? Colors.white : MColors.lightInkPrimary;
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       width: MHelperFunctions.screenWidth(context),
       decoration: BoxDecoration(
-        gradient: MColors.boxGradient,
-        borderRadius: BorderRadius.circular(25),
-        boxShadow: [
-          BoxShadow(
-            blurRadius: 2,
-            color: isDark ? Colors.grey.shade900 : Colors.grey.shade300,
-            offset: const Offset(5, 5),
-          ),
-        ],
+        color: cardBg,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: borderColor, width: 1.0),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           _BalancePeriodToggle(
             period: _period,
+            isDark: isDark,
             onChanged: (period) => setState(() => _period = period),
           ),
           const SizedBox(height: MSizes.md),
-          const Text(
+          Text(
             'Total Balance',
             style: TextStyle(
-              fontSize: 16,
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
+              fontSize: 13,
+              letterSpacing: 0.2,
+              color: titleColor,
+              fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
           Text(
             MoneyFormat.amount(totals.balance, symbol, withSpace: true),
-            style: const TextStyle(
-              fontSize: 40,
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
+            style: MoneyFormat.tabularStyle(
+              TextStyle(
+                fontSize: 34,
+                color: balanceColor,
+                fontWeight: FontWeight.bold,
+                letterSpacing: -0.5,
+              ),
             ),
           ),
-          const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            decoration: BoxDecoration(
+              color: isDark
+                  ? Colors.black.withValues(alpha: 0.25)
+                  : MColors.lightSurfaceSubtle,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.08)
+                    : MColors.lightBorder,
+                width: 1.0,
+              ),
+            ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                MPriceInfoTextWithIcon(
+                _SummaryMetric(
                   title: 'Income',
                   amount: MoneyFormat.amount(
                     totals.income,
                     symbol,
                     withSpace: true,
                   ),
+                  color: isDark ? const Color(0xFF5DB37E) : MColors.incomeGreen,
+                  isDark: isDark,
                 ),
-                MPriceInfoTextWithIcon(
+                Container(
+                  width: 1,
+                  height: 28,
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.12)
+                      : MColors.lightDivider,
+                ),
+                _SummaryMetric(
                   title: 'Expenses',
                   amount: MoneyFormat.amount(
                     totals.expense,
                     symbol,
                     withSpace: true,
                   ),
+                  color: isDark ? const Color(0xFFE27B58) : MColors.expenseRed,
+                  isDark: isDark,
                 ),
               ],
             ),
@@ -132,13 +160,59 @@ class _MGradientBalanceCardState extends State<MGradientBalanceCard> {
   }
 }
 
+class _SummaryMetric extends StatelessWidget {
+  const _SummaryMetric({
+    required this.title,
+    required this.amount,
+    required this.color,
+    required this.isDark,
+  });
+
+  final String title;
+  final String amount;
+  final Color color;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text(
+          title,
+          style: TextStyle(
+            fontSize: 12,
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.65)
+                : MColors.lightInkSecondary,
+            fontWeight: FontWeight.w400,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          amount,
+          style: MoneyFormat.tabularStyle(
+            TextStyle(
+              fontSize: 15,
+              color: color,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _BalancePeriodToggle extends StatelessWidget {
   const _BalancePeriodToggle({
     required this.period,
+    required this.isDark,
     required this.onChanged,
   });
 
   final BalanceCardPeriod period;
+  final bool isDark;
   final ValueChanged<BalanceCardPeriod> onChanged;
 
   @override
@@ -146,8 +220,16 @@ class _BalancePeriodToggle extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.18),
-        borderRadius: BorderRadius.circular(12),
+        color: isDark
+            ? Colors.black.withValues(alpha: 0.25)
+            : MColors.lightSurfaceSubtle,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.10)
+              : MColors.lightBorder,
+          width: 1.0,
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -155,11 +237,13 @@ class _BalancePeriodToggle extends StatelessWidget {
           _ToggleChip(
             label: 'All time',
             selected: period == BalanceCardPeriod.allTime,
+            isDark: isDark,
             onTap: () => onChanged(BalanceCardPeriod.allTime),
           ),
           _ToggleChip(
             label: 'This month',
             selected: period == BalanceCardPeriod.thisMonth,
+            isDark: isDark,
             onTap: () => onChanged(BalanceCardPeriod.thisMonth),
           ),
         ],
@@ -172,37 +256,52 @@ class _ToggleChip extends StatelessWidget {
   const _ToggleChip({
     required this.label,
     required this.selected,
+    required this.isDark,
     required this.onTap,
   });
 
   final String label;
   final bool selected;
+  final bool isDark;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    Color selectedBg;
+    Color selectedText;
+    Color unselectedText;
+
+    if (isDark) {
+      selectedBg = Colors.white.withValues(alpha: 0.92);
+      selectedText = Colors.black;
+      unselectedText = Colors.white.withValues(alpha: 0.75);
+    } else {
+      selectedBg = MColors.cardLight;
+      selectedText = MColors.lightInkPrimary;
+      unselectedText = MColors.lightInkSecondary;
+    }
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(9),
+        borderRadius: BorderRadius.circular(6),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
           decoration: BoxDecoration(
-            color: selected
-                ? Colors.white.withValues(alpha: 0.95)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(9),
+            color: selected ? selectedBg : Colors.transparent,
+            borderRadius: BorderRadius.circular(6),
+            border: selected && !isDark
+                ? Border.all(color: MColors.lightBorder, width: 0.8)
+                : null,
           ),
           child: Text(
             label,
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: selected
-                  ? MColors.primary
-                  : Colors.white.withValues(alpha: 0.9),
+              color: selected ? selectedText : unselectedText,
             ),
           ),
         ),

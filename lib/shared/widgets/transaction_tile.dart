@@ -42,150 +42,143 @@ class MTransactionTile extends StatelessWidget {
     final symbol = CurrencyScope.of(context);
     final tileBg = bgColor ?? (isDark ? MColors.cardDark : MColors.cardLight);
     final subtitleColor = isDark ? const Color(0xFF9E9E9E) : MColors.darkerGrey;
-    final borderColor = isDark
-        ? MColors.outline.withValues(alpha: 0.22)
-        : MColors.outline.withValues(alpha: 0.45);
+    final borderColor = isDark ? MColors.darkBorder : MColors.lightBorder;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16.0),
+      padding: const EdgeInsets.only(bottom: 12.0),
       child: Material(
         color: Colors.transparent,
         elevation: 0,
-        shadowColor: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(10),
           child: Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              boxShadow: isDark
-                  ? null
-                  : [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.03),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
+              color: tileBg,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: borderColor, width: 0.8),
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: tileBg,
-                  border: Border.all(color: borderColor),
-                ),
-                child: IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (useCategoryTint)
-                        Container(
-                          width: 4,
-                          color: iconBgColor,
+              borderRadius: BorderRadius.circular(10),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (useCategoryTint)
+                      Container(
+                        width: 3.5,
+                        color: iconBgColor,
+                      ),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14.0,
+                          vertical: 12.0,
                         ),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.all(16.0),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Stack(
-                                      alignment: Alignment.center,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Container(
+                                    width: 42,
+                                    height: 42,
+                                    decoration: BoxDecoration(
+                                      color: iconBgColor.withValues(alpha: 0.16),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Icon(
+                                      icon,
+                                      color: iconBgColor,
+                                      size: 20,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
-                                        Container(
-                                          width: 50,
-                                          height: 50,
-                                          decoration: BoxDecoration(
-                                            color: iconBgColor,
-                                            shape: BoxShape.circle,
+                                        Text(
+                                          title,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .onSurface,
+                                            fontWeight: FontWeight.w600,
                                           ),
                                         ),
-                                        Icon(icon, color: iconColor),
-                                      ],
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
+                                        if (note.isNotEmpty) ...[
+                                          const SizedBox(height: 2),
                                           Text(
-                                            title,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
+                                            note,
+                                            maxLines: noteMaxLines,
+                                            overflow: noteMaxLines == null
+                                                ? TextOverflow.visible
+                                                : TextOverflow.ellipsis,
                                             style: TextStyle(
-                                              fontSize: 14,
-                                              color: Theme.of(context)
-                                                  .colorScheme
-                                                  .onSurface,
-                                              fontWeight: FontWeight.bold,
+                                              fontSize: 12,
+                                              color: subtitleColor,
+                                              fontWeight: FontWeight.w400,
+                                              height: 1.3,
                                             ),
                                           ),
-                                          if (note.isNotEmpty) ...[
-                                            const SizedBox(height: 2),
-                                            Text(
-                                              note,
-                                              maxLines: noteMaxLines,
-                                              overflow: noteMaxLines == null
-                                                  ? TextOverflow.visible
-                                                  : TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                color: subtitleColor,
-                                                fontWeight: FontWeight.w500,
-                                                height: 1.35,
-                                              ),
-                                            ),
-                                          ],
                                         ],
-                                      ),
+                                      ],
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
-                              if (showPriceDate)
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    Text(
-                                      MoneyFormat.signed(
-                                        amount,
-                                        symbol,
-                                        isIncome:
-                                            type == TransactionType.income,
-                                      ),
-                                      style: TextStyle(
+                            ),
+                            if (showPriceDate)
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    MoneyFormat.signed(
+                                      amount,
+                                      symbol,
+                                      isIncome: type == TransactionType.income,
+                                    ),
+                                    style: MoneyFormat.tabularStyle(
+                                      TextStyle(
                                         fontSize: 14,
                                         color: type == TransactionType.income
-                                            ? Colors.green
-                                            : Colors.red,
+                                            ? MColors.incomeGreen
+                                            : MColors.expenseRed,
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
+                                  ),
+                                  if (time.isNotEmpty) ...[
+                                    const SizedBox(height: 2),
                                     Text(
                                       time,
                                       style: TextStyle(
-                                        fontSize: 12,
+                                        fontSize: 11,
                                         color: subtitleColor,
-                                        fontWeight: FontWeight.w500,
+                                        fontWeight: FontWeight.w400,
                                       ),
                                     ),
                                   ],
-                                )
-                              else if (trailing != null)
-                                trailing!,
-                            ],
-                          ),
+                                ],
+                              )
+                            else if (trailing != null)
+                              trailing!,
+                          ],
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
