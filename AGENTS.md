@@ -178,6 +178,8 @@ For detailed standards on specific subsystems, consult the modular rule files:
 - [BLoC & State Management Standards](.agents/rules/bloc-standards.md)
 - [Hive Local Database Standards](.agents/rules/hive-standards.md)
 - [UI & Reusable Widget Standards](.agents/rules/ui-standards.md)
+- [Editorial Design System](.agents/rules/editorial-design-system.md)
+- [Editorial Frontend Design Skill](.agents/skills/editorial-frontend-design/SKILL.md)
 
 ---
 

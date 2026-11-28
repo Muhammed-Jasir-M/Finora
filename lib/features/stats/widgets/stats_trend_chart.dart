@@ -76,15 +76,18 @@ class StatsTrendChart extends StatelessWidget {
           ),
           if (hasData) ...[
             const SizedBox(height: MSizes.sm),
-            const Row(
-              children: [
-                _LegendDot(color: Colors.green, label: 'Income'),
-                SizedBox(width: MSizes.md),
-                _LegendDot(color: Colors.red, label: 'Expense'),
-              ],
+            const Padding(
+              padding: EdgeInsets.only(left: 44),
+              child: Row(
+                children: [
+                  _LegendDot(color: MColors.forestSage, label: 'Income'),
+                  SizedBox(width: MSizes.md),
+                  _LegendDot(color: MColors.terracotta, label: 'Expense'),
+                ],
+              ),
             ),
           ],
-          const SizedBox(height: MSizes.xs),
+          const SizedBox(height: MSizes.md),
           Expanded(
             child: hasData
                 ? _TrendLineChart(
@@ -277,7 +280,7 @@ class _TrendLineChart extends StatelessWidget {
                 .map((e) => FlSpot(e.key.toDouble(), e.value.income))
                 .toList(),
             isCurved: points.length > 2,
-            color: Colors.green,
+            color: MColors.forestSage,
             barWidth: 2.5,
             dotData: FlDotData(show: points.length <= 8),
           ),
@@ -288,7 +291,7 @@ class _TrendLineChart extends StatelessWidget {
                 .map((e) => FlSpot(e.key.toDouble(), e.value.expense))
                 .toList(),
             isCurved: points.length > 2,
-            color: Colors.red,
+            color: MColors.terracotta,
             barWidth: 2.5,
             dotData: FlDotData(show: points.length <= 8),
           ),
@@ -310,7 +313,7 @@ class _TrendLineChart extends StatelessWidget {
     );
     if (peak <= 0) return 100;
 
-    final target = peak * 1.12;
+    final target = peak * 1.15;
     return _roundUpNice(target);
   }
 

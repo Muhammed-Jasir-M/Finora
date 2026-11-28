@@ -85,6 +85,16 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
       } else {
         _target = _BudgetTarget.category;
       }
+    } else {
+      final budgetState = context.read<BudgetBloc>().state;
+      final existing = switch (budgetState) {
+        BudgetLoaded(:final budgets) => budgets,
+        BudgetSuccess(:final budgets) => budgets,
+        _ => <BudgetModel>[],
+      };
+      if (existing.any((b) => b.categoryId == null)) {
+        _target = _BudgetTarget.category;
+      }
     }
   }
 
@@ -128,12 +138,39 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
         await ensureCategoriesLoaded(context.read<CategoryBloc>());
     if (!mounted) return;
 
-    final expenseCategories =
-        categories.where((c) => c.type == TransactionType.expense).toList();
+    final budgetState = context.read<BudgetBloc>().state;
+    final existingBudgets = switch (budgetState) {
+      BudgetLoaded(:final budgets) => budgets,
+      BudgetSuccess(:final budgets) => budgets,
+      _ => <BudgetModel>[],
+    };
+    final budgetedCategoryIds = existingBudgets
+        .where((b) =>
+            b.categoryId != null &&
+            (!widget.isEditing || b.bId != widget.budget?.bId))
+        .map((b) => b.categoryId!)
+        .toSet();
+
+    final unbudgetedExpenseCategories = categories
+        .where((c) =>
+            c.type == TransactionType.expense &&
+            !budgetedCategoryIds.contains(c.cId))
+        .toList();
+
+    if (unbudgetedExpenseCategories.isEmpty) {
+      MHelperFunctions.showSnackBar(
+        context: context,
+        title: 'No categories available',
+        message: 'All expense categories already have a budget configured.',
+        bgColor: Colors.orange,
+        icon: Icons.info_outline,
+      );
+      return;
+    }
 
     final result = await showCategoryPickerSheet(
       context: context,
-      categories: expenseCategories,
+      categories: unbudgetedExpenseCategories,
       selectedCategory: _selectedCategory,
       filterType: TransactionType.expense,
       allowAllOption: false,
@@ -195,6 +232,19 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final budgetState = context.watch<BudgetBloc>().state;
+    final existingBudgets = switch (budgetState) {
+      BudgetLoaded(:final budgets) => budgets,
+      BudgetSuccess(:final budgets) => budgets,
+      _ => <BudgetModel>[],
+    };
+
+    final hasTotalBudget = existingBudgets.any(
+      (b) =>
+          b.categoryId == null &&
+          (!widget.isEditing || b.bId != widget.budget?.bId),
+    );
+
     final formBody = Form(
       key: _formKey,
       child: ListView(
@@ -221,11 +271,14 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                 child: _TargetChip(
                   label: 'Total expenses',
                   selected: _target == _BudgetTarget.total,
-                  onTap: () => setState(() {
-                    _target = _BudgetTarget.total;
-                    _selectedCategory = null;
-                    _categoryFieldKey.currentState?.validate();
-                  }),
+                  enabled: !hasTotalBudget,
+                  onTap: hasTotalBudget
+                      ? null
+                      : () => setState(() {
+                            _target = _BudgetTarget.total;
+                            _selectedCategory = null;
+                            _categoryFieldKey.currentState?.validate();
+                          }),
                 ),
               ),
               const SizedBox(width: MSizes.sm),
@@ -344,11 +397,13 @@ class _TargetChip extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.enabled = true,
   });
 
   final String label;
   final bool selected;
   final VoidCallback? onTap;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -362,30 +417,33 @@ class _TargetChip extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: onTap,
+        onTap: enabled ? onTap : null,
         borderRadius: BorderRadius.circular(10),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-          decoration: BoxDecoration(
-            color: selected ? accent.withValues(alpha: 0.15) : baseColor,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: selected ? accent : unselectedBorder,
-              width: selected ? 1.5 : 1.0,
+        child: Opacity(
+          opacity: enabled ? 1.0 : 0.42,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+            decoration: BoxDecoration(
+              color: selected ? accent.withValues(alpha: 0.15) : baseColor,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: selected ? accent : unselectedBorder,
+                width: selected ? 1.5 : 1.0,
+              ),
             ),
-          ),
-          child: Center(
-            child: Text(
-              label,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: selected
-                        ? accent
-                        : (isDark
-                            ? MColors.darkInkPrimary
-                            : MColors.lightInkPrimary),
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                  ),
+            child: Center(
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: selected
+                          ? accent
+                          : (isDark
+                              ? MColors.darkInkPrimary
+                              : MColors.lightInkPrimary),
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                    ),
+              ),
             ),
           ),
         ),

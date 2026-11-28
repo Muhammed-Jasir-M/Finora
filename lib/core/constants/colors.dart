@@ -8,7 +8,7 @@ class MColors {
 
   // Brand Accents
   static const primary = Color(0xFF00B2E7);
-  static const secondary = Color(0xFFE064F7);
+  static const secondary = Color(0xFFD97706); // Warm Amber - harmonious opposing complement to primary Cyan
   static const tertiary = Color(0xFFFF8D6C);
 
   // Light Palette — Warm Archival Paper & Ink

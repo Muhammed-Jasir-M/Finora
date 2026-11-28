@@ -65,7 +65,7 @@ class _MGradientBalanceCardState extends State<MGradientBalanceCard> {
     final symbol = CurrencyScope.of(context);
     final totals = _totals;
 
-    final cardBg = isDark ? const Color(0xFF18222C) : MColors.cardLight;
+    final cardBg = isDark ? MColors.cardDark : MColors.cardLight;
     final borderColor = isDark ? MColors.darkBorder : MColors.lightBorder;
     final titleColor = isDark
         ? Colors.white.withValues(alpha: 0.78)

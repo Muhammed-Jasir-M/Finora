@@ -152,8 +152,14 @@ class _MonthPickerSheetState extends State<_MonthPickerSheet> {
                   vertical: MSizes.xs,
                 ),
                 decoration: BoxDecoration(
-                  color: isDark ? MColors.bgDark : MColors.bgLight,
-                  borderRadius: BorderRadius.circular(14),
+                  color: isDark
+                      ? MColors.darkSurfaceSubtle
+                      : MColors.lightSurfaceSubtle,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: isDark ? MColors.darkBorder : MColors.lightBorder,
+                    width: 1.0,
+                  ),
                 ),
                 child: Row(
                   children: [
@@ -271,22 +277,29 @@ class _MonthCell extends StatelessWidget {
 
     if (disabled) {
       background =
-          (isDark ? MColors.bgDark : MColors.bgLight).withValues(alpha: 0.55);
+          (isDark ? MColors.darkSurfaceSubtle : MColors.lightSurfaceSubtle)
+              .withValues(alpha: 0.45);
       foreground = theme.disabledColor;
-      border = null;
+      border = Border.all(
+        color: (isDark ? MColors.darkBorder : MColors.lightBorder)
+            .withValues(alpha: 0.35),
+        width: 1.0,
+      );
     } else if (selected) {
       background = MColors.primary.withValues(alpha: 0.16);
       foreground = MColors.primary;
       border = Border.all(color: MColors.primary, width: 1.5);
     } else {
-      background = isDark ? MColors.bgDark : MColors.bgLight;
-      foreground = theme.textTheme.bodyMedium?.color ?? MColors.darkerGrey;
-      border = isCurrent
-          ? Border.all(
-              color: MColors.primary.withValues(alpha: 0.35),
-              width: 1,
-            )
-          : null;
+      background =
+          isDark ? MColors.darkSurfaceSubtle : MColors.lightSurfaceSubtle;
+      foreground = theme.textTheme.bodyMedium?.color ??
+          (isDark ? MColors.darkInkPrimary : MColors.lightInkPrimary);
+      border = Border.all(
+        color: isCurrent
+            ? MColors.primary.withValues(alpha: 0.5)
+            : (isDark ? MColors.darkBorder : MColors.lightBorder),
+        width: 1.0,
+      );
     }
 
     return Material(

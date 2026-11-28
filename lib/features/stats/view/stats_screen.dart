@@ -127,7 +127,7 @@ class _StatsScreenState extends State<StatsScreen> {
                   totalExpense: totalExpense,
                   net: totalIncome - totalExpense,
                 ),
-                const SizedBox(height: MSizes.spaceBtwSections),
+                const SizedBox(height: MSizes.md),
                 CategoryBreakdownSection(
                   title: 'Expense by category',
                   transactions: expenseTransactions,
@@ -140,7 +140,7 @@ class _StatsScreenState extends State<StatsScreen> {
                             TransactionType.expense,
                           ),
                 ),
-                const SizedBox(height: MSizes.spaceBtwSections),
+                const SizedBox(height: MSizes.md),
                 CategoryBreakdownSection(
                   title: 'Income by category',
                   transactions: incomeTransactions,
@@ -153,7 +153,7 @@ class _StatsScreenState extends State<StatsScreen> {
                             TransactionType.income,
                           ),
                 ),
-                const SizedBox(height: MSizes.spaceBtwSections),
+                const SizedBox(height: MSizes.md),
                 StatsTrendChart(
                   transactions: periodTransactions,
                   periodFilters: _periodFilters,

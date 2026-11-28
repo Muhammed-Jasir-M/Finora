@@ -848,10 +848,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               IconButton(
                 onPressed: () => setState(() => _isEditingName = true),
                 tooltip: 'Edit name',
-                icon: Icon(
+                icon: const Icon(
                   Icons.edit_outlined,
-                  color: MColors.primary,
-                  size: 22,
+                  color: MColors.secondary,
+                  size: 20,
                 ),
               ),
             ],
@@ -952,12 +952,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ButtonSegment(
                           value: ThemeMode.light,
                           label: const Text('Light'),
-                          icon: Icon(Icons.light_mode, color: MColors.primary),
+                          icon: Icon(Icons.light_mode, color: MColors.secondary),
                         ),
                         ButtonSegment(
                           value: ThemeMode.dark,
                           label: const Text('Dark'),
-                          icon: Icon(Icons.dark_mode, color: MColors.primary),
+                          icon: const Icon(Icons.dark_mode,
+                              color: Color(0xFF6366F1)),
                         ),
                       ],
                       selected: {settings.themeMode},
@@ -1019,6 +1020,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _SettingsTile(
                       icon: Icons.category_outlined,
                       title: 'Manage categories',
+                      iconColor: MColors.secondary,
                       subtitle:
                           'Add, edit, or delete income and expense categories',
                       onTap: () {
@@ -1032,6 +1034,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _SettingsTile(
                       icon: Icons.account_balance_wallet_outlined,
                       title: 'Manage budgets',
+                      iconColor: MColors.secondary,
                       subtitle:
                           'Set monthly limits for expenses and categories',
                       onTap: () {
@@ -1053,6 +1056,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _SettingsSwitchTile(
                       icon: Icons.lock_outline,
                       title: 'App lock',
+                      iconColor: const Color(0xFF6366F1),
                       subtitle: settings.lockEnabled
                           ? 'Require PIN when opening the app'
                           : 'Protect the app with a 4-digit PIN',
@@ -1063,6 +1067,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _SettingsSwitchTile(
                       icon: Icons.fingerprint,
                       title: 'Biometric unlock',
+                      iconColor: const Color(0xFF6366F1),
                       subtitle: _biometricSubtitle(settings),
                       value: settings.useBiometric,
                       onChanged:
@@ -1075,6 +1080,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       _SettingsTile(
                         icon: Icons.pin_outlined,
                         title: 'Change PIN',
+                        iconColor: const Color(0xFF6366F1),
                         subtitle: 'Update your 4-digit unlock PIN',
                         onTap: () => _changePin(settings),
                       ),
@@ -1091,6 +1097,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _SettingsTile(
                       icon: Icons.folder_zip_outlined,
                       title: 'Export backup',
+                      iconColor: MColors.incomeGreen,
                       subtitle: _isBackupBusy
                           ? 'Please wait...'
                           : 'ZIP file with data.json and photo files',
@@ -1100,6 +1107,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _SettingsTile(
                       icon: Icons.restore_outlined,
                       title: 'Restore backup',
+                      iconColor: MColors.incomeGreen,
                       subtitle:
                           'Replace current data from a .zip or .json backup',
                       onTap: _isBackupBusy ? null : _restoreBackup,
@@ -1108,6 +1116,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _SettingsTile(
                       icon: Icons.table_chart_outlined,
                       title: 'Export all transactions (CSV)',
+                      iconColor: MColors.incomeGreen,
                       subtitle: _isExportBusy
                           ? 'Please wait...'
                           : 'Full spreadsheet export for Excel or Google Sheets',
@@ -1119,6 +1128,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _SettingsTile(
                       icon: Icons.picture_as_pdf_outlined,
                       title: 'Monthly report (CSV + PDF)',
+                      iconColor: MColors.incomeGreen,
                       subtitle: _isReportBusy
                           ? 'Please wait...'
                           : 'Pick a month and share income, expense, and transactions',
@@ -1138,6 +1148,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _SettingsTile(
                       icon: Icons.playlist_add_check_outlined,
                       title: 'Load sample data',
+                      iconColor: const Color(0xFF6366F1),
                       subtitle:
                           'Load mock transactions and budgets for screenshots/testing',
                       onTap: _loadSampleData,
@@ -1148,6 +1159,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       title: 'Clear transactions',
                       subtitle: 'Remove all transactions only',
                       onTap: _clearTransactions,
+                      destructive: true,
                     ),
                     const SizedBox(height: MSizes.sm),
                     _SettingsTile(
@@ -1155,6 +1167,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       title: 'Clear categories',
                       subtitle: 'Remove all categories only',
                       onTap: _clearCategories,
+                      destructive: true,
                     ),
                     const SizedBox(height: MSizes.sm),
                     _SettingsTile(
@@ -1162,6 +1175,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       title: 'Clear budgets',
                       subtitle: 'Remove all monthly spending limits',
                       onTap: _clearBudgets,
+                      destructive: true,
                     ),
                     const SizedBox(height: MSizes.sm),
                     _SettingsTile(
@@ -1183,6 +1197,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _SettingsTile(
                       icon: Icons.offline_bolt_outlined,
                       title: 'Offline & private',
+                      iconColor: isDark
+                          ? MColors.darkInkTertiary
+                          : MColors.lightInkSecondary,
                       subtitle:
                           'All data stays on your device. No account or cloud sync.',
                     ),
@@ -1190,6 +1207,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _SettingsTile(
                       icon: Icons.feedback_outlined,
                       title: 'Send feedback',
+                      iconColor: isDark
+                          ? MColors.darkInkTertiary
+                          : MColors.lightInkSecondary,
                       subtitle: 'Report bugs or request features via email',
                       onTap: _sendFeedback,
                     ),
@@ -1197,6 +1217,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _SettingsTile(
                       icon: Icons.info_outline,
                       title: 'Version',
+                      iconColor: isDark
+                          ? MColors.darkInkTertiary
+                          : MColors.lightInkSecondary,
                       subtitle:
                           '${AppBranding.version} · ${AppBranding.applicationId}',
                     ),
@@ -1263,6 +1286,7 @@ class _SettingsTile extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.onTap,
+    this.iconColor,
     this.destructive = false,
   });
 
@@ -1270,16 +1294,24 @@ class _SettingsTile extends StatelessWidget {
   final String title;
   final String? subtitle;
   final VoidCallback? onTap;
+  final Color? iconColor;
   final bool destructive;
 
   @override
   Widget build(BuildContext context) {
     final isDark = MHelperFunctions.isDarkMode(context);
-    final accent = destructive ? MColors.expenseRed : MColors.primary;
+    final accent =
+        destructive ? MColors.expenseRed : (iconColor ?? MColors.primary);
 
     return Material(
       color: isDark ? MColors.darkSurfaceSubtle : MColors.lightSurfaceSubtle,
-      borderRadius: BorderRadius.circular(8),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(
+          color: isDark ? MColors.darkBorder : MColors.lightBorder,
+          width: 1.0,
+        ),
+      ),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(8),
@@ -1308,7 +1340,6 @@ class _SettingsTile extends StatelessWidget {
                       title,
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                             fontWeight: FontWeight.w600,
-                            color: destructive ? MColors.expenseRed : null,
                           ),
                     ),
                     if (subtitle != null) ...[
@@ -1351,6 +1382,7 @@ class _SettingsSwitchTile extends StatelessWidget {
     required this.subtitle,
     required this.value,
     required this.onChanged,
+    this.iconColor,
   });
 
   final IconData icon;
@@ -1358,14 +1390,22 @@ class _SettingsSwitchTile extends StatelessWidget {
   final String subtitle;
   final bool value;
   final ValueChanged<bool>? onChanged;
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
     final isDark = MHelperFunctions.isDarkMode(context);
+    final accent = iconColor ?? MColors.primary;
 
     return Material(
       color: isDark ? MColors.darkSurfaceSubtle : MColors.lightSurfaceSubtle,
-      borderRadius: BorderRadius.circular(8),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(
+          color: isDark ? MColors.darkBorder : MColors.lightBorder,
+          width: 1.0,
+        ),
+      ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: MSizes.sm,
@@ -1377,10 +1417,10 @@ class _SettingsSwitchTile extends StatelessWidget {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: MColors.primary.withValues(alpha: 0.12),
+                color: accent.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(icon, size: 20, color: MColors.primary),
+              child: Icon(icon, size: 20, color: accent),
             ),
             const SizedBox(width: MSizes.md),
             Expanded(
