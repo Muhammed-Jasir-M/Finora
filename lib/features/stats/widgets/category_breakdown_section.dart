@@ -14,6 +14,8 @@ class CategoryBreakdownSection extends StatelessWidget {
     required this.transactions,
     required this.accentColor,
     required this.emptyMessage,
+    this.previousTransactions,
+    this.previousPeriodLabel,
     this.onCategoryTap,
   });
 
@@ -21,6 +23,8 @@ class CategoryBreakdownSection extends StatelessWidget {
   final List<TransactionModel> transactions;
   final Color accentColor;
   final String emptyMessage;
+  final List<TransactionModel>? previousTransactions;
+  final String? previousPeriodLabel;
   final ValueChanged<CategoryBreakdownItem>? onCategoryTap;
 
   static const _minCardHeight = 280.0;
@@ -28,7 +32,11 @@ class CategoryBreakdownSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = MHelperFunctions.isDarkMode(context);
-    final items = StatsHelpers.groupByCategory(transactions);
+    final items = StatsHelpers.groupByCategory(
+      transactions,
+      previousTransactions: previousTransactions,
+      previousPeriodLabel: previousPeriodLabel ?? 'last month',
+    );
     final total = StatsHelpers.sumAmount(transactions);
 
     return Container(

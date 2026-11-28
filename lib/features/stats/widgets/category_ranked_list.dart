@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:finora/core/currency/currency_scope.dart';
+import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/core/currency/currency_scope.dart';
+import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/core/utils/money_format.dart';
 import 'package:finora/features/stats/utils/stats_helpers.dart';
 
@@ -16,6 +18,7 @@ class CategoryRankedList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = MHelperFunctions.isDarkMode(context);
     final symbol = CurrencyScope.of(context);
 
     return Column(
@@ -37,15 +40,59 @@ class CategoryRankedList extends StatelessWidget {
               ),
               const SizedBox(width: MSizes.sm),
               Expanded(
-                child: Text(
-                  item.title,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w500,
-                        color: onItemTap != null
-                            ? Theme.of(context).colorScheme.primary
-                            : null,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      item.title,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w500,
+                            color: onItemTap != null
+                                ? Theme.of(context).colorScheme.primary
+                                : null,
+                          ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (item.comparisonTrend != null) ...[
+                      const SizedBox(height: 2),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 1.5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: (item.isPositiveTrend == true
+                                  ? MColors.incomeGreen
+                                  : item.isPositiveTrend == false
+                                      ? MColors.expenseRed
+                                      : (isDark
+                                          ? MColors.darkBorder
+                                          : MColors.lightBorder))
+                              .withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          item.comparisonTrend!,
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: item.isPositiveTrend == true
+                                ? (isDark
+                                    ? const Color(0xFF81C784)
+                                    : MColors.incomeGreen)
+                                : item.isPositiveTrend == false
+                                    ? (isDark
+                                        ? const Color(0xFFFF8A80)
+                                        : MColors.expenseRed)
+                                    : (isDark
+                                        ? MColors.darkInkSecondary
+                                        : MColors.lightInkSecondary),
+                          ),
+                        ),
                       ),
-                  overflow: TextOverflow.ellipsis,
+                    ],
+                  ],
                 ),
               ),
               const SizedBox(width: MSizes.sm),

@@ -10,6 +10,8 @@ class CategoryBreakdownItem {
     required this.color,
     required this.amount,
     required this.percentage,
+    this.comparisonTrend,
+    this.isPositiveTrend,
   });
 
   final CategoryModel category;
@@ -17,6 +19,8 @@ class CategoryBreakdownItem {
   final int color;
   final double amount;
   final double percentage;
+  final String? comparisonTrend;
+  final bool? isPositiveTrend;
 }
 
 class TrendPoint {
@@ -46,8 +50,10 @@ class StatsHelpers {
   }
 
   static List<CategoryBreakdownItem> groupByCategory(
-    List<TransactionModel> transactions,
-  ) {
+    List<TransactionModel> transactions, {
+    List<TransactionModel>? previousTransactions,
+    String? previousPeriodLabel = 'last month',
+  }) {
     if (transactions.isEmpty) {
       return [];
     }
@@ -69,19 +75,57 @@ class StatsHelpers {
       }
     }
 
+    final prevCategoryMap = <String, double>{};
+    if (previousTransactions != null && previousTransactions.isNotEmpty) {
+      for (final t in previousTransactions) {
+        final title = t.category.title;
+        prevCategoryMap[title] = (prevCategoryMap[title] ?? 0.0) + t.amount;
+      }
+    }
+
     final total = sumAmount(transactions);
-    return categoryMap.entries
-        .map(
-          (entry) => CategoryBreakdownItem(
-            category: entry.value.category,
-            title: entry.key,
-            color: entry.value.category.color,
-            amount: entry.value.amount,
-            percentage: total > 0 ? (entry.value.amount / total) * 100 : 0,
-          ),
-        )
-        .toList()
-      ..sort((a, b) => b.amount.compareTo(a.amount));
+    final items = categoryMap.entries.map((entry) {
+      final amount = entry.value.amount;
+      final percentage = total > 0 ? (amount / total) * 100 : 0.0;
+      final category = entry.value.category;
+
+      String? comparisonTrend;
+      bool? isPositiveTrend;
+
+      if (previousTransactions != null) {
+        final prevAmount = prevCategoryMap[entry.key];
+        if (prevAmount != null && prevAmount > 0) {
+          final diff = amount - prevAmount;
+          final percent = ((diff / prevAmount) * 100).round().abs();
+          if (diff < 0) {
+            comparisonTrend = '$percent% less than $previousPeriodLabel';
+            isPositiveTrend = true;
+          } else if (diff > 0) {
+            comparisonTrend = '+$percent% vs $previousPeriodLabel';
+            isPositiveTrend = false;
+          } else {
+            comparisonTrend = 'Same as $previousPeriodLabel';
+            isPositiveTrend = null;
+          }
+        } else if (amount > 0) {
+          comparisonTrend = 'New this period';
+          isPositiveTrend = null;
+        }
+      }
+
+      return CategoryBreakdownItem(
+        category: category,
+        title: entry.key,
+        color: category.color,
+        amount: amount,
+        percentage: percentage,
+        comparisonTrend: comparisonTrend,
+        isPositiveTrend: isPositiveTrend,
+      );
+    }).toList();
+
+    items.sort((a, b) => b.amount.compareTo(a.amount));
+    return items;
   }
 
   static List<TrendPoint> groupTrend(

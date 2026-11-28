@@ -27,10 +27,12 @@ class MTransactionForm extends StatefulWidget {
     super.key,
     this.transaction,
     required this.isEditing,
+    this.initialType,
   });
 
   final TransactionModel? transaction;
   final bool isEditing;
+  final TransactionType? initialType;
 
   @override
   State<MTransactionForm> createState() => _MTransactionFormState();
@@ -60,6 +62,10 @@ class _MTransactionFormState extends State<MTransactionForm> {
     context.read<CategoryBloc>().add(LoadCategories());
     context.read<BudgetBloc>().add(LoadBudgets());
     _amountController.addListener(_onAmountChanged);
+
+    if (widget.initialType != null) {
+      _transactionType = widget.initialType!;
+    }
 
     if (widget.isEditing && widget.transaction != null) {
       final transaction = widget.transaction!;

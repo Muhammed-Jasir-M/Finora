@@ -68,25 +68,26 @@ class StatsTrendChart extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            _title,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-          ),
-          if (hasData) ...[
-            const SizedBox(height: MSizes.sm),
-            const Padding(
-              padding: EdgeInsets.only(left: 44),
-              child: Row(
-                children: [
-                  _LegendDot(color: MColors.forestSage, label: 'Income'),
-                  SizedBox(width: MSizes.md),
-                  _LegendDot(color: MColors.terracotta, label: 'Expense'),
-                ],
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                _title,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
               ),
-            ),
-          ],
+              if (hasData)
+                const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _LegendDot(color: MColors.forestSage, label: 'Income'),
+                    SizedBox(width: MSizes.sm + 4),
+                    _LegendDot(color: MColors.terracotta, label: 'Expense'),
+                  ],
+                ),
+            ],
+          ),
           const SizedBox(height: MSizes.md),
           Expanded(
             child: hasData
@@ -164,13 +165,21 @@ class _TrendLineChart extends StatelessWidget {
         lineTouchData: LineTouchData(
           touchTooltipData: LineTouchTooltipData(
             getTooltipItems: (touchedSpots) {
-              return touchedSpots.map((spot) {
+              return touchedSpots.asMap().entries.map((entry) {
+                final spotIndex = entry.key;
+                final spot = entry.value;
                 final index = spot.x.toInt().clamp(0, points.length - 1);
                 final point = points[index];
-                final label = spot.barIndex == 0 ? 'Income' : 'Expense';
-                final value = spot.barIndex == 0 ? point.income : point.expense;
+                final isIncome = spot.barIndex == 0;
+                final label = isIncome ? 'Income' : 'Expense';
+                final value = isIncome ? point.income : point.expense;
+                final valueColor = isIncome
+                    ? const Color(0xFF81C784)
+                    : const Color(0xFFFF8A80);
+
+                final showHeader = spotIndex == 0;
                 return LineTooltipItem(
-                  '${point.label}\n',
+                  showHeader ? '${point.label}\n' : '',
                   const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -180,9 +189,10 @@ class _TrendLineChart extends StatelessWidget {
                     TextSpan(
                       text:
                           '$label: ${MoneyFormat.amount(value, symbol, decimals: 0)}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 13,
+                      style: TextStyle(
+                        color: valueColor,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12.5,
                       ),
                     ),
                   ],
@@ -280,8 +290,13 @@ class _TrendLineChart extends StatelessWidget {
                 .map((e) => FlSpot(e.key.toDouble(), e.value.income))
                 .toList(),
             isCurved: points.length > 2,
+            preventCurveOverShooting: true,
             color: MColors.forestSage,
             barWidth: 2.5,
+            belowBarData: BarAreaData(
+              show: true,
+              color: MColors.forestSage.withValues(alpha: 0.08),
+            ),
             dotData: FlDotData(show: points.length <= 8),
           ),
           LineChartBarData(
@@ -291,8 +306,13 @@ class _TrendLineChart extends StatelessWidget {
                 .map((e) => FlSpot(e.key.toDouble(), e.value.expense))
                 .toList(),
             isCurved: points.length > 2,
+            preventCurveOverShooting: true,
             color: MColors.terracotta,
             barWidth: 2.5,
+            belowBarData: BarAreaData(
+              show: true,
+              color: MColors.terracotta.withValues(alpha: 0.06),
+            ),
             dotData: FlDotData(show: points.length <= 8),
           ),
         ],
@@ -374,10 +394,13 @@ class _LegendDot extends StatelessWidget {
             shape: BoxShape.circle,
           ),
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: 5),
         Text(
           label,
-          style: Theme.of(context).textTheme.bodySmall,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                fontWeight: FontWeight.w500,
+                fontSize: 12,
+              ),
         ),
       ],
     );

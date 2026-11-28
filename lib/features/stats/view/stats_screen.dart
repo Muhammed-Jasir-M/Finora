@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:finora/core/constants/sizes.dart';
 import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/data/models/enum/enum.dart';
@@ -105,6 +106,27 @@ class _StatsScreenState extends State<StatsScreen> {
             );
           }
 
+          // Calculate previous period for comparison
+          List<TransactionModel>? prevExpenseTransactions;
+          List<TransactionModel>? prevIncomeTransactions;
+          String? prevPeriodLabel;
+
+          final now = DateTime.now();
+          final currentMonth =
+              _periodFilters.customMonth ?? DateTime(now.year, now.month);
+          final prevMonth = DateTime(currentMonth.year, currentMonth.month - 1);
+          final prevFilters = TransactionFilters(
+            dateFilter: TransactionDateFilter.customMonth,
+            customMonth: prevMonth,
+          );
+          final prevAll =
+              StatsHelpers.filterByPeriod(transactions, prevFilters);
+          prevExpenseTransactions =
+              prevAll.where((t) => t.type == TransactionType.expense).toList();
+          prevIncomeTransactions =
+              prevAll.where((t) => t.type == TransactionType.income).toList();
+          prevPeriodLabel = DateFormat('MMM').format(prevMonth);
+
           return SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(
               MSizes.defaultSpace,
@@ -131,6 +153,8 @@ class _StatsScreenState extends State<StatsScreen> {
                 CategoryBreakdownSection(
                   title: 'Expense by category',
                   transactions: expenseTransactions,
+                  previousTransactions: prevExpenseTransactions,
+                  previousPeriodLabel: prevPeriodLabel,
                   accentColor: Colors.red,
                   emptyMessage: 'Add an expense to see breakdown',
                   onCategoryTap: widget.onOpenTransactions == null
@@ -144,6 +168,8 @@ class _StatsScreenState extends State<StatsScreen> {
                 CategoryBreakdownSection(
                   title: 'Income by category',
                   transactions: incomeTransactions,
+                  previousTransactions: prevIncomeTransactions,
+                  previousPeriodLabel: prevPeriodLabel,
                   accentColor: Colors.green,
                   emptyMessage: 'Add income to see breakdown',
                   onCategoryTap: widget.onOpenTransactions == null
