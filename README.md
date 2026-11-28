@@ -6,23 +6,30 @@ Offline-first personal finance app built with Flutter. Track income and expenses
 |---|---|
 | **App name** | Finora |
 | **Package ID** | `com.finora.app` |
-| **Version** | 1.0.0 |
+| **Version** | 1.5.0 |
 | **Platforms** | Android · iOS |
 
 ## About
 
-Finora helps you manage day-to-day money: log transactions with categories and notes, attach receipt photos, set monthly budgets, and review spending trends. All data is stored locally using Hive. Optional PIN and biometric lock protect the app on your device.
+Finora helps you manage day-to-day money: log transactions with categories and notes, attach receipt photos, automate recurring subscriptions, forecast investments and loans with financial planners, set monthly budgets, and review spending trends. All data is stored locally using Hive. Optional PIN and biometric lock protect the app on your device.
 
 ## Features
 
-- **Dashboard** — Balance, income vs expense, recent transactions
-- **Transactions** — Add, edit, delete, filter, search, swipe-to-delete
-- **Stats** — Category donut chart and daily/monthly trend line chart
-- **Budgets** — Total or per-category monthly limits with progress
-- **Categories** — Custom income/expense categories (icons & colors)
-- **Settings** — Theme, currency, profile name, app lock, biometrics, in-app email feedback
-- **Backup & export** — ZIP archive backup/restore, CSV export, and PDF/CSV monthly reports
-- **Offline & private** — No login, no analytics, no cloud sync
+- **Dashboard** — Balance, income vs expense summary, and recent transactions
+- **Transactions** — Add, edit, delete, multi-criteria filter, search, swipe-to-delete
+- **Recurring Transactions & Subscriptions** — Manage daily, weekly, monthly, and yearly recurring commitments with auto-logging
+- **Financial Planning Suite** — Built-in offline calculators:
+  - **Loan / EMI Calculator** with annual amortization schedule
+  - **SIP Investment Calculator** with annual wealth growth schedule
+  - **Compound Interest Calculator** with periodic compounding schedules
+  - **Savings Goal Planner** with weekly & monthly savings roadmap
+  - **Standard & Scientific Calculator** with real-time live preview and calculation history
+- **Stats & Analytics** — Interactive category breakdown donut charts and daily/monthly spending trend lines
+- **Budgets** — Total or per-category monthly spending limits with live progress
+- **Categories** — Customizable income/expense categories (icons & colors)
+- **Settings** — Theme (Light & Dark), currency selection, profile name, app lock, biometrics, in-app feedback
+- **Backup & Export** — Full ZIP archive backup/restore (database + receipt photos), CSV export, and PDF/CSV monthly reports
+- **Offline & Private** — 100% offline-first storage (no login, no tracking, no cloud dependencies)
 
 ## Tech stack
 

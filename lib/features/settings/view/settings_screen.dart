@@ -1,4 +1,5 @@
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -1656,15 +1657,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 title: 'Clear & reset',
                 child: Column(
                   children: [
-                    _SettingsTile(
-                      icon: Icons.playlist_add_check_outlined,
-                      title: 'Load sample data',
-                      iconColor: const Color(0xFF6366F1),
-                      subtitle:
-                          'Load mock transactions, subscriptions, and budgets for testing',
-                      onTap: _loadSampleData,
-                    ),
-                    _SettingsDivider(isDark: isDark),
+                    if (kDebugMode) ...[
+                      _SettingsTile(
+                        icon: Icons.playlist_add_check_outlined,
+                        title: 'Load sample data',
+                        iconColor: const Color(0xFF6366F1),
+                        subtitle:
+                            'Load mock transactions, subscriptions, and budgets for testing',
+                        onTap: _loadSampleData,
+                      ),
+                      _SettingsDivider(isDark: isDark),
+                    ],
                     _SettingsTile(
                       icon: Icons.cleaning_services_outlined,
                       title: 'Clear data',
