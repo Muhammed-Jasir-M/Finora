@@ -15,6 +15,7 @@ class RecurringBloc extends Bloc<RecurringEvent, RecurringState> {
     on<UpdateRecurring>(_onUpdateRecurring);
     on<ToggleRecurringActive>(_onToggleRecurringActive);
     on<DeleteRecurring>(_onDeleteRecurring);
+    on<LogRecurringOccurrence>(_onLogRecurringOccurrence);
     on<ProcessDueRecurring>(_onProcessDueRecurring);
   }
 
@@ -68,7 +69,7 @@ class RecurringBloc extends Bloc<RecurringEvent, RecurringState> {
     try {
       await _repository.toggleActive(event.rId);
       final items = await _repository.getRecurring();
-      emit(RecurringLoaded(items: items));
+      emit(RecurringLoaded(items: List.of(items)));
     } catch (e) {
       emit(RecurringError(e.toString()));
     }
@@ -80,6 +81,23 @@ class RecurringBloc extends Bloc<RecurringEvent, RecurringState> {
   ) async {
     try {
       await _repository.deleteRecurring(event.rId);
+      final items = await _repository.getRecurring();
+      emit(RecurringLoaded(items: items));
+    } catch (e) {
+      emit(RecurringError(e.toString()));
+    }
+  }
+
+  Future<void> _onLogRecurringOccurrence(
+    LogRecurringOccurrence event,
+    Emitter<RecurringState> emit,
+  ) async {
+    try {
+      await _repository.logOccurrence(
+        item: event.item,
+        scheduledDate: event.scheduledDate,
+        paidDate: event.paidDate,
+      );
       final items = await _repository.getRecurring();
       emit(RecurringLoaded(items: items));
     } catch (e) {

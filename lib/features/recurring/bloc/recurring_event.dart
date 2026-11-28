@@ -43,4 +43,19 @@ class DeleteRecurring extends RecurringEvent {
   List<Object?> get props => [rId];
 }
 
+class LogRecurringOccurrence extends RecurringEvent {
+  LogRecurringOccurrence({
+    required this.item,
+    required this.scheduledDate,
+    this.paidDate,
+  });
+
+  final RecurringTransactionModel item;
+  final DateTime scheduledDate;
+  final DateTime? paidDate;
+
+  @override
+  List<Object?> get props => [item, scheduledDate, paidDate];
+}
+
 class ProcessDueRecurring extends RecurringEvent {}

@@ -48,7 +48,10 @@ class RecurringLoaded extends RecurringState {
   }
 
   @override
-  List<Object?> get props => [items];
+  List<Object?> get props => [
+        items,
+        ...items.map((i) => '${i.rId}_${i.isActive}_${i.nextDueDate.millisecondsSinceEpoch}'),
+      ];
 }
 
 class RecurringError extends RecurringState {

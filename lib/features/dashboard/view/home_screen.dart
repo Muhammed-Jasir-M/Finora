@@ -11,6 +11,7 @@ import 'package:finora/data/models/transaction/transaction_model.dart';
 import 'package:finora/features/budgets/widgets/budget_progress_loader.dart';
 import 'package:finora/features/dashboard/widgets/gradient_card.dart';
 import 'package:finora/features/dashboard/widgets/home_appbar.dart';
+import 'package:finora/features/recurring/view/manage_recurring_screen.dart';
 import 'package:finora/features/recurring/widgets/upcoming_bills_card.dart';
 import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
 import 'package:finora/features/transactions/view/transaction_detail_screen.dart';
@@ -35,6 +36,16 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final appBarActions = [
+      IconButton(
+        onPressed: () {
+          MHelperFunctions.navigateToScreen(
+            context,
+            const ManageRecurringScreen(),
+          );
+        },
+        tooltip: 'Subscriptions & bills',
+        icon: const Icon(Icons.event_repeat_rounded),
+      ),
       if (onOpenBudgets != null)
         IconButton(
           onPressed: onOpenBudgets,

@@ -53,7 +53,7 @@ class RecurringTransactionModel extends HiveObject {
     required this.startDate,
     required this.nextDueDate,
     this.lastLoggedDate,
-    this.autoLog = true,
+    this.autoLog = false,
     this.isActive = true,
     this.note = '',
   });

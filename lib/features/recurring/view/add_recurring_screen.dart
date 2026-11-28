@@ -46,6 +46,7 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
   late DateTime _nextDueDate;
   late CategoryModel _selectedCategory;
   late bool _autoLog;
+  late bool _isActive;
 
   @override
   void initState() {
@@ -65,7 +66,8 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
     _frequency = item?.frequency ?? RecurrenceFrequency.monthly;
     _nextDueDate = item?.nextDueDate ?? DateTime.now();
     _selectedCategory = item?.category ?? CategoryModel.empty();
-    _autoLog = item?.autoLog ?? true;
+    _autoLog = item?.autoLog ?? false;
+    _isActive = item?.isActive ?? true;
   }
 
   @override
@@ -124,6 +126,51 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
     }
   }
 
+  Future<void> _onToggleAutoLog(bool value) async {
+    HapticFeedback.lightImpact();
+    if (value) {
+      // User is enabling Auto-Log: explicitly show the disclaimer
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          icon: const Icon(
+            Icons.info_outline_rounded,
+            color: MColors.primary,
+            size: 32,
+          ),
+          title: const Text(
+            'Enable Auto-Log?',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+          ),
+          content: const Text(
+            'Auto-log automatically creates a transaction entry in Finora on the scheduled due date.\n\n'
+            'Important: Finora does not connect to your bank account or payment provider. Auto-logging records this entry for tracking purposes only and does NOT confirm that actual payment or debit was completed.',
+            style: TextStyle(fontSize: 13.5, height: 1.4),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: const Text('I Understand, Enable'),
+            ),
+          ],
+        ),
+      );
+
+      if (confirmed == true && mounted) {
+        setState(() => _autoLog = true);
+      }
+    } else {
+      setState(() => _autoLog = false);
+    }
+  }
+
   Future<void> _delete() async {
     if (widget.item == null) return;
     final confirmed = await MConfirmDialog.show(
@@ -161,6 +208,7 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
         frequency: _frequency,
         nextDueDate: _nextDueDate,
         autoLog: _autoLog,
+        isActive: _isActive,
         note: note,
       );
       bloc.add(UpdateRecurring(updated));
@@ -176,7 +224,7 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
         startDate: DateTime.now(),
         nextDueDate: _nextDueDate,
         autoLog: _autoLog,
-        isActive: true,
+        isActive: _isActive,
         note: note,
       );
       bloc.add(AddRecurring(newItem));
@@ -465,9 +513,80 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
                       ),
                       Switch.adaptive(
                         value: _autoLog,
+                        onChanged: _onToggleAutoLog,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: MSizes.spaceBtwItems),
+
+              // Active / Paused Status Toggle (when editing or creating)
+              Material(
+                color: isDark
+                    ? MColors.darkSurfaceSubtle
+                    : MColors.lightSurfaceSubtle,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  side: BorderSide(
+                    color: isDark ? MColors.darkBorder : MColors.lightBorder,
+                    width: 1.0,
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: MSizes.md,
+                    vertical: MSizes.sm,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: (_isActive ? MColors.incomeGreen : Colors.grey)
+                              .withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Icon(
+                          _isActive
+                              ? Icons.play_circle_outline_rounded
+                              : Icons.pause_circle_outline_rounded,
+                          size: 20,
+                          color: _isActive ? MColors.incomeGreen : Colors.grey,
+                        ),
+                      ),
+                      const SizedBox(width: MSizes.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _isActive ? 'Active subscription' : 'Paused subscription',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13.5,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              _isActive
+                                  ? 'Included in commitments and reminders'
+                                  : 'Paused: will not alert or log transactions',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: isDark
+                                    ? MColors.darkInkSecondary
+                                    : MColors.lightInkSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Switch.adaptive(
+                        value: _isActive,
                         onChanged: (val) {
                           HapticFeedback.lightImpact();
-                          setState(() => _autoLog = val);
+                          setState(() => _isActive = val);
                         },
                       ),
                     ],

@@ -707,6 +707,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  Future<void> _exportJsonBackup() async {
+    setState(() => _isBackupBusy = true);
+    try {
+      await _backupService().exportJsonAndShare();
+      if (!mounted) return;
+      MHelperFunctions.showSnackBar(
+        context: context,
+        title: 'JSON backup ready',
+        message: 'Choose where to save or share your JSON data file',
+        bgColor: Colors.green,
+        icon: Icons.check_circle,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      MHelperFunctions.showSnackBar(
+        context: context,
+        title: 'Export failed',
+        message: e.toString(),
+        bgColor: Colors.red,
+        icon: Icons.error,
+      );
+    } finally {
+      if (mounted) setState(() => _isBackupBusy = false);
+    }
+  }
+
   Future<void> _restoreBackup() async {
     final confirmed = await _confirmAction(
       title: 'Restore backup?',
@@ -1245,12 +1271,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   children: [
                     _SettingsTile(
                       icon: Icons.folder_zip_outlined,
-                      title: 'Export backup',
+                      title: 'Export full backup (ZIP)',
                       iconColor: MColors.incomeGreen,
                       subtitle: _isBackupBusy
                           ? 'Please wait...'
                           : 'ZIP file with data.json and photo files',
                       onTap: _isBackupBusy ? null : _exportBackup,
+                    ),
+                    const SizedBox(height: MSizes.sm),
+                    _SettingsTile(
+                      icon: Icons.data_object_rounded,
+                      title: 'Export data only (JSON)',
+                      iconColor: MColors.incomeGreen,
+                      subtitle: _isBackupBusy
+                          ? 'Please wait...'
+                          : 'Lightweight JSON backup without receipt photos',
+                      onTap: _isBackupBusy ? null : _exportJsonBackup,
                     ),
                     const SizedBox(height: MSizes.sm),
                     _SettingsTile(

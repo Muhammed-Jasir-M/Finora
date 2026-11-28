@@ -9,7 +9,6 @@ import 'package:finora/core/currency/currency_scope.dart';
 import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/core/utils/money_format.dart';
 import 'package:finora/data/models/recurring/recurring_transaction_model.dart';
-import 'package:finora/data/models/transaction/transaction_model.dart';
 import 'package:finora/features/recurring/bloc/recurring_bloc.dart';
 import 'package:finora/features/recurring/view/manage_recurring_screen.dart';
 import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
@@ -37,26 +36,20 @@ class UpcomingBillsCard extends StatelessWidget {
   ) async {
     HapticFeedback.lightImpact();
 
-    final transaction = TransactionModel(
-      tId: 'rec_${item.rId}_${DateTime.now().millisecondsSinceEpoch}',
-      amount: item.amount,
-      category: item.category,
-      dateTime: DateTime.now(),
-      type: item.type,
-      note: item.note.isNotEmpty ? '${item.title} (${item.note})' : item.title,
-    );
+    // Preserve the original schedule occurrence date for deterministic duplicate prevention
+    // and advancing the schedule cycle accurately.
+    final scheduledDate = item.nextDueDate;
 
-    context.read<TransactionBloc>().add(AddTransaction(transaction));
+    context.read<RecurringBloc>().add(
+          LogRecurringOccurrence(
+            item: item,
+            scheduledDate: scheduledDate,
+            paidDate: DateTime.now(),
+          ),
+        );
 
-    final recurringBloc = context.read<RecurringBloc>();
-    final nextDate = recurringBloc.repository
-        .calculateNextDueDate(item.nextDueDate, item.frequency);
-
-    final updated = item.copyWith(
-      lastLoggedDate: DateTime.now(),
-      nextDueDate: nextDate,
-    );
-    recurringBloc.add(UpdateRecurring(updated));
+    // Refresh transaction state so newly logged bill shows immediately on transactions list & balances
+    context.read<TransactionBloc>().add(LoadTransaction());
 
     MHelperFunctions.showSuccessSnackBar(
       context,

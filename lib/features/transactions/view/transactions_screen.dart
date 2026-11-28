@@ -42,6 +42,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   TransactionFilters _filters = const TransactionFilters();
   late final TextEditingController _searchController;
   late final FocusNode _searchFocusNode;
+  bool _showSearchAndFilters = true;
 
   @override
   void initState() {
@@ -313,6 +314,30 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         actions: [
           IconButton(
             onPressed: () {
+              HapticFeedback.selectionClick();
+              setState(() {
+                _showSearchAndFilters = !_showSearchAndFilters;
+                if (!_showSearchAndFilters) {
+                  _searchFocusNode.unfocus();
+                }
+              });
+            },
+            tooltip: _showSearchAndFilters
+                ? 'Hide search & filters'
+                : 'Show search & filters',
+            icon: Badge(
+              isLabelVisible:
+                  !_showSearchAndFilters && _filters.hasActiveFilters,
+              smallSize: 8,
+              child: Icon(
+                _showSearchAndFilters
+                    ? Icons.search_off_rounded
+                    : Icons.search_rounded,
+              ),
+            ),
+          ),
+          IconButton(
+            onPressed: () {
               MHelperFunctions.navigateToScreen(
                 context,
                 const ManageCategoriesScreen(),
@@ -381,34 +406,48 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  MSizes.defaultSpace,
-                  MSizes.sm,
-                  MSizes.defaultSpace,
-                  MSizes.sm,
+              AnimatedCrossFade(
+                duration: const Duration(milliseconds: 220),
+                sizeCurve: Curves.easeOutCubic,
+                crossFadeState: _showSearchAndFilters
+                    ? CrossFadeState.showFirst
+                    : CrossFadeState.showSecond,
+                firstChild: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        MSizes.defaultSpace,
+                        MSizes.sm,
+                        MSizes.defaultSpace,
+                        MSizes.sm,
+                      ),
+                      child: MTextFormField(
+                        controller: _searchController,
+                        focusNode: _searchFocusNode,
+                        label: 'Search',
+                        hintText: 'Note, amount, or category',
+                        prefixIcon: Icons.search,
+                        suffixIcon: _filters.searchQuery.isNotEmpty
+                            ? Icons.close
+                            : null,
+                        onIconPressed: _filters.searchQuery.isNotEmpty
+                            ? () {
+                                _searchController.clear();
+                                _updateFilters(
+                                  _filters.copyWith(searchQuery: ''),
+                                );
+                              }
+                            : null,
+                        onChanged: (value) => _updateFilters(
+                            _filters.copyWith(searchQuery: value)),
+                      ),
+                    ),
+                    _buildQuickFilterChips(isDark),
+                  ],
                 ),
-                child: MTextFormField(
-                  controller: _searchController,
-                  focusNode: _searchFocusNode,
-                  label: 'Search',
-                  hintText: 'Note, amount, or category',
-                  prefixIcon: Icons.search,
-                  suffixIcon:
-                      _filters.searchQuery.isNotEmpty ? Icons.close : null,
-                  onIconPressed: _filters.searchQuery.isNotEmpty
-                      ? () {
-                          _searchController.clear();
-                          _updateFilters(
-                            _filters.copyWith(searchQuery: ''),
-                          );
-                        }
-                      : null,
-                  onChanged: (value) =>
-                      _updateFilters(_filters.copyWith(searchQuery: value)),
-                ),
+                secondChild: const SizedBox(width: double.infinity),
               ),
-              _buildQuickFilterChips(isDark),
               Expanded(
                 child: filtered.isEmpty
                     ? MEmptyState(

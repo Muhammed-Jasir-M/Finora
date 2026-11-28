@@ -8,7 +8,7 @@ class RecurringLocalDatasource {
   final Box<RecurringTransactionModel> _box;
 
   List<RecurringTransactionModel> getAll() {
-    return _box.values.toList();
+    return _box.values.map((item) => item.copyWith()).toList();
   }
 
   Future<void> add(RecurringTransactionModel model) async {

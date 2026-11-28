@@ -686,7 +686,7 @@ class _MTransactionFormState extends State<MTransactionForm> {
           startDate: _selectedDateTime,
           nextDueDate: nextDate,
           lastLoggedDate: _selectedDateTime,
-          autoLog: true,
+          autoLog: false,
           isActive: true,
           note: _noteController.text.trim(),
         );

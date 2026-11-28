@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/constants/sizes.dart';
 
@@ -12,6 +13,11 @@ class MAppbarTheme {
     foregroundColor: MColors.black,
     surfaceTintColor: Colors.transparent,
     iconTheme: IconThemeData(color: MColors.darkGrey, size: MSizes.iconMd),
+    systemOverlayStyle: SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.dark,
+      statusBarBrightness: Brightness.light,
+    ),
   );
 
   static const darkAppbarTheme = AppBarTheme(
@@ -21,5 +27,10 @@ class MAppbarTheme {
     foregroundColor: MColors.white,
     surfaceTintColor: Colors.transparent,
     iconTheme: IconThemeData(color: MColors.white, size: MSizes.iconMd),
+    systemOverlayStyle: SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.light,
+      statusBarBrightness: Brightness.dark,
+    ),
   );
 }

@@ -121,6 +121,47 @@ class BackupService {
     );
   }
 
+  Future<void> exportJsonAndShare() async {
+    final transactions = await _transactionRepository.getAll();
+    final categories = await _categoryRepository.getAll();
+    final budgets = await _budgetRepository.getAll();
+    final settings = _settingsRepository.getSettingsSync();
+
+    final transactionMaps = transactions.map((t) {
+      return <String, dynamic>{
+        'tId': t.tId,
+        'category': _categoryToJson(t.category),
+        'type': t.type.name,
+        'amount': t.amount,
+        'dateTime': t.dateTime.toUtc().toIso8601String(),
+        'note': t.note,
+      };
+    }).toList();
+
+    final payload = {
+      'version': backupVersion,
+      'exportedAt': DateTime.now().toUtc().toIso8601String(),
+      'settings': _settingsToJson(settings),
+      'categories': categories.map(_categoryToJson).toList(),
+      'budgets': budgets.map(_budgetToJson).toList(),
+      'transactions': transactionMaps,
+    };
+
+    final jsonString = const JsonEncoder.withIndent('  ').convert(payload);
+    final tempDir = await getTemporaryDirectory();
+    final timestamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
+    final file = File(
+      p.join(tempDir.path, 'finora_backup_$timestamp.json'),
+    );
+    await file.writeAsString(jsonString, flush: true);
+
+    await Share.shareXFiles(
+      [XFile(file.path, mimeType: 'application/json')],
+      subject: '${AppBranding.displayName} data backup (JSON)',
+      text: '${AppBranding.displayName} raw JSON backup',
+    );
+  }
+
   Future<void> restoreFromFile(String filePath) async {
     final file = File(filePath);
     if (!await file.exists()) {
