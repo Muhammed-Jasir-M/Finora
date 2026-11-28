@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/core/currency/currency_scope.dart';
 import 'package:finora/core/utils/helper_functions.dart';
+import 'package:finora/core/utils/math_evaluator.dart';
+import 'package:finora/core/utils/money_format.dart';
 import 'package:finora/data/models/budget/budget_model.dart';
 import 'package:finora/data/models/category/category_model.dart';
 import 'package:finora/data/models/enum/enum.dart';
@@ -11,6 +15,7 @@ import 'package:finora/features/categories/bloc/category_bloc.dart';
 import 'package:finora/features/transactions/view/widgets/category_picker_sheet.dart';
 import 'package:finora/shared/widgets/appbar.dart';
 import 'package:finora/shared/widgets/button.dart';
+import 'package:finora/shared/widgets/math_operator_bar.dart';
 import 'package:finora/shared/widgets/text_form_field.dart';
 
 enum _BudgetTarget { total, category }
@@ -185,7 +190,8 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
   }
 
   double? _parseAmount() {
-    return double.tryParse(_amountController.text.trim());
+    return MathEvaluator.evaluate(_amountController.text.trim()) ??
+        double.tryParse(_amountController.text.trim());
   }
 
   Future<void> _save() async {
@@ -249,9 +255,7 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
       key: _formKey,
       child: ListView(
         shrinkWrap: widget.isBottomSheet,
-        physics: widget.isBottomSheet
-            ? const ClampingScrollPhysics()
-            : null,
+        physics: widget.isBottomSheet ? const ClampingScrollPhysics() : null,
         padding: const EdgeInsets.all(MSizes.defaultSpace),
         children: [
           if (widget.isBottomSheet) ...[
@@ -286,8 +290,7 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                 child: _TargetChip(
                   label: 'Category',
                   selected: _target == _BudgetTarget.category,
-                  onTap: () =>
-                      setState(() => _target = _BudgetTarget.category),
+                  onTap: () => setState(() => _target = _BudgetTarget.category),
                 ),
               ),
             ],
@@ -321,12 +324,10 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                         padding: const EdgeInsets.only(left: MSizes.sm),
                         child: Text(
                           field.errorText!,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.copyWith(
-                                color: Theme.of(context).colorScheme.error,
-                              ),
+                          style:
+                              Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: Theme.of(context).colorScheme.error,
+                                  ),
                         ),
                       ),
                     ],
@@ -342,17 +343,95 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
             isRequired: true,
             hintText: 'e.g. 8000',
             prefixIcon: Icons.payments_outlined,
-            keyboardType:
-                const TextInputType.numberWithOptions(decimal: true),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
             autovalidateMode: AutovalidateMode.onUserInteraction,
             validator: (value) {
-              final amount = double.tryParse(value?.trim() ?? '');
+              final amount = MathEvaluator.evaluate(value?.trim() ?? '') ??
+                  double.tryParse(value?.trim() ?? '');
               if (amount == null || amount <= 0) {
                 return 'Enter a budget limit greater than zero';
               }
               return null;
             },
           ),
+          // Live calculation preview
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: _amountController,
+            builder: (context, value, _) {
+              final text = value.text.trim();
+              if (!MathEvaluator.hasOperator(text)) {
+                return const SizedBox.shrink();
+              }
+              final evaluated = MathEvaluator.evaluate(text);
+              if (evaluated == null) return const SizedBox.shrink();
+
+              final isDark = MHelperFunctions.isDarkMode(context);
+              final currencySymbol = CurrencyScope.of(context);
+
+              return Padding(
+                padding: const EdgeInsets.only(top: 8.0),
+                child: Center(
+                  child: GestureDetector(
+                    onTap: () {
+                      HapticFeedback.lightImpact();
+                      _amountController.text =
+                          MathEvaluator.formatResult(evaluated);
+                      _amountController.selection = TextSelection.collapsed(
+                        offset: _amountController.text.length,
+                      );
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: MColors.primary
+                            .withValues(alpha: isDark ? 0.18 : 0.10),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: MColors.primary.withValues(alpha: 0.3),
+                          width: 0.8,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.calculate_outlined,
+                            size: 14,
+                            color: MColors.primary,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            '= ${MoneyFormat.amount(evaluated, currencySymbol)}',
+                            style: const TextStyle(
+                              fontFamily: 'Lato',
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: MColors.primary,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '(tap to apply)',
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              color: isDark
+                                  ? MColors.darkInkSecondary
+                                  : MColors.lightInkSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: MSizes.sm),
+          MathOperatorBar(controller: _amountController),
           const SizedBox(height: MSizes.sm),
           Text(
             'Tracks spending for the current calendar month.',
@@ -411,8 +490,7 @@ class _TargetChip extends StatelessWidget {
     final isDark = MHelperFunctions.isDarkMode(context);
     final baseColor =
         isDark ? MColors.darkSurfaceSubtle : MColors.lightSurfaceSubtle;
-    final unselectedBorder =
-        isDark ? MColors.darkBorder : MColors.lightBorder;
+    final unselectedBorder = isDark ? MColors.darkBorder : MColors.lightBorder;
 
     return Material(
       color: Colors.transparent,

@@ -8,7 +8,9 @@ import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/constants/sizes.dart';
 import 'package:finora/core/currency/currency_scope.dart';
 import 'package:finora/core/utils/helper_functions.dart';
+import 'package:finora/core/utils/math_evaluator.dart';
 import 'package:finora/core/utils/money_format.dart';
+import 'package:finora/shared/widgets/math_operator_bar.dart';
 import 'package:finora/data/models/budget/budget_model.dart';
 import 'package:finora/data/models/category/category_model.dart';
 import 'package:finora/data/models/enum/enum.dart';
@@ -104,7 +106,10 @@ class _MTransactionFormState extends State<MTransactionForm> {
   Widget? _buildSpendingGuard(String currencySymbol, bool isDark) {
     if (_transactionType != TransactionType.expense) return null;
 
-    final enteredAmount = double.tryParse(_amountController.text.trim()) ?? 0.0;
+    final enteredAmount =
+        MathEvaluator.evaluate(_amountController.text.trim()) ??
+            double.tryParse(_amountController.text.trim()) ??
+            0.0;
     if (enteredAmount <= 0) return null;
 
     final now = DateTime.now();
@@ -349,8 +354,10 @@ class _MTransactionFormState extends State<MTransactionForm> {
                 textAlign: TextAlign.center,
                 autovalidateMode: AutovalidateMode.onUserInteraction,
                 validator: (value) {
-                  final amount = double.tryParse(value?.trim() ?? '');
-                  if (amount == null || amount <= 0) {
+                  final evaluated =
+                      MathEvaluator.evaluate(value?.trim() ?? '') ??
+                          double.tryParse(value?.trim() ?? '');
+                  if (evaluated == null || evaluated <= 0) {
                     return 'Enter a valid amount greater than zero';
                   }
                   return null;
@@ -386,6 +393,84 @@ class _MTransactionFormState extends State<MTransactionForm> {
                   fillColor: isDark ? MColors.dark : MColors.light,
                   contentPadding: const EdgeInsets.symmetric(vertical: 20),
                 ),
+              ),
+              // Live calculation preview
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: _amountController,
+                builder: (context, value, _) {
+                  final text = value.text.trim();
+                  if (!MathEvaluator.hasOperator(text)) {
+                    return const SizedBox.shrink();
+                  }
+                  final evaluated = MathEvaluator.evaluate(text);
+                  if (evaluated == null) return const SizedBox.shrink();
+
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 8.0),
+                    child: Center(
+                      child: GestureDetector(
+                        onTap: () {
+                          HapticFeedback.lightImpact();
+                          _amountController.text =
+                              MathEvaluator.formatResult(evaluated);
+                          _amountController.selection = TextSelection.collapsed(
+                            offset: _amountController.text.length,
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: MColors.primary
+                                .withValues(alpha: isDark ? 0.18 : 0.10),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: MColors.primary.withValues(alpha: 0.3),
+                              width: 0.8,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.calculate_outlined,
+                                size: 14,
+                                color: MColors.primary,
+                              ),
+                              const SizedBox(width: 5),
+                              Text(
+                                '= ${MoneyFormat.amount(evaluated, currencySymbol)}',
+                                style: const TextStyle(
+                                  fontFamily: 'Lato',
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: MColors.primary,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                '(tap to apply)',
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  color: isDark
+                                      ? MColors.darkInkSecondary
+                                      : MColors.lightInkSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: MSizes.sm),
+              MathOperatorBar(
+                controller: _amountController,
+                onEvaluated: (_) => _onAmountChanged(),
               ),
               if (spendingGuard != null) ...[
                 spendingGuard,
@@ -638,7 +723,8 @@ class _MTransactionFormState extends State<MTransactionForm> {
 
     HapticFeedback.lightImpact();
 
-    final amount = double.parse(_amountController.text.trim());
+    final amount = MathEvaluator.evaluate(_amountController.text.trim()) ??
+        double.parse(_amountController.text.trim());
     final bloc = context.read<TransactionBloc>();
 
     if (widget.isEditing && widget.transaction != null) {
