@@ -127,5 +127,35 @@ void main() {
         expect(result.progressPercentage, equals(100.0));
       });
     });
+
+    group('Yearly Schedules', () {
+      test('generates accurate EMI amortization schedule', () {
+        final rows = FinancialFormulas.calculateEmiSchedule(
+          principal: 100000,
+          annualRate: 12,
+          tenureMonths: 24,
+        );
+
+        expect(rows.length, equals(2));
+        expect(rows.first.year, equals(1));
+        expect(rows.last.year, equals(2));
+        expect(rows.last.endingBalance, closeTo(0.0, 0.1));
+        final totalPrincipalPaid =
+            rows.fold(0.0, (sum, r) => sum + r.primaryAmount);
+        expect(totalPrincipalPaid, closeTo(100000.0, 1.0));
+      });
+
+      test('generates accurate SIP growth schedule', () {
+        final rows = FinancialFormulas.calculateSipSchedule(
+          monthlyDeposit: 5000,
+          annualReturnRate: 12,
+          tenureMonths: 36,
+        );
+
+        expect(rows.length, equals(3));
+        expect(rows.first.primaryAmount, equals(60000.0));
+        expect(rows.last.endingBalance, greaterThan(180000.0));
+      });
+    });
   });
 }

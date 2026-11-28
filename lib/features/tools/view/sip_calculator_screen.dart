@@ -5,6 +5,7 @@ import 'package:finora/core/constants/sizes.dart';
 import 'package:finora/core/currency/currency_scope.dart';
 import 'package:finora/core/utils/money_format.dart';
 import 'package:finora/features/tools/utils/financial_formulas.dart';
+import 'package:finora/features/tools/widgets/amortization_schedule_sheet.dart';
 import 'package:finora/features/tools/widgets/calculator_result_card.dart';
 import 'package:finora/features/tools/widgets/calculator_slider_input.dart';
 import 'package:finora/shared/widgets/appbar.dart';
@@ -85,6 +86,25 @@ class _SipCalculatorScreenState extends State<SipCalculatorScreen> {
                 'Gains: +${MoneyFormat.amount(sipResult.wealthGained, currencySymbol)}',
             breakdownItems: breakdownItems,
             centerChartLabel: 'Maturity',
+            scheduleButtonLabel: 'View Yearly Growth Schedule',
+            onViewSchedule: () {
+              final schedule = FinancialFormulas.calculateSipSchedule(
+                monthlyDeposit: _monthlyDeposit,
+                annualReturnRate: _expectedReturnRate,
+                tenureMonths: _tenureYears * 12,
+              );
+              showYearlyScheduleSheet(
+                context: context,
+                title: 'SIP Growth Schedule',
+                subtitle: 'Yearly investment vs wealth gained ($_tenureYears years)',
+                primaryColumnLabel: 'Invested',
+                secondaryColumnLabel: 'Returns',
+                balanceColumnLabel: 'Value',
+                primaryColor: MColors.primary,
+                secondaryColor: MColors.incomeGreen,
+                rows: schedule,
+              );
+            },
           ),
           const SizedBox(height: MSizes.spaceBtwSections),
 

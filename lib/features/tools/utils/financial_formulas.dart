@@ -253,4 +253,118 @@ class FinancialFormulas {
       weeklyNeed: weeklyNeed,
     );
   }
+
+  /// Generates a year-by-year EMI amortization schedule.
+  static List<YearlyScheduleRow> calculateEmiSchedule({
+    required double principal,
+    required double annualRate,
+    required int tenureMonths,
+  }) {
+    if (principal <= 0 || tenureMonths <= 0) return const [];
+
+    final emiResult = calculateEmi(
+      principal: principal,
+      annualRate: annualRate,
+      tenureMonths: tenureMonths,
+    );
+    final emi = emiResult.monthlyEmi;
+    final monthlyRate = annualRate > 0 ? (annualRate / 100.0) / 12.0 : 0.0;
+
+    double balance = principal;
+    final rows = <YearlyScheduleRow>[];
+    int monthIndex = 0;
+    int year = 1;
+
+    while (monthIndex < tenureMonths && balance > 0.01) {
+      double yearlyPrincipal = 0;
+      double yearlyInterest = 0;
+
+      for (int m = 0; m < 12 && monthIndex < tenureMonths; m++) {
+        final interest = balance * monthlyRate;
+        double principalPaid = emi - interest;
+        if (principalPaid > balance) {
+          principalPaid = balance;
+        }
+        balance -= principalPaid;
+        yearlyPrincipal += principalPaid;
+        yearlyInterest += interest;
+        monthIndex++;
+      }
+
+      rows.add(
+        YearlyScheduleRow(
+          year: year,
+          primaryAmount: yearlyPrincipal,
+          secondaryAmount: yearlyInterest,
+          endingBalance: balance < 0.01 ? 0 : balance,
+        ),
+      );
+      year++;
+    }
+
+    return rows;
+  }
+
+  /// Generates a year-by-year SIP growth schedule.
+  static List<YearlyScheduleRow> calculateSipSchedule({
+    required double monthlyDeposit,
+    required double annualReturnRate,
+    required int tenureMonths,
+  }) {
+    if (monthlyDeposit <= 0 || tenureMonths <= 0) return const [];
+
+    final monthlyRate =
+        annualReturnRate > 0 ? (annualReturnRate / 100.0) / 12.0 : 0.0;
+
+    double totalBalance = 0;
+    double cumulativeInvested = 0;
+    final rows = <YearlyScheduleRow>[];
+    int monthIndex = 0;
+    int year = 1;
+
+    while (monthIndex < tenureMonths) {
+      double yearlyInvested = 0;
+      double yearlyReturns = 0;
+
+      for (int m = 0; m < 12 && monthIndex < tenureMonths; m++) {
+        totalBalance += monthlyDeposit;
+        cumulativeInvested += monthlyDeposit;
+        yearlyInvested += monthlyDeposit;
+        final monthlyGain = totalBalance * monthlyRate;
+        totalBalance += monthlyGain;
+        yearlyReturns += monthlyGain;
+        monthIndex++;
+      }
+
+      rows.add(
+        YearlyScheduleRow(
+          year: year,
+          primaryAmount: yearlyInvested,
+          secondaryAmount: yearlyReturns,
+          endingBalance: totalBalance,
+          cumulativeInvested: cumulativeInvested,
+        ),
+      );
+      year++;
+    }
+
+    return rows;
+  }
+}
+
+/// Represents one year in an amortization or investment growth schedule.
+class YearlyScheduleRow {
+  const YearlyScheduleRow({
+    required this.year,
+    required this.primaryAmount,
+    required this.secondaryAmount,
+    required this.endingBalance,
+    this.cumulativeInvested,
+  });
+
+  final int year;
+  final double primaryAmount;
+  final double secondaryAmount;
+  final double endingBalance;
+  final double? cumulativeInvested;
 }

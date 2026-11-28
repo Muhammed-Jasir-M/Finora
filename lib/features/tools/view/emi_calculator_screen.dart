@@ -5,6 +5,7 @@ import 'package:finora/core/constants/sizes.dart';
 import 'package:finora/core/currency/currency_scope.dart';
 import 'package:finora/core/utils/money_format.dart';
 import 'package:finora/features/tools/utils/financial_formulas.dart';
+import 'package:finora/features/tools/widgets/amortization_schedule_sheet.dart';
 import 'package:finora/features/tools/widgets/calculator_result_card.dart';
 import 'package:finora/features/tools/widgets/calculator_slider_input.dart';
 import 'package:finora/shared/widgets/appbar.dart';
@@ -99,6 +100,26 @@ class _EmiCalculatorScreenState extends State<EmiCalculatorScreen> {
                 'Total: ${MoneyFormat.amount(emiResult.totalPayment, currencySymbol)}',
             breakdownItems: breakdownItems,
             centerChartLabel: 'Loan',
+            scheduleButtonLabel: 'View Amortization Schedule',
+            onViewSchedule: () {
+              final schedule = FinancialFormulas.calculateEmiSchedule(
+                principal: _principal,
+                annualRate: _annualRate,
+                tenureMonths: _tenureMonths,
+              );
+              showYearlyScheduleSheet(
+                context: context,
+                title: 'Amortization Schedule',
+                subtitle:
+                    'Yearly principal vs interest breakdown ($_tenureMonths months)',
+                primaryColumnLabel: 'Principal',
+                secondaryColumnLabel: 'Interest',
+                balanceColumnLabel: 'Balance',
+                primaryColor: MColors.primary,
+                secondaryColor: MColors.expenseRed,
+                rows: schedule,
+              );
+            },
           ),
           const SizedBox(height: MSizes.spaceBtwSections),
 

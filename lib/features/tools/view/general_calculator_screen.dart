@@ -6,6 +6,16 @@ import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/core/utils/math_evaluator.dart';
 import 'package:finora/shared/widgets/appbar.dart';
 
+class _CalcHistoryEntry {
+  const _CalcHistoryEntry({
+    required this.expression,
+    required this.result,
+  });
+
+  final String expression;
+  final String result;
+}
+
 class GeneralCalculatorScreen extends StatefulWidget {
   const GeneralCalculatorScreen({super.key});
 
@@ -17,7 +27,9 @@ class GeneralCalculatorScreen extends StatefulWidget {
 class _GeneralCalculatorScreenState extends State<GeneralCalculatorScreen> {
   String _expression = '';
   String _liveResult = '';
+  String _lastCalculation = '';
   bool _isScientific = false;
+  final List<_CalcHistoryEntry> _history = [];
 
   void _onInput(String char) {
     HapticFeedback.lightImpact();
@@ -39,17 +51,34 @@ class _GeneralCalculatorScreenState extends State<GeneralCalculatorScreen> {
     HapticFeedback.lightImpact();
     if (_expression.isEmpty) return;
     setState(() {
-      _expression = _expression.substring(0, _expression.length - 1);
+      // Remove trailing operator padding cleanly if present
+      if (_expression.endsWith(' ') && _expression.length >= 3) {
+        _expression = _expression.substring(0, _expression.length - 3);
+      } else {
+        _expression = _expression.substring(0, _expression.length - 1);
+      }
       _updateLiveResult();
     });
   }
 
   void _onEquals() {
     HapticFeedback.mediumImpact();
+    if (_expression.isEmpty) return;
     final evaluated = MathEvaluator.evaluate(_expression);
     if (evaluated != null) {
       final formatted = MathEvaluator.formatResult(evaluated);
       setState(() {
+        if (MathEvaluator.hasOperator(_expression) ||
+            _expression.contains('√') ||
+            _expression.contains('π') ||
+            _expression.contains('e')) {
+          _lastCalculation = '$_expression = $formatted';
+          _history.insert(
+            0,
+            _CalcHistoryEntry(expression: _expression, result: formatted),
+          );
+          if (_history.length > 30) _history.removeLast();
+        }
         _expression = formatted;
         _liveResult = '';
       });
@@ -61,7 +90,7 @@ class _GeneralCalculatorScreenState extends State<GeneralCalculatorScreen> {
   void _onToggleSign() {
     HapticFeedback.lightImpact();
     if (_expression.isEmpty) {
-      _expression = '-';
+      setState(() => _expression = '-');
       return;
     }
     final evaluated = MathEvaluator.evaluate(_expression);
@@ -87,7 +116,11 @@ class _GeneralCalculatorScreenState extends State<GeneralCalculatorScreen> {
   }
 
   void _updateLiveResult() {
-    if (_expression.isEmpty || !MathEvaluator.hasOperator(_expression)) {
+    if (_expression.isEmpty ||
+        (!MathEvaluator.hasOperator(_expression) &&
+            !_expression.contains('√') &&
+            !_expression.contains('π') &&
+            !_expression.contains('e'))) {
       _liveResult = '';
       return;
     }
@@ -114,11 +147,139 @@ class _GeneralCalculatorScreenState extends State<GeneralCalculatorScreen> {
     );
   }
 
+  void _showHistorySheet() {
+    HapticFeedback.lightImpact();
+    final isDark = MHelperFunctions.isDarkMode(context);
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (sheetCtx) {
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            return SafeArea(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(context).size.height * 0.55,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 4,
+                      margin: const EdgeInsets.only(top: 10, bottom: 6),
+                      decoration: BoxDecoration(
+                        color: isDark ? Colors.white24 : Colors.black12,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: MSizes.md,
+                        vertical: 8,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Calculation History',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          if (_history.isNotEmpty)
+                            TextButton(
+                              onPressed: () {
+                                setState(() => _history.clear());
+                                setSheetState(() {});
+                              },
+                              child: const Text(
+                                'Clear',
+                                style: TextStyle(color: MColors.expenseRed),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    if (_history.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.all(32),
+                        child: Text(
+                          'No calculations yet. Tap = to save an entry.',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: isDark
+                                ? MColors.darkInkSecondary
+                                : MColors.lightInkSecondary,
+                          ),
+                        ),
+                      )
+                    else
+                      Flexible(
+                        child: ListView.separated(
+                          shrinkWrap: true,
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          itemCount: _history.length,
+                          separatorBuilder: (_, __) => Divider(
+                            height: 1,
+                            color: isDark
+                                ? MColors.darkDivider
+                                : MColors.lightDivider,
+                          ),
+                          itemBuilder: (_, index) {
+                            final item = _history[index];
+                            return ListTile(
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                setState(() {
+                                  _expression = item.result;
+                                  _liveResult = '';
+                                });
+                                Navigator.pop(sheetCtx);
+                              },
+                              title: Text(
+                                item.expression,
+                                style: TextStyle(
+                                  fontFamily: 'Lato',
+                                  fontSize: 14,
+                                  color: isDark
+                                      ? MColors.darkInkSecondary
+                                      : MColors.lightInkSecondary,
+                                ),
+                              ),
+                              trailing: Text(
+                                '= ${item.result}',
+                                style: const TextStyle(
+                                  fontFamily: 'Lato',
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.bold,
+                                  color: MColors.primary,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = MHelperFunctions.isDarkMode(context);
-    final cardBg =
-        isDark ? MColors.darkSurfaceSubtle : MColors.lightSurfaceSubtle;
+    final displayBg = isDark ? MColors.cardDark : MColors.lightSurfaceSubtle;
     final borderColor = isDark ? MColors.darkBorder : MColors.lightBorder;
 
     return Scaffold(
@@ -127,6 +288,11 @@ class _GeneralCalculatorScreenState extends State<GeneralCalculatorScreen> {
         title: 'Calculator',
         showBackArrow: true,
         actions: [
+          IconButton(
+            icon: const Icon(Icons.history_rounded, size: 22),
+            tooltip: 'History',
+            onPressed: _showHistorySheet,
+          ),
           IconButton(
             icon: const Icon(Icons.copy_rounded, size: 20),
             tooltip: 'Copy Result',
@@ -139,195 +305,282 @@ class _GeneralCalculatorScreenState extends State<GeneralCalculatorScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Mode Selector Pill
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: MSizes.defaultSpace,
-                vertical: 6,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _ModePill(
-                    label: 'Standard',
-                    isSelected: !_isScientific,
-                    isDark: isDark,
-                    onTap: () => setState(() => _isScientific = false),
-                  ),
-                  const SizedBox(width: 8),
-                  _ModePill(
-                    label: 'Scientific (fx)',
-                    isSelected: _isScientific,
-                    isDark: isDark,
-                    onTap: () => setState(() => _isScientific = true),
-                  ),
-                ],
-              ),
-            ),
-
-            // Display Screen Card
+            // Fluid Borderless Display Slab (Google Calculator inspired)
             Expanded(
+              flex: 4,
               child: Container(
-                margin: const EdgeInsets.symmetric(
-                  horizontal: MSizes.defaultSpace,
-                  vertical: 6,
-                ),
-                padding: const EdgeInsets.all(MSizes.md),
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
                 decoration: BoxDecoration(
-                  color: cardBg,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: borderColor, width: 0.8),
+                  color: displayBg,
+                  borderRadius: const BorderRadius.vertical(
+                    bottom: Radius.circular(28),
+                  ),
+                  border: Border(
+                    bottom: BorderSide(color: borderColor, width: 0.8),
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    // Expression line
+                    // Mode Toggle & Last Calculation Row
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        _ModeToggleChip(
+                          isScientific: _isScientific,
+                          isDark: isDark,
+                          onToggle: () {
+                            HapticFeedback.selectionClick();
+                            setState(() => _isScientific = !_isScientific);
+                          },
+                        ),
+                        if (_lastCalculation.isNotEmpty)
+                          Flexible(
+                            child: Padding(
+                              padding: const EdgeInsets.only(left: 12),
+                              child: Text(
+                                _lastCalculation,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.end,
+                                style: TextStyle(
+                                  fontFamily: 'Lato',
+                                  fontSize: 13,
+                                  color: isDark
+                                      ? MColors.darkInkTertiary
+                                      : MColors.lightInkTertiary,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const Spacer(),
+
+                    // Primary Expression Readout
                     SingleChildScrollView(
                       reverse: true,
                       scrollDirection: Axis.horizontal,
                       child: Text(
                         _expression.isEmpty ? '0' : _expression,
+                        textAlign: TextAlign.end,
                         style: TextStyle(
                           fontFamily: 'Lato',
-                          fontSize: _expression.length > 18 ? 20 : 26,
-                          fontWeight: FontWeight.w600,
-                          color: isDark
-                              ? MColors.darkInkSecondary
-                              : MColors.lightInkSecondary,
+                          fontSize: _expression.length > 16
+                              ? 28
+                              : (_expression.length > 11 ? 36 : 46),
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.5,
+                          color: _expression.isEmpty
+                              ? (isDark
+                                  ? MColors.darkInkTertiary
+                                  : MColors.lightInkTertiary)
+                              : (isDark
+                                  ? MColors.darkInkPrimary
+                                  : MColors.lightInkPrimary),
                         ),
                       ),
                     ),
+
                     const SizedBox(height: 6),
-                    // Live evaluated result line
-                    if (_liveResult.isNotEmpty)
-                      SingleChildScrollView(
-                        reverse: true,
-                        scrollDirection: Axis.horizontal,
-                        child: Text(
-                          '= $_liveResult',
-                          style: TextStyle(
-                            fontFamily: 'Lato',
-                            fontSize: 34,
-                            fontWeight: FontWeight.bold,
-                            color: isDark
-                                ? MColors.darkInkPrimary
-                                : MColors.lightInkPrimary,
-                          ),
+
+                    // Live Result Preview
+                    SizedBox(
+                      height: 36,
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 150),
+                          child: _liveResult.isNotEmpty
+                              ? SingleChildScrollView(
+                                  key: ValueKey(_liveResult),
+                                  reverse: true,
+                                  scrollDirection: Axis.horizontal,
+                                  child: Text(
+                                    '= $_liveResult',
+                                    style: const TextStyle(
+                                      fontFamily: 'Lato',
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.w600,
+                                      color: MColors.primary,
+                                    ),
+                                  ),
+                                )
+                              : const SizedBox.shrink(),
                         ),
                       ),
+                    ),
                   ],
                 ),
               ),
             ),
 
-            // Keypad
-            Container(
-              padding: const EdgeInsets.fromLTRB(
-                MSizes.defaultSpace,
-                8,
-                MSizes.defaultSpace,
-                16,
-              ),
-              child: Column(
-                children: [
-                  // Scientific Panel (Expandable)
-                  if (_isScientific) ...[
-                    Row(
-                      children: [
-                        _CalcKey(label: '√', onTap: () => _onInput('√')),
-                        _CalcKey(label: 'x²', onTap: () => _onInput('^2')),
-                        _CalcKey(label: 'xʸ', onTap: () => _onInput('^')),
-                        _CalcKey(label: '1/x', onTap: _onReciprocal),
-                        _CalcKey(label: 'π', onTap: () => _onInput('π')),
-                      ],
+            // Expandable Scientific Strip (4-column aligned)
+            AnimatedSize(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              child: _isScientific
+                  ? Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                      child: Column(
+                        children: [
+                          Row(
+                            children: [
+                              _SciChipKey(
+                                label: '√',
+                                onTap: () => _onInput('√'),
+                              ),
+                              _SciChipKey(
+                                label: 'x²',
+                                onTap: () => _onInput('^2'),
+                              ),
+                              _SciChipKey(
+                                label: 'xʸ',
+                                onTap: () => _onInput('^'),
+                              ),
+                              _SciChipKey(
+                                label: '1/x',
+                                onTap: _onReciprocal,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              _SciChipKey(
+                                label: '(',
+                                onTap: () => _onInput('('),
+                              ),
+                              _SciChipKey(
+                                label: ')',
+                                onTap: () => _onInput(')'),
+                              ),
+                              _SciChipKey(
+                                label: 'π',
+                                onTap: () => _onInput('π'),
+                              ),
+                              _SciChipKey(
+                                label: 'e',
+                                onTap: () => _onInput('e'),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+
+            // Neo-Tactile 4-Column Keypad
+            Expanded(
+              flex: 7,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                child: Column(
+                  children: [
+                    // Row 1: AC, ±, %, ÷
+                    Expanded(
+                      child: Row(
+                        children: [
+                          _CalcKey(
+                            label: 'AC',
+                            tier: _KeyTier.destructive,
+                            onTap: _onClear,
+                          ),
+                          _CalcKey(
+                            label: '±',
+                            tier: _KeyTier.function,
+                            onTap: _onToggleSign,
+                          ),
+                          _CalcKey(
+                            label: '%',
+                            tier: _KeyTier.function,
+                            onTap: () => _onInput('%'),
+                          ),
+                          _CalcKey(
+                            label: '÷',
+                            tier: _KeyTier.operator,
+                            onTap: () => _onInput(' ÷ '),
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 10),
+
+                    // Row 2: 7, 8, 9, ×
+                    Expanded(
+                      child: Row(
+                        children: [
+                          _CalcKey(label: '7', onTap: () => _onInput('7')),
+                          _CalcKey(label: '8', onTap: () => _onInput('8')),
+                          _CalcKey(label: '9', onTap: () => _onInput('9')),
+                          _CalcKey(
+                            label: '×',
+                            tier: _KeyTier.operator,
+                            onTap: () => _onInput(' × '),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+
+                    // Row 3: 4, 5, 6, -
+                    Expanded(
+                      child: Row(
+                        children: [
+                          _CalcKey(label: '4', onTap: () => _onInput('4')),
+                          _CalcKey(label: '5', onTap: () => _onInput('5')),
+                          _CalcKey(label: '6', onTap: () => _onInput('6')),
+                          _CalcKey(
+                            label: '−',
+                            tier: _KeyTier.operator,
+                            onTap: () => _onInput(' - '),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+
+                    // Row 4: 1, 2, 3, +
+                    Expanded(
+                      child: Row(
+                        children: [
+                          _CalcKey(label: '1', onTap: () => _onInput('1')),
+                          _CalcKey(label: '2', onTap: () => _onInput('2')),
+                          _CalcKey(label: '3', onTap: () => _onInput('3')),
+                          _CalcKey(
+                            label: '+',
+                            tier: _KeyTier.operator,
+                            onTap: () => _onInput(' + '),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+
+                    // Row 5: 0, ., ⌫, =
+                    Expanded(
+                      child: Row(
+                        children: [
+                          _CalcKey(label: '0', onTap: () => _onInput('0')),
+                          _CalcKey(label: '.', onTap: () => _onInput('.')),
+                          _CalcKey(
+                            icon: Icons.backspace_outlined,
+                            tier: _KeyTier.function,
+                            onTap: _onBackspace,
+                          ),
+                          _CalcKey(
+                            label: '=',
+                            tier: _KeyTier.primary,
+                            onTap: _onEquals,
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
-
-                  // Standard Row 1
-                  Row(
-                    children: [
-                      _CalcKey(
-                        label: 'C',
-                        isDestructive: true,
-                        onTap: _onClear,
-                      ),
-                      _CalcKey(label: '(', onTap: () => _onInput('(')),
-                      _CalcKey(label: ')', onTap: () => _onInput(')')),
-                      _CalcKey(label: '%', onTap: () => _onInput('%')),
-                      _CalcKey(
-                        icon: Icons.backspace_outlined,
-                        onTap: _onBackspace,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-
-                  // Standard Row 2
-                  Row(
-                    children: [
-                      _CalcKey(label: '7', onTap: () => _onInput('7')),
-                      _CalcKey(label: '8', onTap: () => _onInput('8')),
-                      _CalcKey(label: '9', onTap: () => _onInput('9')),
-                      _CalcKey(
-                        label: '÷',
-                        isOperator: true,
-                        onTap: () => _onInput(' ÷ '),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-
-                  // Standard Row 3
-                  Row(
-                    children: [
-                      _CalcKey(label: '4', onTap: () => _onInput('4')),
-                      _CalcKey(label: '5', onTap: () => _onInput('5')),
-                      _CalcKey(label: '6', onTap: () => _onInput('6')),
-                      _CalcKey(
-                        label: '×',
-                        isOperator: true,
-                        onTap: () => _onInput(' × '),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-
-                  // Standard Row 4
-                  Row(
-                    children: [
-                      _CalcKey(label: '1', onTap: () => _onInput('1')),
-                      _CalcKey(label: '2', onTap: () => _onInput('2')),
-                      _CalcKey(label: '3', onTap: () => _onInput('3')),
-                      _CalcKey(
-                        label: '−',
-                        isOperator: true,
-                        onTap: () => _onInput(' - '),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-
-                  // Standard Row 5
-                  Row(
-                    children: [
-                      _CalcKey(label: '±', onTap: _onToggleSign),
-                      _CalcKey(label: '0', onTap: () => _onInput('0')),
-                      _CalcKey(label: '.', onTap: () => _onInput('.')),
-                      _CalcKey(
-                        label: '+',
-                        isOperator: true,
-                        onTap: () => _onInput(' + '),
-                      ),
-                      _CalcKey(
-                        label: '=',
-                        isPrimary: true,
-                        onTap: _onEquals,
-                      ),
-                    ],
-                  ),
-                ],
+                ),
               ),
             ),
           ],
@@ -337,54 +590,109 @@ class _GeneralCalculatorScreenState extends State<GeneralCalculatorScreen> {
   }
 }
 
-class _ModePill extends StatelessWidget {
-  const _ModePill({
-    required this.label,
-    required this.isSelected,
+class _ModeToggleChip extends StatelessWidget {
+  const _ModeToggleChip({
+    required this.isScientific,
     required this.isDark,
+    required this.onToggle,
+  });
+
+  final bool isScientific;
+  final bool isDark;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: isScientific
+          ? MColors.primary.withValues(alpha: 0.16)
+          : (isDark ? MColors.darkSurfaceSubtle : Colors.white),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(
+          color: isScientific
+              ? MColors.primary
+              : (isDark ? MColors.darkBorder : MColors.lightBorder),
+          width: 0.8,
+        ),
+      ),
+      child: InkWell(
+        onTap: onToggle,
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                isScientific ? Icons.functions_rounded : Icons.calculate_outlined,
+                size: 15,
+                color: isScientific
+                    ? MColors.primary
+                    : (isDark
+                        ? MColors.darkInkSecondary
+                        : MColors.lightInkSecondary),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                isScientific ? 'Scientific (fx)' : 'Standard',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: isScientific
+                      ? MColors.primary
+                      : (isDark
+                          ? MColors.darkInkSecondary
+                          : MColors.lightInkSecondary),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SciChipKey extends StatelessWidget {
+  const _SciChipKey({
+    required this.label,
     required this.onTap,
   });
 
   final String label;
-  final bool isSelected;
-  final bool isDark;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final bg = isSelected
-        ? MColors.primary.withValues(alpha: 0.16)
-        : (isDark ? MColors.darkSurfaceSubtle : MColors.lightSurfaceSubtle);
-    final fg = isSelected
-        ? MColors.primary
-        : (isDark ? MColors.darkInkSecondary : MColors.lightInkSecondary);
+    final isDark = MHelperFunctions.isDarkMode(context);
+    final bg = isDark ? MColors.darkSurfaceSubtle : Colors.white;
+    final border = isDark ? MColors.darkBorder : MColors.lightBorder;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () {
-          HapticFeedback.selectionClick();
-          onTap();
-        },
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: isSelected
-                  ? MColors.primary
-                  : (isDark ? MColors.darkBorder : MColors.lightBorder),
-              width: 0.8,
-            ),
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 5),
+        child: Material(
+          color: bg,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: border, width: 0.8),
           ),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-              color: fg,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(14),
+            child: Container(
+              height: 38,
+              alignment: Alignment.center,
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontFamily: 'Lato',
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: MColors.primary,
+                ),
+              ),
             ),
           ),
         ),
@@ -393,22 +701,20 @@ class _ModePill extends StatelessWidget {
   }
 }
 
+enum _KeyTier { number, function, operator, destructive, primary }
+
 class _CalcKey extends StatelessWidget {
   const _CalcKey({
     this.label,
     this.icon,
     required this.onTap,
-    this.isPrimary = false,
-    this.isOperator = false,
-    this.isDestructive = false,
+    this.tier = _KeyTier.number,
   });
 
   final String? label;
   final IconData? icon;
   final VoidCallback onTap;
-  final bool isPrimary;
-  final bool isOperator;
-  final bool isDestructive;
+  final _KeyTier tier;
 
   @override
   Widget build(BuildContext context) {
@@ -416,50 +722,61 @@ class _CalcKey extends StatelessWidget {
 
     Color bg;
     Color fg;
+    BorderSide? side;
 
-    if (isPrimary) {
-      bg = MColors.primary;
-      fg = Colors.white;
-    } else if (isDestructive) {
-      bg = MColors.expenseRed.withValues(alpha: isDark ? 0.2 : 0.12);
-      fg = MColors.expenseRed;
-    } else if (isOperator) {
-      bg = MColors.primary.withValues(alpha: isDark ? 0.18 : 0.10);
-      fg = MColors.primary;
-    } else {
-      bg = isDark ? MColors.darkSurfaceSubtle : MColors.lightSurfaceSubtle;
-      fg = isDark ? MColors.darkInkPrimary : MColors.lightInkPrimary;
+    switch (tier) {
+      case _KeyTier.primary:
+        bg = MColors.primary;
+        fg = Colors.white;
+      case _KeyTier.operator:
+        bg = MColors.primary.withValues(alpha: isDark ? 0.18 : 0.12);
+        fg = MColors.primary;
+      case _KeyTier.function:
+        bg = isDark
+            ? MColors.darkSurfaceSubtle
+            : MColors.lightBorder.withValues(alpha: 0.55);
+        fg = isDark ? MColors.darkInkPrimary : MColors.lightInkPrimary;
+      case _KeyTier.destructive:
+        bg = MColors.expenseRed.withValues(alpha: isDark ? 0.18 : 0.12);
+        fg = MColors.expenseRed;
+      case _KeyTier.number:
+        bg = isDark ? MColors.cardDark : Colors.white;
+        fg = isDark ? MColors.darkInkPrimary : MColors.lightInkPrimary;
+        side = BorderSide(
+          color: isDark ? MColors.darkBorder : MColors.lightBorder,
+          width: 0.7,
+        );
     }
-
-    final borderColor = isDark ? MColors.darkBorder : MColors.lightBorder;
 
     return Expanded(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 5),
         child: Material(
           color: bg,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-            side: BorderSide(
-              color: isPrimary ? MColors.primary : borderColor,
-              width: 0.8,
-            ),
+            borderRadius: BorderRadius.circular(22),
+            side: side ?? BorderSide.none,
           ),
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(10),
-            child: Container(
-              height: 48,
-              alignment: Alignment.center,
+            borderRadius: BorderRadius.circular(22),
+            child: Center(
               child: icon != null
-                  ? Icon(icon, size: 18, color: fg)
+                  ? Icon(icon, size: 22, color: fg)
                   : Text(
                       label!,
                       style: TextStyle(
                         fontFamily: 'Lato',
-                        fontSize: isOperator || isPrimary ? 18 : 17,
-                        fontWeight: isPrimary || isOperator
-                            ? FontWeight.bold
+                        fontSize: tier == _KeyTier.operator ||
+                                tier == _KeyTier.primary
+                            ? 26
+                            : (tier == _KeyTier.destructive ||
+                                    tier == _KeyTier.function
+                                ? 20
+                                : 24),
+                        fontWeight: tier == _KeyTier.primary ||
+                                tier == _KeyTier.operator
+                            ? FontWeight.w700
                             : FontWeight.w600,
                         color: fg,
                       ),

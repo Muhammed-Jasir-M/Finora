@@ -1292,9 +1292,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       color: Colors.transparent,
       child: InkWell(
         onTap: () => setState(() => _isEditingName = true),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: MSizes.xs),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 4.0,
+            vertical: 4.0,
+          ),
           child: Row(
             children: [
               Expanded(
@@ -1399,11 +1402,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Theme',
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Text(
+                        'Theme',
+                        style:
+                            Theme.of(context).textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                      ),
                     ),
                     const SizedBox(height: MSizes.sm),
                     SegmentedButton<ThemeMode>(
@@ -1456,7 +1463,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             .add(UpdateThemeMode(selection.first));
                       },
                     ),
-                    const SizedBox(height: MSizes.md),
+                    const SizedBox(height: 10),
+                    _SettingsDivider(isDark: isDark),
                     _SettingsTile(
                       icon: Icons.currency_exchange,
                       title: 'Currency',
@@ -1487,7 +1495,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         );
                       },
                     ),
-                    const SizedBox(height: MSizes.sm),
+                    _SettingsDivider(isDark: isDark),
                     _SettingsTile(
                       icon: Icons.account_balance_wallet_outlined,
                       title: 'Budgets',
@@ -1501,7 +1509,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         );
                       },
                     ),
-                    const SizedBox(height: MSizes.sm),
+                    _SettingsDivider(isDark: isDark),
                     _SettingsTile(
                       icon: Icons.event_repeat_rounded,
                       title: 'Subscriptions & bills',
@@ -1557,7 +1565,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       value: settings.lockEnabled,
                       onChanged: (value) => _onLockToggle(value, settings),
                     ),
-                    const SizedBox(height: MSizes.sm),
+                    _SettingsDivider(isDark: isDark),
                     _SettingsSwitchTile(
                       icon: Icons.fingerprint,
                       title: 'Biometric unlock',
@@ -1570,7 +1578,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               : null,
                     ),
                     if (settings.lockEnabled) ...[
-                      const SizedBox(height: MSizes.sm),
+                      _SettingsDivider(isDark: isDark),
                       _SettingsTile(
                         icon: Icons.timer_outlined,
                         title: 'Auto-lock delay',
@@ -1579,7 +1587,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             _autoLockSubtitle(settings.autoLockTimeoutSeconds),
                         onTap: () => _pickAutoLockTimeout(settings),
                       ),
-                      const SizedBox(height: MSizes.sm),
+                      _SettingsDivider(isDark: isDark),
                       _SettingsTile(
                         icon: Icons.pin_outlined,
                         title: 'Change PIN',
@@ -1606,7 +1614,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           : 'Choose full ZIP backup or lightweight JSON data',
                       onTap: _isBackupBusy ? null : _showExportBackupOptions,
                     ),
-                    const SizedBox(height: MSizes.sm),
+                    _SettingsDivider(isDark: isDark),
                     _SettingsTile(
                       icon: Icons.restore_outlined,
                       title: 'Restore backup',
@@ -1615,7 +1623,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           'Replace current data from a .zip or .json backup',
                       onTap: _isBackupBusy ? null : _restoreBackup,
                     ),
-                    const SizedBox(height: MSizes.sm),
+                    _SettingsDivider(isDark: isDark),
                     _SettingsTile(
                       icon: Icons.table_chart_outlined,
                       title: 'Export all transactions (CSV)',
@@ -1627,7 +1635,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ? null
                           : () => _exportCsv(settings),
                     ),
-                    const SizedBox(height: MSizes.sm),
+                    _SettingsDivider(isDark: isDark),
                     _SettingsTile(
                       icon: Icons.picture_as_pdf_outlined,
                       title: 'Monthly report (CSV + PDF)',
@@ -1656,7 +1664,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           'Load mock transactions, subscriptions, and budgets for testing',
                       onTap: _loadSampleData,
                     ),
-                    const SizedBox(height: MSizes.sm),
+                    _SettingsDivider(isDark: isDark),
                     _SettingsTile(
                       icon: Icons.cleaning_services_outlined,
                       title: 'Clear data',
@@ -1666,7 +1674,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       onTap: _showClearDataSheet,
                       destructive: true,
                     ),
-                    const SizedBox(height: MSizes.sm),
+                    _SettingsDivider(isDark: isDark),
                     _SettingsTile(
                       icon: Icons.delete_forever_outlined,
                       title: 'Reset all data',
@@ -1689,7 +1697,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       decoration: BoxDecoration(
                         color: MColors.primary
                             .withValues(alpha: isDark ? 0.12 : 0.08),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(10),
                         border: Border.all(
                           color: MColors.primary
                               .withValues(alpha: isDark ? 0.25 : 0.18),
@@ -1702,7 +1710,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             height: 44,
                             decoration: BoxDecoration(
                               color: MColors.primary,
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(10),
                             ),
                             child: const Icon(
                               Icons.account_balance_wallet_rounded,
@@ -1763,7 +1771,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: MSizes.sm),
+                    const SizedBox(height: 10),
+                    _SettingsDivider(isDark: isDark),
                     _SettingsTile(
                       icon: Icons.offline_bolt_outlined,
                       title: 'Offline & private',
@@ -1773,7 +1782,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       subtitle:
                           'All data stays strictly on your device. Zero trackers, no cloud sync.',
                     ),
-                    const SizedBox(height: MSizes.sm),
+                    _SettingsDivider(isDark: isDark),
                     _SettingsTile(
                       icon: Icons.feedback_outlined,
                       title: 'Send feedback',
@@ -1795,6 +1804,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 }
 
+class _SettingsDivider extends StatelessWidget {
+  const _SettingsDivider({required this.isDark});
+
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    return Divider(
+      height: 1,
+      thickness: 0.6,
+      color: isDark ? MColors.darkDivider : MColors.lightDivider,
+    );
+  }
+}
+
 class _SettingsSectionCard extends StatelessWidget {
   const _SettingsSectionCard({
     required this.isDark,
@@ -1808,24 +1832,36 @@ class _SettingsSectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 8),
-          child: Text(
-            title.toUpperCase(),
-            style: TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.8,
-              color:
-                  isDark ? MColors.darkInkTertiary : MColors.lightInkTertiary,
+    final borderColor = isDark ? MColors.darkBorder : MColors.lightBorder;
+    final cardBg = isDark ? MColors.cardDark : MColors.cardLight;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+      decoration: BoxDecoration(
+        color: cardBg,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: borderColor, width: 0.8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 8),
+            child: Text(
+              title.toUpperCase(),
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.8,
+                color:
+                    isDark ? MColors.darkInkTertiary : MColors.lightInkTertiary,
+              ),
             ),
           ),
-        ),
-        child,
-      ],
+          child,
+        ],
+      ),
     );
   }
 }
@@ -1854,21 +1890,14 @@ class _SettingsTile extends StatelessWidget {
         destructive ? MColors.expenseRed : (iconColor ?? MColors.primary);
 
     return Material(
-      color: isDark ? MColors.darkSurfaceSubtle : MColors.lightSurfaceSubtle,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-        side: BorderSide(
-          color: isDark ? MColors.darkBorder : MColors.lightBorder,
-          width: 0.8,
-        ),
-      ),
+      color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(8),
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: 14.0,
-            vertical: 12.0,
+            horizontal: 4.0,
+            vertical: 10.0,
           ),
           child: Row(
             children: [
@@ -1953,69 +1982,71 @@ class _SettingsSwitchTile extends StatelessWidget {
     final accent = iconColor ?? MColors.primary;
 
     return Material(
-      color: isDark ? MColors.darkSurfaceSubtle : MColors.lightSurfaceSubtle,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-        side: BorderSide(
-          color: isDark ? MColors.darkBorder : MColors.lightBorder,
-          width: 0.8,
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 14.0,
-          vertical: 10.0,
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: accent.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(10),
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onChanged == null
+            ? null
+            : () {
+                HapticFeedback.lightImpact();
+                onChanged!(!value);
+              },
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 4.0,
+            vertical: 8.0,
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, size: 20, color: accent),
               ),
-              child: Icon(icon, size: 20, color: accent),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: isDark
-                          ? MColors.darkInkPrimary
-                          : MColors.lightInkPrimary,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: isDark
+                            ? MColors.darkInkPrimary
+                            : MColors.lightInkPrimary,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: isDark
-                          ? MColors.darkInkSecondary
-                          : MColors.lightInkSecondary,
-                      height: 1.25,
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: isDark
+                            ? MColors.darkInkSecondary
+                            : MColors.lightInkSecondary,
+                        height: 1.25,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            Switch.adaptive(
-              value: value,
-              onChanged: onChanged == null
-                  ? null
-                  : (newVal) {
-                      HapticFeedback.lightImpact();
-                      onChanged!(newVal);
-                    },
-            ),
-          ],
+              Switch.adaptive(
+                value: value,
+                onChanged: onChanged == null
+                    ? null
+                    : (newVal) {
+                        HapticFeedback.lightImpact();
+                        onChanged!(newVal);
+                      },
+              ),
+            ],
+          ),
         ),
       ),
     );
