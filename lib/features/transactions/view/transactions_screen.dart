@@ -9,7 +9,6 @@ import 'package:finora/data/models/category/category_model.dart';
 import 'package:finora/data/models/enum/enum.dart';
 import 'package:finora/data/models/transaction/transaction_model.dart';
 import 'package:finora/features/categories/bloc/category_bloc.dart';
-import 'package:finora/features/settings/view/manage_categories_screen.dart';
 import 'package:finora/features/shell/models/transactions_navigation_request.dart';
 import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
 import 'package:finora/features/transactions/utils/transaction_filters.dart';
@@ -335,16 +334,6 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                     : Icons.search_rounded,
               ),
             ),
-          ),
-          IconButton(
-            onPressed: () {
-              MHelperFunctions.navigateToScreen(
-                context,
-                const ManageCategoriesScreen(),
-              );
-            },
-            tooltip: 'Manage categories',
-            icon: const Icon(Icons.category_outlined),
           ),
           IconButton(
             onPressed: _openFiltersSortSheet,

@@ -185,208 +185,255 @@ class RecurringTile extends StatelessWidget {
     final isOverdue = item.nextDueDate.isBefore(DateTime.now()) &&
         !MHelperFunctions.isSameDay(item.nextDueDate, DateTime.now());
 
-    final cardBg =
-        isDark ? MColors.darkSurfaceSubtle : MColors.lightSurfaceSubtle;
+    final tileBg = isDark ? MColors.cardDark : MColors.cardLight;
     final borderColor = isDark ? MColors.darkBorder : MColors.lightBorder;
+    final subtitleColor = isDark ? const Color(0xFF9E9E9E) : MColors.darkerGrey;
 
     return Opacity(
       opacity: item.isActive ? 1.0 : 0.65,
       child: Material(
-        color: cardBg,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(
-            color: item.isActive
-                ? borderColor
-                : borderColor.withValues(alpha: 0.5),
-            width: 1.0,
-          ),
-        ),
+        color: Colors.transparent,
+        elevation: 0,
         child: InkWell(
           onTap: onTap,
           onLongPress: () => _showQuickActionsSheet(context),
-          borderRadius: BorderRadius.circular(14),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: MSizes.md,
-              vertical: 14.0,
+          borderRadius: BorderRadius.circular(10),
+          child: Container(
+            decoration: BoxDecoration(
+              color: tileBg,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: item.isActive
+                    ? borderColor
+                    : borderColor.withValues(alpha: 0.5),
+                width: 0.8,
+              ),
             ),
-            child: Row(
-              children: [
-                // Category Icon
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: iconColor.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    getCategoryIcon(item.category.iconIndex),
-                    color: iconColor,
-                    size: 22,
-                  ),
-                ),
-                const SizedBox(width: 14),
-
-                // Center Details: Title + Single-Line Clean Subtitle
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        item.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style:
-                            Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 15.0,
-                                ),
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.calendar_today_outlined,
-                            size: 11.5,
-                            color: isOverdue
-                                ? MColors.expenseRed
-                                : (isDark
-                                    ? MColors.darkInkSecondary
-                                    : MColors.lightInkSecondary),
-                          ),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              '${item.frequency.label} · $dueText${item.autoLog ? ' · ⚡ Auto' : ''}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: isOverdue
-                                    ? FontWeight.w600
-                                    : FontWeight.w400,
-                                color: isOverdue
-                                    ? MColors.expenseRed
-                                    : (isDark
-                                        ? MColors.darkInkSecondary
-                                        : MColors.lightInkSecondary),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 12),
-
-                // Trailing: Prominent Amount
-                Text(
-                  '${isExpense ? '-' : '+'}${MoneyFormat.amount(item.amount, currencySymbol)}',
-                  style: TextStyle(
-                    fontFamily: 'Lato',
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w700,
-                    color: isExpense ? MColors.expenseRed : MColors.incomeGreen,
-                  ),
-                ),
-
-                // Context Menu (Options: Pause/Resume, Edit, Delete)
-                if (onEdit != null || onDelete != null) ...[
-                  const SizedBox(width: 2),
-                  PopupMenuButton<String>(
-                    icon: Icon(
-                      Icons.more_vert_rounded,
-                      size: 20,
-                      color: isDark
-                          ? MColors.darkInkTertiary
-                          : MColors.lightInkTertiary,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Category vertical accent line (matching MTransactionTile)
+                    Container(
+                      width: 3.5,
+                      color: iconColor,
                     ),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    onSelected: (val) {
-                      HapticFeedback.lightImpact();
-                      if (val == 'edit') {
-                        onEdit?.call();
-                      } else if (val == 'toggle') {
-                        onToggleActive(!item.isActive);
-                      } else if (val == 'delete') {
-                        onDelete?.call();
-                      }
-                    },
-                    itemBuilder: (context) => [
-                      PopupMenuItem(
-                        value: 'toggle',
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14.0,
+                          vertical: 12.0,
+                        ),
                         child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Icon(
-                              item.isActive
-                                  ? Icons.pause_circle_outline_rounded
-                                  : Icons.play_circle_outline_rounded,
-                              size: 18,
-                              color: item.isActive
-                                  ? Colors.orange
-                                  : MColors.incomeGreen,
+                            Expanded(
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  // Category Icon Container (matching MTransactionTile 42x42 r:8)
+                                  Container(
+                                    width: 42,
+                                    height: 42,
+                                    decoration: BoxDecoration(
+                                      color: iconColor.withValues(alpha: 0.16),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Icon(
+                                      getCategoryIcon(item.category.iconIndex),
+                                      color: iconColor,
+                                      size: 20,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+
+                                  // Center Details
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Text(
+                                          item.title,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .onSurface,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Row(
+                                          children: [
+                                            Icon(
+                                              Icons.calendar_today_outlined,
+                                              size: 11,
+                                              color: isOverdue
+                                                  ? MColors.expenseRed
+                                                  : subtitleColor,
+                                            ),
+                                            const SizedBox(width: 4),
+                                            Flexible(
+                                              child: Text(
+                                                '${item.frequency.label} · $dueText${item.autoLog ? ' · ⚡ Auto' : ''}',
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: isOverdue
+                                                      ? FontWeight.w600
+                                                      : FontWeight.w400,
+                                                  color: isOverdue
+                                                      ? MColors.expenseRed
+                                                      : subtitleColor,
+                                                  height: 1.3,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                             const SizedBox(width: 10),
-                            Text(
-                              item.isActive
-                                  ? 'Pause subscription'
-                                  : 'Resume subscription',
-                              style: const TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w500,
-                              ),
+
+                            // Trailing: Amount + Optional Quick Actions Menu
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Text(
+                                  MoneyFormat.signed(
+                                    item.amount,
+                                    currencySymbol,
+                                    isIncome:
+                                        item.type == TransactionType.income,
+                                  ),
+                                  style: MoneyFormat.tabularStyle(
+                                    TextStyle(
+                                      fontSize: 14,
+                                      color: isExpense
+                                          ? MColors.expenseRed
+                                          : MColors.incomeGreen,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                if (onEdit != null || onDelete != null) ...[
+                                  const SizedBox(width: 2),
+                                  PopupMenuButton<String>(
+                                    icon: Icon(
+                                      Icons.more_vert_rounded,
+                                      size: 18,
+                                      color: isDark
+                                          ? MColors.darkInkTertiary
+                                          : MColors.lightInkTertiary,
+                                    ),
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    onSelected: (val) {
+                                      HapticFeedback.lightImpact();
+                                      if (val == 'edit') {
+                                        onEdit?.call();
+                                      } else if (val == 'toggle') {
+                                        onToggleActive(!item.isActive);
+                                      } else if (val == 'delete') {
+                                        onDelete?.call();
+                                      }
+                                    },
+                                    itemBuilder: (context) => [
+                                      PopupMenuItem(
+                                        value: 'toggle',
+                                        child: Row(
+                                          children: [
+                                            Icon(
+                                              item.isActive
+                                                  ? Icons
+                                                      .pause_circle_outline_rounded
+                                                  : Icons
+                                                      .play_circle_outline_rounded,
+                                              size: 18,
+                                              color: item.isActive
+                                                  ? Colors.orange
+                                                  : MColors.incomeGreen,
+                                            ),
+                                            const SizedBox(width: 10),
+                                            Text(
+                                              item.isActive
+                                                  ? 'Pause subscription'
+                                                  : 'Resume subscription',
+                                              style: const TextStyle(
+                                                fontSize: 13.5,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const PopupMenuDivider(height: 1),
+                                      if (onEdit != null)
+                                        const PopupMenuItem(
+                                          value: 'edit',
+                                          child: Row(
+                                            children: [
+                                              Icon(Icons.edit_outlined,
+                                                  size: 18),
+                                              SizedBox(width: 10),
+                                              Text(
+                                                'Edit details',
+                                                style:
+                                                    TextStyle(fontSize: 13.5),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      if (onDelete != null)
+                                        const PopupMenuItem(
+                                          value: 'delete',
+                                          child: Row(
+                                            children: [
+                                              Icon(
+                                                Icons.delete_outline_rounded,
+                                                size: 18,
+                                                color: MColors.expenseRed,
+                                              ),
+                                              SizedBox(width: 10),
+                                              Text(
+                                                'Delete',
+                                                style: TextStyle(
+                                                  fontSize: 13.5,
+                                                  color: MColors.expenseRed,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ],
+                              ],
                             ),
                           ],
                         ),
                       ),
-                      const PopupMenuDivider(height: 1),
-                      if (onEdit != null)
-                        const PopupMenuItem(
-                          value: 'edit',
-                          child: Row(
-                            children: [
-                              Icon(Icons.edit_outlined, size: 18),
-                              SizedBox(width: 10),
-                              Text(
-                                'Edit details',
-                                style: TextStyle(fontSize: 13.5),
-                              ),
-                            ],
-                          ),
-                        ),
-                      if (onDelete != null)
-                        const PopupMenuItem(
-                          value: 'delete',
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.delete_outline_rounded,
-                                size: 18,
-                                color: MColors.expenseRed,
-                              ),
-                              SizedBox(width: 10),
-                              Text(
-                                'Delete',
-                                style: TextStyle(
-                                  fontSize: 13.5,
-                                  color: MColors.expenseRed,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              ],
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),

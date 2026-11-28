@@ -7,7 +7,7 @@ class AppBranding {
   /// Android applicationId / iOS bundle id (Play Store & App Store).
   static const applicationId = 'com.finora.app';
 
-  static const version = '1.0.0';
+  static const version = '1.5.0';
 
   static const primaryColorHex = '#00B2E7';
 }
