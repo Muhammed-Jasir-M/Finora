@@ -115,6 +115,7 @@ class _SipCalculatorScreenState extends State<SipCalculatorScreen> {
             min: 500,
             max: 500000,
             divisions: 200,
+            step: 500,
             prefix: currencySymbol,
             onChanged: (val) => setState(() => _monthlyDeposit = val),
           ),

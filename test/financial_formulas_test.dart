@@ -156,6 +156,29 @@ void main() {
         expect(rows.first.primaryAmount, equals(60000.0));
         expect(rows.last.endingBalance, greaterThan(180000.0));
       });
+
+      test('generates accurate Compound Interest growth schedule', () {
+        final rows = FinancialFormulas.calculateCompoundSchedule(
+          principal: 100000,
+          annualRate: 10,
+          tenureYears: 3,
+          frequency: CompoundingFrequency.annually,
+        );
+
+        expect(rows.length, equals(3));
+        expect(rows[0].year, equals(1));
+        expect(rows[0].primaryAmount, equals(100000.0));
+        expect(rows[0].secondaryAmount, closeTo(10000.0, 0.1));
+        expect(rows[0].endingBalance, closeTo(110000.0, 0.1));
+
+        expect(rows[1].year, equals(2));
+        expect(rows[1].secondaryAmount, closeTo(11000.0, 0.1));
+        expect(rows[1].endingBalance, closeTo(121000.0, 0.1));
+
+        expect(rows[2].year, equals(3));
+        expect(rows[2].secondaryAmount, closeTo(12100.0, 0.1));
+        expect(rows[2].endingBalance, closeTo(133100.0, 0.1));
+      });
     });
   });
 }

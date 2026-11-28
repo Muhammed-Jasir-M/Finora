@@ -350,6 +350,44 @@ class FinancialFormulas {
 
     return rows;
   }
+
+  /// Generates a year-by-year Compound Interest growth schedule.
+  static List<YearlyScheduleRow> calculateCompoundSchedule({
+    required double principal,
+    required double annualRate,
+    required double tenureYears,
+    required CompoundingFrequency frequency,
+  }) {
+    if (principal <= 0 || tenureYears <= 0) return const [];
+
+    final rows = <YearlyScheduleRow>[];
+    final totalYears = tenureYears.ceil();
+    double previousBalance = principal;
+
+    for (int y = 1; y <= totalYears; y++) {
+      final currentTenure = min(y.toDouble(), tenureYears);
+      final result = calculateCompoundInterest(
+        principal: principal,
+        annualRate: annualRate,
+        tenureYears: currentTenure,
+        frequency: frequency,
+      );
+      final yearlyInterest = result.futureValue - previousBalance;
+      previousBalance = result.futureValue;
+
+      rows.add(
+        YearlyScheduleRow(
+          year: y,
+          primaryAmount: principal,
+          secondaryAmount: yearlyInterest > 0 ? yearlyInterest : 0,
+          endingBalance: result.futureValue,
+          cumulativeInvested: principal,
+        ),
+      );
+    }
+
+    return rows;
+  }
 }
 
 /// Represents one year in an amortization or investment growth schedule.

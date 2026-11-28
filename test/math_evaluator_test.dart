@@ -56,6 +56,10 @@ void main() {
     test('handles unary signs', () {
       expect(MathEvaluator.evaluate('-10 + 25'), equals(15.0));
       expect(MathEvaluator.evaluate('+50 - 20'), equals(30.0));
+      expect(MathEvaluator.evaluate('856 - -4'), equals(860.0));
+      expect(MathEvaluator.evaluate('802 - -2'), equals(804.0));
+      expect(MathEvaluator.evaluate('10 * -5'), equals(-50.0));
+      expect(MathEvaluator.evaluate('100 / -4'), equals(-25.0));
     });
 
     test('returns null on invalid or incomplete expressions', () {

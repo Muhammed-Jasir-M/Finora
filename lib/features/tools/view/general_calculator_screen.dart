@@ -34,6 +34,65 @@ class _GeneralCalculatorScreenState extends State<GeneralCalculatorScreen> {
   void _onInput(String char) {
     HapticFeedback.lightImpact();
     setState(() {
+      final isArithmeticOp =
+          char == ' + ' || char == ' - ' || char == ' × ' || char == ' ÷ ';
+
+      // Case 1: Arithmetic operator input (+, -, ×, ÷)
+      if (isArithmeticOp) {
+        if (_expression.isEmpty) {
+          if (char == ' - ') _expression = '-';
+          return;
+        }
+        if (_expression == '-') return;
+        if (_expression.endsWith(' ') && _expression.length >= 3) {
+          // Replace trailing operator cleanly
+          _expression =
+              _expression.substring(0, _expression.length - 3) + char;
+          _updateLiveResult();
+          return;
+        }
+        _expression += char;
+        _updateLiveResult();
+        return;
+      }
+
+      // Case 2: Decimal point input
+      if (char == '.') {
+        if (_expression.isEmpty ||
+            _expression.endsWith(' ') ||
+            _expression.endsWith('(')) {
+          _expression += '0.';
+          _updateLiveResult();
+          return;
+        }
+        final lastToken =
+            _expression.split(RegExp(r'[\s\+\-\*\/×÷\(\)\^]')).last;
+        if (lastToken.contains('.')) return; // Prevent double dot in same token
+        _expression += '.';
+        _updateLiveResult();
+        return;
+      }
+
+      // Case 3: Leading zero replacement for digits 1-9
+      if (_expression == '0' && RegExp(r'^[1-9]$').hasMatch(char)) {
+        _expression = char;
+        _updateLiveResult();
+        return;
+      }
+      if (_expression == '0' && char == '0') {
+        return;
+      }
+
+      // Case 4: Percentage guard
+      if (char == '%') {
+        if (_expression.isEmpty ||
+            _expression.endsWith(' ') ||
+            _expression.endsWith('(') ||
+            _expression.endsWith('%')) {
+          return;
+        }
+      }
+
       _expression += char;
       _updateLiveResult();
     });
@@ -89,10 +148,57 @@ class _GeneralCalculatorScreenState extends State<GeneralCalculatorScreen> {
 
   void _onToggleSign() {
     HapticFeedback.lightImpact();
-    if (_expression.isEmpty) {
+    if (_expression.isEmpty || _expression == '0') {
       setState(() => _expression = '-');
       return;
     }
+    if (_expression == '-') {
+      setState(() => _expression = '');
+      return;
+    }
+
+    // If expression ends with an operator (e.g. "802 - "), allow toggling unary minus for next number
+    if (_expression.endsWith(' ')) {
+      setState(() {
+        _expression += '-';
+        _updateLiveResult();
+      });
+      return;
+    }
+
+    if (_expression.endsWith(' -')) {
+      setState(() {
+        _expression = _expression.substring(0, _expression.length - 1);
+        _updateLiveResult();
+      });
+      return;
+    }
+
+    // Find the last operand (number) at the end of the expression
+    // Match optional negative sign followed by digits and optional dot
+    final lastNumMatch = RegExp(r'(-?\d+(?:\.\d*)?)$').firstMatch(_expression);
+
+    if (lastNumMatch != null) {
+      final matchedStr = lastNumMatch.group(1)!;
+      final startIdx = lastNumMatch.start;
+
+      String replacement;
+      if (matchedStr.startsWith('-')) {
+        // Remove minus: e.g. -2 -> 2
+        replacement = matchedStr.substring(1);
+      } else {
+        // Prepend minus to the operand: e.g. 2 -> -2
+        replacement = '-$matchedStr';
+      }
+
+      setState(() {
+        _expression = _expression.substring(0, startIdx) + replacement;
+        _updateLiveResult();
+      });
+      return;
+    }
+
+    // Fallback: evaluate and negate
     final evaluated = MathEvaluator.evaluate(_expression);
     if (evaluated != null) {
       final negated = -evaluated;

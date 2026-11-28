@@ -61,6 +61,8 @@ class _SavingsGoalScreenState extends State<SavingsGoalScreen> {
       ),
     ];
 
+    final isGoalAchieved = goalResult.amountNeeded <= 0;
+
     return Scaffold(
       appBar: tabScreenAppBar(
         context,
@@ -79,11 +81,15 @@ class _SavingsGoalScreenState extends State<SavingsGoalScreen> {
         children: [
           // Results & Donut Chart Card
           CalculatorResultCard(
-            primaryLabel: 'Monthly Savings Needed',
-            primaryValue:
-                '${MoneyFormat.amount(goalResult.monthlyNeed, currencySymbol)} / mo',
-            primarySubtext:
-                '~${MoneyFormat.amount(goalResult.weeklyNeed, currencySymbol)} / week',
+            primaryLabel: isGoalAchieved
+                ? 'Target Status'
+                : 'Monthly Savings Needed',
+            primaryValue: isGoalAchieved
+                ? 'Goal Achieved! 🎉'
+                : '${MoneyFormat.amount(goalResult.monthlyNeed, currencySymbol)} / mo',
+            primarySubtext: isGoalAchieved
+                ? '100% saved'
+                : '~${MoneyFormat.amount(goalResult.weeklyNeed, currencySymbol)} / week',
             breakdownItems: breakdownItems,
             centerChartLabel: '${goalResult.progressPercentage.round()}% Saved',
           ),
@@ -96,6 +102,7 @@ class _SavingsGoalScreenState extends State<SavingsGoalScreen> {
             min: 1000,
             max: 10000000,
             divisions: 200,
+            step: 5000,
             prefix: currencySymbol,
             onChanged: (val) {
               setState(() {
@@ -115,6 +122,7 @@ class _SavingsGoalScreenState extends State<SavingsGoalScreen> {
             min: 0,
             max: _targetAmount > 0 ? _targetAmount : 1000,
             divisions: 200,
+            step: 5000,
             prefix: currencySymbol,
             onChanged: (val) => setState(() => _currentSaved = val),
           ),
@@ -130,6 +138,49 @@ class _SavingsGoalScreenState extends State<SavingsGoalScreen> {
             suffix: 'Mo',
             trailingLabel: '(${(_tenureMonths / 12).toStringAsFixed(1)} Years)',
             onChanged: (val) => setState(() => _tenureMonths = val.round()),
+          ),
+          const SizedBox(height: 8),
+
+          // Quick Milestone Preset Chips
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                (months: 3, label: '3M'),
+                (months: 6, label: '6M'),
+                (months: 12, label: '1Y'),
+                (months: 24, label: '2Y'),
+                (months: 36, label: '3Y'),
+                (months: 60, label: '5Y'),
+              ].map((milestone) {
+                final isSelected = _tenureMonths == milestone.months;
+                return Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: ActionChip(
+                    label: Text(milestone.label),
+                    labelStyle: TextStyle(
+                      fontSize: 12,
+                      fontWeight:
+                          isSelected ? FontWeight.bold : FontWeight.w500,
+                      color: isSelected ? MColors.primary : null,
+                    ),
+                    backgroundColor: isSelected
+                        ? MColors.primary.withValues(alpha: 0.14)
+                        : null,
+                    side: isSelected
+                        ? const BorderSide(color: MColors.primary, width: 1.0)
+                        : null,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    onPressed: () {
+                      HapticFeedback.selectionClick();
+                      setState(() => _tenureMonths = milestone.months);
+                    },
+                  ),
+                );
+              }).toList(),
+            ),
           ),
         ],
       ),

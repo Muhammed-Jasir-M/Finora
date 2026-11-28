@@ -20,6 +20,8 @@ class CalculatorSliderInput extends StatefulWidget {
     this.suffix,
     this.decimalPlaces = 0,
     this.trailingLabel,
+    this.step,
+    this.headerAction,
   });
 
   final String label;
@@ -32,6 +34,8 @@ class CalculatorSliderInput extends StatefulWidget {
   final String? suffix;
   final int decimalPlaces;
   final String? trailingLabel;
+  final double? step;
+  final Widget? headerAction;
 
   @override
   State<CalculatorSliderInput> createState() => _CalculatorSliderInputState();
@@ -81,10 +85,11 @@ class _CalculatorSliderInputState extends State<CalculatorSliderInput> {
 
   void _nudge(int direction) {
     HapticFeedback.selectionClick();
-    final step = widget.divisions != null && widget.divisions! > 0
-        ? (widget.max - widget.min) / widget.divisions!
-        : (widget.decimalPlaces > 0 ? 0.5 : 1.0);
-    final next = (widget.value + (step * direction)).clamp(
+    final stepSize = widget.step ??
+        (widget.divisions != null && widget.divisions! > 0
+            ? (widget.max - widget.min) / widget.divisions!
+            : (widget.decimalPlaces > 0 ? 0.5 : 1.0));
+    final next = (widget.value + (stepSize * direction)).clamp(
       widget.min,
       widget.max,
     );
@@ -119,15 +124,25 @@ class _CalculatorSliderInputState extends State<CalculatorSliderInput> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      widget.label,
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                        color: isDark
-                            ? MColors.darkInkPrimary
-                            : MColors.lightInkPrimary,
-                      ),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            widget.label,
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                              color: isDark
+                                  ? MColors.darkInkPrimary
+                                  : MColors.lightInkPrimary,
+                            ),
+                          ),
+                        ),
+                        if (widget.headerAction != null) ...[
+                          const SizedBox(width: 8),
+                          widget.headerAction!,
+                        ],
+                      ],
                     ),
                     if (widget.trailingLabel != null) ...[
                       const SizedBox(height: 2),
@@ -260,7 +275,13 @@ class _CalculatorSliderInputState extends State<CalculatorSliderInput> {
                     divisions: widget.divisions,
                     onChanged: (val) {
                       HapticFeedback.selectionClick();
-                      widget.onChanged(val);
+                      if (widget.step != null && widget.step! > 0) {
+                        final stepped =
+                            (val / widget.step!).round() * widget.step!;
+                        widget.onChanged(stepped.clamp(widget.min, widget.max));
+                      } else {
+                        widget.onChanged(val);
+                      }
                     },
                   ),
                 ),

@@ -47,6 +47,20 @@ class _EmiCalculatorScreenState extends State<EmiCalculatorScreen> {
     });
   }
 
+  void _setTenureUnit(bool inYears) {
+    if (_isTenureInYears == inYears) return;
+    HapticFeedback.selectionClick();
+    setState(() {
+      _isTenureInYears = inYears;
+      if (inYears) {
+        _tenureYears = (_tenureMonths / 12).round().clamp(1, 30);
+        _tenureMonths = _tenureYears * 12;
+      } else {
+        _tenureMonths = (_tenureYears * 12).clamp(1, 360);
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final currencySymbol = CurrencyScope.of(context);
@@ -130,6 +144,7 @@ class _EmiCalculatorScreenState extends State<EmiCalculatorScreen> {
             min: 10000,
             max: 20000000,
             divisions: 200,
+            step: 25000,
             prefix: currencySymbol,
             onChanged: (val) => setState(() => _principal = val),
           ),
@@ -161,20 +176,31 @@ class _EmiCalculatorScreenState extends State<EmiCalculatorScreen> {
             trailingLabel: _isTenureInYears
                 ? '($_tenureMonths Months)'
                 : '(${(_tenureMonths / 12).toStringAsFixed(1)} Years)',
+            headerAction: _TenureUnitToggle(
+              isYears: _isTenureInYears,
+              onChanged: _setTenureUnit,
+            ),
             onChanged: _updateTenure,
           ),
           const SizedBox(height: 8),
 
-          // Quick Tenure Presets Row
+          // Quick Tenure Presets Row (Dynamic based on selected unit)
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
-              children: [5, 10, 15, 20, 25, 30].map((years) {
-                final isSelected = _tenureYears == years && _isTenureInYears;
+              children: (_isTenureInYears
+                      ? [5, 10, 15, 20, 25, 30]
+                      : [12, 24, 36, 48, 60, 84, 120])
+                  .map((value) {
+                final isSelected = _isTenureInYears
+                    ? (_tenureYears == value)
+                    : (_tenureMonths == value);
+                final label = _isTenureInYears ? '${value}Y' : '${value}M';
+
                 return Padding(
                   padding: const EdgeInsets.only(right: 6),
                   child: ActionChip(
-                    label: Text('${years}Y'),
+                    label: Text(label),
                     labelStyle: TextStyle(
                       fontSize: 12,
                       fontWeight:
@@ -193,9 +219,13 @@ class _EmiCalculatorScreenState extends State<EmiCalculatorScreen> {
                     onPressed: () {
                       HapticFeedback.selectionClick();
                       setState(() {
-                        _isTenureInYears = true;
-                        _tenureYears = years;
-                        _tenureMonths = years * 12;
+                        if (_isTenureInYears) {
+                          _tenureYears = value;
+                          _tenureMonths = value * 12;
+                        } else {
+                          _tenureMonths = value;
+                          _tenureYears = (value / 12).ceil();
+                        }
                       });
                     },
                   ),
@@ -204,6 +234,81 @@ class _EmiCalculatorScreenState extends State<EmiCalculatorScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _TenureUnitToggle extends StatelessWidget {
+  const _TenureUnitToggle({
+    required this.isYears,
+    required this.onChanged,
+  });
+
+  final bool isYears;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 24,
+      decoration: BoxDecoration(
+        color: MColors.primary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(
+          color: MColors.primary.withValues(alpha: 0.3),
+          width: 0.6,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _UnitPill(
+            label: 'Yr',
+            isSelected: isYears,
+            onTap: () => onChanged(true),
+          ),
+          _UnitPill(
+            label: 'Mo',
+            isSelected: !isYears,
+            onTap: () => onChanged(false),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _UnitPill extends StatelessWidget {
+  const _UnitPill({
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 7),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: isSelected ? MColors.primary : Colors.transparent,
+          borderRadius: BorderRadius.circular(5),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+            color: isSelected ? Colors.white : MColors.primary,
+          ),
+        ),
       ),
     );
   }

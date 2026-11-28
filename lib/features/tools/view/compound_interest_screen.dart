@@ -6,6 +6,7 @@ import 'package:finora/core/currency/currency_scope.dart';
 import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/core/utils/money_format.dart';
 import 'package:finora/features/tools/utils/financial_formulas.dart';
+import 'package:finora/features/tools/widgets/amortization_schedule_sheet.dart';
 import 'package:finora/features/tools/widgets/calculator_result_card.dart';
 import 'package:finora/features/tools/widgets/calculator_slider_input.dart';
 import 'package:finora/shared/widgets/appbar.dart';
@@ -88,6 +89,27 @@ class _CompoundInterestScreenState extends State<CompoundInterestScreen> {
                 'Interest: +${MoneyFormat.amount(compoundResult.totalInterest, currencySymbol)}',
             breakdownItems: breakdownItems,
             centerChartLabel: 'Compound',
+            scheduleButtonLabel: 'View Yearly Growth Schedule',
+            onViewSchedule: () {
+              final schedule = FinancialFormulas.calculateCompoundSchedule(
+                principal: _principal,
+                annualRate: _annualRate,
+                tenureYears: _tenureYears,
+                frequency: _frequency,
+              );
+              showYearlyScheduleSheet(
+                context: context,
+                title: 'Compound Growth Schedule',
+                subtitle:
+                    'Yearly principal vs interest ($_tenureYears years • ${_frequency.label})',
+                primaryColumnLabel: 'Principal',
+                secondaryColumnLabel: 'Interest',
+                balanceColumnLabel: 'Future Value',
+                primaryColor: MColors.primary,
+                secondaryColor: MColors.incomeGreen,
+                rows: schedule,
+              );
+            },
           ),
           const SizedBox(height: MSizes.spaceBtwSections),
 
@@ -98,6 +120,7 @@ class _CompoundInterestScreenState extends State<CompoundInterestScreen> {
             min: 1000,
             max: 50000000,
             divisions: 200,
+            step: 10000,
             prefix: currencySymbol,
             onChanged: (val) => setState(() => _principal = val),
           ),
