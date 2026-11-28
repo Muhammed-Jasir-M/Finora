@@ -52,6 +52,15 @@ class UpdateUseBiometric extends SettingsEvent {
   List<Object?> get props => [useBiometric];
 }
 
+class UpdateAutoLockTimeout extends SettingsEvent {
+  UpdateAutoLockTimeout(this.timeoutSeconds);
+
+  final int timeoutSeconds;
+
+  @override
+  List<Object?> get props => [timeoutSeconds];
+}
+
 class CompleteOnboarding extends SettingsEvent {
   CompleteOnboarding({
     required this.userName,

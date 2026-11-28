@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:finora/core/constants/app_branding.dart';
@@ -533,6 +534,142 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  String _autoLockSubtitle(int seconds) {
+    return switch (seconds) {
+      60 => 'After 1 minute',
+      300 => 'After 5 minutes',
+      _ => 'Immediately',
+    };
+  }
+
+  Future<void> _pickAutoLockTimeout(AppSettings settings) async {
+    const options = [
+      (
+        label: 'Immediately',
+        subtitle: 'Lock as soon as app is closed or switched',
+        seconds: 0,
+      ),
+      (
+        label: 'After 1 minute',
+        subtitle: 'Grace period for quick switching (e.g. OTP, calc)',
+        seconds: 60,
+      ),
+      (
+        label: 'After 5 minutes',
+        subtitle: 'Extended grace period',
+        seconds: 300,
+      ),
+    ];
+
+    await showModalBottomSheet<void>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        final isDark = MHelperFunctions.isDarkMode(ctx);
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: MSizes.defaultSpace,
+              vertical: MSizes.md,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.grey.withValues(alpha: 0.3),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: MSizes.md),
+                Text(
+                  'Auto-lock delay',
+                  style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Choose when the app should require PIN/biometrics after leaving',
+                  style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(ctx)
+                            .textTheme
+                            .bodySmall
+                            ?.color
+                            ?.withValues(alpha: 0.7),
+                      ),
+                ),
+                const SizedBox(height: MSizes.md),
+                ...options.map((opt) {
+                  final isSelected =
+                      settings.autoLockTimeoutSeconds == opt.seconds;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: MSizes.sm),
+                    child: ListTile(
+                      leading: Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? MColors.primary.withValues(alpha: 0.15)
+                              : (isDark
+                                  ? MColors.darkSurfaceSubtle
+                                  : MColors.lightSurfaceSubtle),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          Icons.timer_outlined,
+                          color: isSelected ? MColors.primary : Colors.grey,
+                        ),
+                      ),
+                      title: Text(
+                        opt.label,
+                        style: TextStyle(
+                          fontWeight:
+                              isSelected ? FontWeight.bold : FontWeight.w600,
+                          color: isSelected ? MColors.primary : null,
+                        ),
+                      ),
+                      subtitle: Text(opt.subtitle),
+                      trailing: isSelected
+                          ? const Icon(Icons.check_circle,
+                              color: MColors.primary)
+                          : null,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        side: BorderSide(
+                          color: isSelected
+                              ? MColors.primary
+                              : (isDark
+                                  ? MColors.darkBorder
+                                  : MColors.lightBorder),
+                          width: isSelected ? 1.5 : 1.0,
+                        ),
+                      ),
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        context
+                            .read<SettingsBloc>()
+                            .add(UpdateAutoLockTimeout(opt.seconds));
+                        Navigator.pop(ctx);
+                      },
+                    ),
+                  );
+                }),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   Future<void> _exportBackup() async {
     setState(() => _isBackupBusy = true);
     try {
@@ -963,7 +1100,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ButtonSegment(
                           value: ThemeMode.light,
                           label: const Text('Light'),
-                          icon: Icon(Icons.light_mode, color: MColors.secondary),
+                          icon:
+                              Icon(Icons.light_mode, color: MColors.secondary),
                         ),
                         ButtonSegment(
                           value: ThemeMode.dark,
@@ -1056,6 +1194,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               : null,
                     ),
                     if (settings.lockEnabled) ...[
+                      const SizedBox(height: MSizes.sm),
+                      _SettingsTile(
+                        icon: Icons.timer_outlined,
+                        title: 'Auto-lock delay',
+                        iconColor: const Color(0xFF6366F1),
+                        subtitle:
+                            _autoLockSubtitle(settings.autoLockTimeoutSeconds),
+                        onTap: () => _pickAutoLockTimeout(settings),
+                      ),
                       const SizedBox(height: MSizes.sm),
                       _SettingsTile(
                         icon: Icons.pin_outlined,
@@ -1429,7 +1576,12 @@ class _SettingsSwitchTile extends StatelessWidget {
             ),
             Switch.adaptive(
               value: value,
-              onChanged: onChanged,
+              onChanged: onChanged == null
+                  ? null
+                  : (newVal) {
+                      HapticFeedback.lightImpact();
+                      onChanged!(newVal);
+                    },
             ),
           ],
         ),

@@ -23,6 +23,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     on<UpdateCurrencySymbol>(_onUpdateCurrencySymbol);
     on<UpdateLockEnabled>(_onUpdateLockEnabled);
     on<UpdateUseBiometric>(_onUpdateUseBiometric);
+    on<UpdateAutoLockTimeout>(_onUpdateAutoLockTimeout);
     on<CompleteOnboarding>(_onCompleteOnboarding);
 
     if (initialSettings == null) {
@@ -102,6 +103,19 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   ) async {
     try {
       final settings = await _repository.updateUseBiometric(event.useBiometric);
+      emit(SettingsLoaded(settings));
+    } catch (e) {
+      emit(SettingsError(e.toString()));
+    }
+  }
+
+  Future<void> _onUpdateAutoLockTimeout(
+    UpdateAutoLockTimeout event,
+    Emitter<SettingsState> emit,
+  ) async {
+    try {
+      final settings =
+          await _repository.updateAutoLockTimeout(event.timeoutSeconds);
       emit(SettingsLoaded(settings));
     } catch (e) {
       emit(SettingsError(e.toString()));

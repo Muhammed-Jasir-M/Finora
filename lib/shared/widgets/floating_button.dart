@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/features/transactions/view/add_transaction_screen.dart';
@@ -13,6 +14,7 @@ class MFloatingActionButton extends StatelessWidget {
       backgroundColor: MColors.primary,
       elevation: 2,
       onPressed: () {
+        HapticFeedback.lightImpact();
         MHelperFunctions.navigateToScreen(
           context,
           const AddTransactionScreen(),

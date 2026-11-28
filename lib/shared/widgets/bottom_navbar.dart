@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/utils/helper_functions.dart';
 
@@ -103,7 +104,12 @@ class _NavItem extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: () => onTap(index),
+          onTap: () {
+            if (currentIndex != index) {
+              HapticFeedback.selectionClick();
+            }
+            onTap(index);
+          },
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

@@ -14,6 +14,7 @@ class SettingsLocalDatasource {
   static const _lockEnabledKey = 'lockEnabled';
   static const _useBiometricKey = 'useBiometric';
   static const _onboardingCompletedKey = 'onboardingCompleted';
+  static const _autoLockTimeoutKey = 'autoLockTimeoutSeconds';
 
   AppSettings getSettings() {
     final themeValue = _box.get(_themeKey, defaultValue: 'system') as String;
@@ -23,6 +24,8 @@ class SettingsLocalDatasource {
     final lockEnabled = _box.get(_lockEnabledKey, defaultValue: false) as bool;
     final useBiometric =
         _box.get(_useBiometricKey, defaultValue: false) as bool;
+    final autoLockTimeout =
+        _box.get(_autoLockTimeoutKey, defaultValue: 0) as int;
 
     return AppSettings(
       themeMode: AppSettings.themeModeFromString(themeValue),
@@ -33,6 +36,7 @@ class SettingsLocalDatasource {
       lockEnabled: lockEnabled,
       useBiometric: useBiometric,
       onboardingCompleted: _readOnboardingCompleted(),
+      autoLockTimeoutSeconds: autoLockTimeout,
     );
   }
 
@@ -69,6 +73,10 @@ class SettingsLocalDatasource {
     await _box.put(_onboardingCompletedKey, completed);
   }
 
+  Future<void> saveAutoLockTimeout(int seconds) async {
+    await _box.put(_autoLockTimeoutKey, seconds);
+  }
+
   Future<void> saveAll(AppSettings settings) async {
     await saveThemeMode(settings.themeMode);
     await saveUserName(settings.userName);
@@ -76,5 +84,6 @@ class SettingsLocalDatasource {
     await saveLockEnabled(settings.lockEnabled);
     await saveUseBiometric(settings.useBiometric);
     await saveOnboardingCompleted(settings.onboardingCompleted);
+    await saveAutoLockTimeout(settings.autoLockTimeoutSeconds);
   }
 }

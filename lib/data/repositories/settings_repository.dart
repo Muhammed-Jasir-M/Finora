@@ -51,6 +51,11 @@ class SettingsRepository {
     return _datasource.getSettings();
   }
 
+  Future<AppSettings> updateAutoLockTimeout(int seconds) async {
+    await _datasource.saveAutoLockTimeout(seconds);
+    return _datasource.getSettings();
+  }
+
   Future<AppSettings> completeOnboarding({
     required String userName,
     required String currencySymbol,

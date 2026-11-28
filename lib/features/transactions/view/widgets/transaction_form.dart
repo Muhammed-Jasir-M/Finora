@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
@@ -202,6 +203,7 @@ class _MTransactionFormState extends State<MTransactionForm> {
     if (!mounted) return;
 
     if (result is CategoryModel) {
+      HapticFeedback.selectionClick();
       setState(() {
         _selectedCategory = result;
         _categoryController.text = result.title;
@@ -213,6 +215,9 @@ class _MTransactionFormState extends State<MTransactionForm> {
   }
 
   void _setTransactionType(TransactionType type) {
+    if (_transactionType != type) {
+      HapticFeedback.selectionClick();
+    }
     setState(() {
       _transactionType = type;
       if (_selectedCategory != CategoryModel.empty() &&
@@ -496,6 +501,8 @@ class _MTransactionFormState extends State<MTransactionForm> {
     final isValid = _formKey.currentState!.validate();
     if (!isValid) return;
 
+    HapticFeedback.lightImpact();
+
     final amount = double.parse(_amountController.text.trim());
     final bloc = context.read<TransactionBloc>();
 
@@ -551,8 +558,7 @@ class _TypeChip extends StatelessWidget {
     final isDark = MHelperFunctions.isDarkMode(context);
     final baseColor =
         isDark ? MColors.darkSurfaceSubtle : MColors.lightSurfaceSubtle;
-    final unselectedBorder =
-        isDark ? MColors.darkBorder : MColors.lightBorder;
+    final unselectedBorder = isDark ? MColors.darkBorder : MColors.lightBorder;
 
     return Material(
       color: Colors.transparent,

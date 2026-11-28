@@ -27,6 +27,7 @@ class LockGateState extends State<LockGate> with WidgetsBindingObserver {
   bool _wentToBackground = false;
   bool _biometricAuthInProgress = false;
   DateTime? _unlockedAt;
+  DateTime? _pausedAt;
 
   LockService get lockService => _lockService;
 
@@ -101,6 +102,7 @@ class LockGateState extends State<LockGate> with WidgetsBindingObserver {
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
       _wentToBackground = true;
+      _pausedAt = DateTime.now();
       return;
     }
 
@@ -114,6 +116,14 @@ class LockGateState extends State<LockGate> with WidgetsBindingObserver {
     if (unlockedAt != null &&
         DateTime.now().difference(unlockedAt) < const Duration(seconds: 2)) {
       return;
+    }
+
+    final autoLockTimeout = _currentSettings?.autoLockTimeoutSeconds ?? 0;
+    if (autoLockTimeout > 0 && _pausedAt != null) {
+      final elapsed = DateTime.now().difference(_pausedAt!);
+      if (elapsed < Duration(seconds: autoLockTimeout)) {
+        return;
+      }
     }
 
     if (_lockEnabled) {

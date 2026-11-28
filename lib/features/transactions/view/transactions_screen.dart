@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:finora/core/constants/category_icons.dart';
 import 'package:finora/core/constants/colors.dart';
@@ -196,8 +197,112 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     return true;
   }
 
+  Widget _buildQuickFilterChips(bool isDark) {
+    final now = DateTime.now();
+    final isAllSelected = _filters.type == null &&
+        _filters.dateFilter == TransactionDateFilter.all;
+    final isExpenseSelected = _filters.type == TransactionType.expense;
+    final isIncomeSelected = _filters.type == TransactionType.income;
+    final isThisMonthSelected =
+        _filters.dateFilter == TransactionDateFilter.customMonth &&
+            _filters.customMonth?.year == now.year &&
+            _filters.customMonth?.month == now.month;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: MSizes.sm),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: MSizes.defaultSpace),
+        child: Row(
+          children: [
+            _QuickFilterChip(
+              label: 'All',
+              icon: Icons.tune_rounded,
+              isSelected: isAllSelected,
+              isDark: isDark,
+              onTap: () {
+                HapticFeedback.selectionClick();
+                _updateFilters(
+                  _filters.copyWith(
+                    clearType: true,
+                    dateFilter: TransactionDateFilter.all,
+                    clearCustomMonth: true,
+                    clearRange: true,
+                  ),
+                );
+              },
+            ),
+            const SizedBox(width: MSizes.xs + 2),
+            _QuickFilterChip(
+              label: 'Expense',
+              icon: Icons.arrow_upward_rounded,
+              isSelected: isExpenseSelected,
+              activeColor: MColors.expenseRed,
+              isDark: isDark,
+              onTap: () {
+                HapticFeedback.selectionClick();
+                if (isExpenseSelected) {
+                  _updateFilters(_filters.copyWith(clearType: true));
+                } else {
+                  _updateFilters(
+                    _filters.copyWith(type: TransactionType.expense),
+                  );
+                }
+              },
+            ),
+            const SizedBox(width: MSizes.xs + 2),
+            _QuickFilterChip(
+              label: 'Income',
+              icon: Icons.arrow_downward_rounded,
+              isSelected: isIncomeSelected,
+              activeColor: MColors.incomeGreen,
+              isDark: isDark,
+              onTap: () {
+                HapticFeedback.selectionClick();
+                if (isIncomeSelected) {
+                  _updateFilters(_filters.copyWith(clearType: true));
+                } else {
+                  _updateFilters(
+                    _filters.copyWith(type: TransactionType.income),
+                  );
+                }
+              },
+            ),
+            const SizedBox(width: MSizes.xs + 2),
+            _QuickFilterChip(
+              label: 'This Month',
+              icon: Icons.calendar_today_rounded,
+              isSelected: isThisMonthSelected,
+              isDark: isDark,
+              onTap: () {
+                HapticFeedback.selectionClick();
+                if (isThisMonthSelected) {
+                  _updateFilters(
+                    _filters.copyWith(
+                      dateFilter: TransactionDateFilter.all,
+                      clearCustomMonth: true,
+                    ),
+                  );
+                } else {
+                  _updateFilters(
+                    _filters.copyWith(
+                      dateFilter: TransactionDateFilter.customMonth,
+                      customMonth: DateTime(now.year, now.month),
+                    ),
+                  );
+                }
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isDark = MHelperFunctions.isDarkMode(context);
     return Scaffold(
       appBar: tabScreenAppBar(
         context,
@@ -303,6 +408,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                       _updateFilters(_filters.copyWith(searchQuery: value)),
                 ),
               ),
+              _buildQuickFilterChips(isDark),
               Expanded(
                 child: filtered.isEmpty
                     ? MEmptyState(
@@ -616,8 +722,7 @@ class _FilterOptionChip extends StatelessWidget {
     final isDark = MHelperFunctions.isDarkMode(context);
     final baseColor =
         isDark ? MColors.darkSurfaceSubtle : MColors.lightSurfaceSubtle;
-    final unselectedBorder =
-        isDark ? MColors.darkBorder : MColors.lightBorder;
+    final unselectedBorder = isDark ? MColors.darkBorder : MColors.lightBorder;
 
     return Material(
       color: Colors.transparent,
@@ -651,6 +756,74 @@ class _FilterOptionChip extends StatelessWidget {
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                   ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _QuickFilterChip extends StatelessWidget {
+  const _QuickFilterChip({
+    required this.label,
+    required this.isSelected,
+    required this.isDark,
+    required this.onTap,
+    this.icon,
+    this.activeColor,
+  });
+
+  final String label;
+  final bool isSelected;
+  final bool isDark;
+  final VoidCallback onTap;
+  final IconData? icon;
+  final Color? activeColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final effectiveActiveColor = activeColor ?? MColors.primary;
+    final bg = isSelected
+        ? effectiveActiveColor.withValues(alpha: 0.12)
+        : (isDark ? MColors.darkSurfaceSubtle : MColors.lightSurfaceSubtle);
+    final borderColor = isSelected
+        ? effectiveActiveColor
+        : (isDark ? MColors.darkBorder : MColors.lightBorder);
+    final fg = isSelected
+        ? effectiveActiveColor
+        : (isDark ? MColors.darkInkSecondary : MColors.lightInkSecondary);
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Ink(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: borderColor,
+              width: isSelected ? 1.2 : 1.0,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 13, color: fg),
+                const SizedBox(width: 5),
+              ],
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                  color: fg,
+                ),
+              ),
+            ],
           ),
         ),
       ),

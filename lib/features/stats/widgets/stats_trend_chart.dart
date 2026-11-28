@@ -291,6 +291,7 @@ class _TrendLineChart extends StatelessWidget {
                 .toList(),
             isCurved: points.length > 2,
             preventCurveOverShooting: true,
+            curveSmoothness: 0.20,
             color: MColors.forestSage,
             barWidth: 2.5,
             belowBarData: BarAreaData(
@@ -307,6 +308,7 @@ class _TrendLineChart extends StatelessWidget {
                 .toList(),
             isCurved: points.length > 2,
             preventCurveOverShooting: true,
+            curveSmoothness: 0.20,
             color: MColors.terracotta,
             barWidth: 2.5,
             belowBarData: BarAreaData(

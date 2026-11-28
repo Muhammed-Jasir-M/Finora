@@ -10,6 +10,7 @@ class AppSettings extends Equatable {
     this.lockEnabled = false,
     this.useBiometric = false,
     this.onboardingCompleted = false,
+    this.autoLockTimeoutSeconds = 0,
   });
 
   final ThemeMode themeMode;
@@ -18,6 +19,7 @@ class AppSettings extends Equatable {
   final bool lockEnabled;
   final bool useBiometric;
   final bool onboardingCompleted;
+  final int autoLockTimeoutSeconds;
 
   String get displayName => userName.trim().isEmpty ? 'there' : userName.trim();
 
@@ -28,6 +30,7 @@ class AppSettings extends Equatable {
     bool? lockEnabled,
     bool? useBiometric,
     bool? onboardingCompleted,
+    int? autoLockTimeoutSeconds,
   }) {
     return AppSettings(
       themeMode: themeMode ?? this.themeMode,
@@ -36,6 +39,8 @@ class AppSettings extends Equatable {
       lockEnabled: lockEnabled ?? this.lockEnabled,
       useBiometric: useBiometric ?? this.useBiometric,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
+      autoLockTimeoutSeconds:
+          autoLockTimeoutSeconds ?? this.autoLockTimeoutSeconds,
     );
   }
 
@@ -63,5 +68,6 @@ class AppSettings extends Equatable {
         lockEnabled,
         useBiometric,
         onboardingCompleted,
+        autoLockTimeoutSeconds,
       ];
 }
