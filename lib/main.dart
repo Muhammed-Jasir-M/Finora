@@ -7,19 +7,24 @@ import 'package:finora/core/bloc/simple_bloc_observer.dart';
 import 'package:finora/core/storage/hive_box_helper.dart';
 import 'package:finora/data/datasources/budget_local_datasource.dart';
 import 'package:finora/data/datasources/category_local_datasource.dart';
+import 'package:finora/data/datasources/recurring_local_datasource.dart';
 import 'package:finora/data/datasources/settings_local_datasource.dart';
 import 'package:finora/data/datasources/transaction_local_datasource.dart';
 import 'package:finora/data/models/budget/budget_model.dart';
 import 'package:finora/data/models/category/category_model.dart';
 import 'package:finora/data/models/enum/enum.dart';
+import 'package:finora/data/models/recurring/recurrence_frequency.dart';
+import 'package:finora/data/models/recurring/recurring_transaction_model.dart';
 import 'package:finora/data/models/transaction/transaction_model.dart';
 import 'package:finora/data/repositories/budget_repository.dart';
 import 'package:finora/data/repositories/category_repository.dart';
+import 'package:finora/data/repositories/recurring_repository.dart';
 import 'package:finora/data/repositories/settings_repository.dart';
 import 'package:finora/data/repositories/transaction_repository.dart';
 import 'package:finora/data/seed/default_categories.dart';
 import 'package:finora/features/budgets/bloc/budget_bloc.dart';
 import 'package:finora/features/categories/bloc/category_bloc.dart';
+import 'package:finora/features/recurring/bloc/recurring_bloc.dart';
 import 'package:finora/features/settings/bloc/settings_bloc.dart';
 import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
 
@@ -32,10 +37,14 @@ Future<void> main() async {
   Hive.registerAdapter(CategoryModelAdapter());
   Hive.registerAdapter(TransactionModelAdapter());
   Hive.registerAdapter(TransactionTypeAdapter());
+  Hive.registerAdapter(RecurringTransactionModelAdapter());
+  Hive.registerAdapter(RecurrenceFrequencyAdapter());
 
   final transactionBox = await openBoxSafely<TransactionModel>('transactions');
   final categoryBox = await openBoxSafely<CategoryModel>('categories');
   final budgetBox = await openBoxSafely<BudgetModel>('budgets');
+  final recurringBox =
+      await openBoxSafely<RecurringTransactionModel>('recurring');
   final settingsBox = await openUntypedBoxSafely('app_settings');
 
   final transactionRepository = TransactionRepository(
@@ -46,6 +55,10 @@ Future<void> main() async {
   );
   final budgetRepository = BudgetRepository(
     datasource: BudgetLocalDatasource(box: budgetBox),
+  );
+  final recurringRepository = RecurringRepository(
+    datasource: RecurringLocalDatasource(box: recurringBox),
+    transactionRepository: transactionRepository,
   );
   final settingsRepository = SettingsRepository(
     datasource: SettingsLocalDatasource(box: settingsBox),
@@ -83,6 +96,11 @@ Future<void> main() async {
         ),
         BlocProvider(
           create: (context) => BudgetBloc(repository: budgetRepository),
+        ),
+        BlocProvider(
+          create: (context) => RecurringBloc(repository: recurringRepository)
+            ..add(LoadRecurring())
+            ..add(ProcessDueRecurring()),
         ),
         BlocProvider(
           create: (context) => SettingsBloc(

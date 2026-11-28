@@ -3,8 +3,11 @@ import 'package:finora/data/models/budget/budget_model.dart';
 import 'package:finora/data/models/category/category_model.dart';
 import 'package:finora/data/models/enum/enum.dart';
 import 'package:finora/data/models/transaction/transaction_model.dart';
+import 'package:finora/data/models/recurring/recurrence_frequency.dart';
+import 'package:finora/data/models/recurring/recurring_transaction_model.dart';
 import 'package:finora/data/repositories/budget_repository.dart';
 import 'package:finora/data/repositories/category_repository.dart';
+import 'package:finora/data/repositories/recurring_repository.dart';
 import 'package:finora/data/repositories/transaction_repository.dart';
 
 class SampleDataSeeder {
@@ -14,11 +17,15 @@ class SampleDataSeeder {
     required CategoryRepository categoryRepository,
     required BudgetRepository budgetRepository,
     required TransactionRepository transactionRepository,
+    RecurringRepository? recurringRepository,
   }) async {
     // 1. Clear everything
     await transactionRepository.clearAll();
     await budgetRepository.clearAll();
     await categoryRepository.clearAll();
+    if (recurringRepository != null) {
+      await recurringRepository.clearAll();
+    }
 
     // 2. Add custom/default categories (similar to default_categories but let's insert them and hold references)
     final categories = [
@@ -316,6 +323,64 @@ class SampleDataSeeder {
         note: item.note,
       );
       await transactionRepository.add(transaction);
+    }
+
+    // 5. Seed sample recurring subscriptions
+    if (recurringRepository != null) {
+      final billsCategory = categories.firstWhere(
+        (c) => c.cId == 'cat_bills',
+        orElse: () => categories.first,
+      );
+      final entertainmentCategory = categories.firstWhere(
+        (c) => c.cId == 'cat_ent',
+        orElse: () => categories.first,
+      );
+
+      final sampleRecurring = [
+        RecurringTransactionModel(
+          rId: 'rec_sample_netflix',
+          title: 'Netflix Premium',
+          amount: 649,
+          type: TransactionType.expense,
+          category: entertainmentCategory,
+          frequency: RecurrenceFrequency.monthly,
+          startDate: now.subtract(const Duration(days: 60)),
+          nextDueDate: now.add(const Duration(days: 2)),
+          autoLog: true,
+          isActive: true,
+          note: '4K Family Plan',
+        ),
+        RecurringTransactionModel(
+          rId: 'rec_sample_spotify',
+          title: 'Spotify Premium',
+          amount: 119,
+          type: TransactionType.expense,
+          category: entertainmentCategory,
+          frequency: RecurrenceFrequency.monthly,
+          startDate: now.subtract(const Duration(days: 90)),
+          nextDueDate: now.add(const Duration(days: 8)),
+          autoLog: true,
+          isActive: true,
+          note: 'Individual',
+        ),
+        RecurringTransactionModel(
+          rId: 'rec_sample_wifi',
+          title: 'Fiber Internet',
+          amount: 999,
+          type: TransactionType.expense,
+          category: billsCategory,
+          frequency: RecurrenceFrequency.monthly,
+          startDate: now.subtract(const Duration(days: 120)),
+          nextDueDate: now.add(const Duration(days: 15)),
+          autoLog: true,
+          isActive: true,
+          note: '100 Mbps Unlimited',
+        ),
+      ];
+
+      for (final rec in sampleRecurring) {
+        await recurringRepository.addRecurring(rec);
+      }
     }
   }
 }

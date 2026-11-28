@@ -12,10 +12,13 @@ import 'package:finora/core/utils/money_format.dart';
 import 'package:finora/data/models/budget/budget_model.dart';
 import 'package:finora/data/models/category/category_model.dart';
 import 'package:finora/data/models/enum/enum.dart';
+import 'package:finora/data/models/recurring/recurrence_frequency.dart';
+import 'package:finora/data/models/recurring/recurring_transaction_model.dart';
 import 'package:finora/data/models/transaction/transaction_model.dart';
 import 'package:finora/core/storage/receipt_storage.dart';
 import 'package:finora/features/budgets/bloc/budget_bloc.dart';
 import 'package:finora/features/categories/bloc/category_bloc.dart';
+import 'package:finora/features/recurring/bloc/recurring_bloc.dart';
 import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
 import 'package:finora/features/transactions/view/widgets/category_picker_sheet.dart';
 import 'package:finora/shared/widgets/button.dart';
@@ -54,6 +57,9 @@ class _MTransactionFormState extends State<MTransactionForm> {
   String? _pendingReceiptPath;
   String? _existingReceiptPath;
   bool _receiptRemoved = false;
+
+  bool _isRecurring = false;
+  RecurrenceFrequency _recurrenceFrequency = RecurrenceFrequency.monthly;
 
   bool isLoading = false;
 
@@ -474,6 +480,135 @@ class _MTransactionFormState extends State<MTransactionForm> {
                 onPickCamera: () => _pickReceipt(ImageSource.camera),
                 onRemove: _removeReceipt,
               ),
+              if (!isEditing) ...[
+                const SizedBox(height: MSizes.spaceBtwItems),
+                Material(
+                  color: isDark
+                      ? MColors.darkSurfaceSubtle
+                      : MColors.lightSurfaceSubtle,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    side: BorderSide(
+                      color: isDark ? MColors.darkBorder : MColors.lightBorder,
+                      width: 1.0,
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: MSizes.md,
+                      vertical: MSizes.sm,
+                    ),
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: MColors.primary.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Icon(
+                                Icons.event_repeat_rounded,
+                                size: 20,
+                                color: MColors.primary,
+                              ),
+                            ),
+                            const SizedBox(width: MSizes.md),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Repeat transaction',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 13.5,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'Track as recurring bill or subscription',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: isDark
+                                          ? MColors.darkInkSecondary
+                                          : MColors.lightInkSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Switch.adaptive(
+                              value: _isRecurring,
+                              onChanged: (val) {
+                                HapticFeedback.lightImpact();
+                                setState(() => _isRecurring = val);
+                              },
+                            ),
+                          ],
+                        ),
+                        if (_isRecurring) ...[
+                          const Divider(height: 16),
+                          Row(
+                            children: RecurrenceFrequency.values.map((freq) {
+                              final isSelected = _recurrenceFrequency == freq;
+                              return Expanded(
+                                child: Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(horizontal: 2),
+                                  child: Material(
+                                    color: isSelected
+                                        ? MColors.primary
+                                            .withValues(alpha: 0.18)
+                                        : Colors.transparent,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                      side: BorderSide(
+                                        color: isSelected
+                                            ? MColors.primary
+                                            : (isDark
+                                                ? MColors.darkBorder
+                                                : MColors.lightBorder),
+                                      ),
+                                    ),
+                                    child: InkWell(
+                                      onTap: () {
+                                        HapticFeedback.selectionClick();
+                                        setState(
+                                            () => _recurrenceFrequency = freq);
+                                      },
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 8),
+                                        child: Center(
+                                          child: Text(
+                                            freq.label,
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              fontWeight: isSelected
+                                                  ? FontWeight.w600
+                                                  : FontWeight.w500,
+                                              color: isSelected
+                                                  ? MColors.primary
+                                                  : null,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: MSizes.spaceBtwSections),
               Center(
                 child: MButton(
@@ -536,6 +671,27 @@ class _MTransactionFormState extends State<MTransactionForm> {
           ),
         ),
       );
+
+      if (_isRecurring) {
+        final recurringBloc = context.read<RecurringBloc>();
+        final nextDate = recurringBloc.repository
+            .calculateNextDueDate(_selectedDateTime, _recurrenceFrequency);
+        final recItem = RecurringTransactionModel(
+          rId: DateTime.now().millisecondsSinceEpoch.toString(),
+          title: _selectedCategory.title,
+          amount: amount,
+          type: _transactionType,
+          category: _selectedCategory,
+          frequency: _recurrenceFrequency,
+          startDate: _selectedDateTime,
+          nextDueDate: nextDate,
+          lastLoggedDate: _selectedDateTime,
+          autoLog: true,
+          isActive: true,
+          note: _noteController.text.trim(),
+        );
+        recurringBloc.add(AddRecurring(recItem));
+      }
     }
   }
 }

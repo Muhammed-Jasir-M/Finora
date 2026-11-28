@@ -128,7 +128,9 @@ Before introducing any new Hive model, inspect this table to prevent type ID col
 | `1` | `TransactionModel` | `lib/data/models/transaction/transaction_model.dart` |
 | `2` | `TransactionType` (enum) | `lib/data/models/enum/enum.dart` |
 | `3` | `BudgetModel` | `lib/data/models/budget/budget_model.dart` |
-| **4** | *Next Available ID* | — |
+| `4` | `RecurringTransactionModel` | `lib/data/models/recurring/recurring_transaction_model.dart` |
+| `5` | `RecurrenceFrequency` (enum) | `lib/data/models/recurring/recurrence_frequency.dart` |
+| **6** | *Next Available ID* | — |
 
 ### Safe Box Opening & Code Generation
 - **NEVER** call `Hive.openBox()`.

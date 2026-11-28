@@ -18,6 +18,8 @@ import 'package:finora/data/models/settings/app_settings.dart';
 import 'package:finora/features/budgets/bloc/budget_bloc.dart';
 import 'package:finora/features/budgets/view/manage_budgets_screen.dart';
 import 'package:finora/features/categories/bloc/category_bloc.dart';
+import 'package:finora/features/recurring/bloc/recurring_bloc.dart';
+import 'package:finora/features/recurring/view/manage_recurring_screen.dart';
 import 'package:finora/features/security/view/pin_entry_sheet.dart';
 import 'package:finora/features/settings/bloc/settings_bloc.dart';
 import 'package:finora/features/settings/view/manage_categories_screen.dart';
@@ -783,15 +785,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final transactionBloc = context.read<TransactionBloc>();
     final categoryBloc = context.read<CategoryBloc>();
     final budgetBloc = context.read<BudgetBloc>();
+    final recurringBloc = context.read<RecurringBloc>();
     final settingsBloc = context.read<SettingsBloc>();
     await ReceiptStorage().clearAll();
     await transactionBloc.repository.clearAll();
     await categoryBloc.repository.clearAll();
     await budgetBloc.repository.clearAll();
+    await recurringBloc.repository.clearAll();
     await settingsBloc.repository.resetToDefaults();
     transactionBloc.add(LoadTransaction());
     categoryBloc.add(LoadCategories());
     budgetBloc.add(LoadBudgets());
+    recurringBloc.add(LoadRecurring());
     settingsBloc.add(LoadSettings());
     setState(() {
       _isEditingName = false;
@@ -822,17 +827,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final transactionBloc = context.read<TransactionBloc>();
     final categoryBloc = context.read<CategoryBloc>();
     final budgetBloc = context.read<BudgetBloc>();
+    final recurringBloc = context.read<RecurringBloc>();
 
     try {
       await SampleDataSeeder.seedSampleData(
         categoryRepository: categoryBloc.repository,
         budgetRepository: budgetBloc.repository,
         transactionRepository: transactionBloc.repository,
+        recurringRepository: recurringBloc.repository,
       );
 
       transactionBloc.add(LoadTransaction());
       categoryBloc.add(LoadCategories());
       budgetBloc.add(LoadBudgets());
+      recurringBloc.add(LoadRecurring());
 
       if (!mounted) return;
       MHelperFunctions.showSnackBar(
@@ -1159,6 +1167,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         MHelperFunctions.navigateToScreen(
                           context,
                           const ManageBudgetsScreen(),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: MSizes.sm),
+                    _SettingsTile(
+                      icon: Icons.event_repeat_rounded,
+                      title: 'Subscriptions & bills',
+                      iconColor: MColors.secondary,
+                      subtitle:
+                          'Track recurring bills, streaming, and subscriptions',
+                      onTap: () {
+                        MHelperFunctions.navigateToScreen(
+                          context,
+                          const ManageRecurringScreen(),
                         );
                       },
                     ),
