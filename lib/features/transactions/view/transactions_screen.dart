@@ -449,23 +449,38 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 secondChild: const SizedBox(width: double.infinity),
               ),
               Expanded(
-                child: filtered.isEmpty
-                    ? MEmptyState(
-                        compact: true,
-                        icon: transactions.isEmpty
-                            ? Icons.receipt_long_outlined
-                            : Icons.search_off_outlined,
-                        title: transactions.isEmpty
-                            ? 'No transactions yet'
-                            : 'No matches found',
-                        subtitle: transactions.isEmpty
-                            ? 'Tap + to record your first transaction'
-                            : 'Try changing search or filters',
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.all(MSizes.defaultSpace),
-                        itemCount: filtered.length,
-                        itemBuilder: (context, index) {
+                child: RefreshIndicator(
+                  color: MColors.primary,
+                  onRefresh: () async {
+                    HapticFeedback.lightImpact();
+                    context.read<TransactionBloc>().add(LoadTransaction());
+                  },
+                  child: filtered.isEmpty
+                      ? ListView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          children: [
+                            SizedBox(
+                              height: MediaQuery.of(context).size.height * 0.45,
+                              child: MEmptyState(
+                                compact: true,
+                                icon: transactions.isEmpty
+                                    ? Icons.receipt_long_outlined
+                                    : Icons.search_off_outlined,
+                                title: transactions.isEmpty
+                                    ? 'No transactions yet'
+                                    : 'No matches found',
+                                subtitle: transactions.isEmpty
+                                    ? 'Tap + to record your first transaction'
+                                    : 'Try changing search or filters',
+                              ),
+                            ),
+                          ],
+                        )
+                      : ListView.builder(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.all(MSizes.defaultSpace),
+                          itemCount: filtered.length,
+                          itemBuilder: (context, index) {
                           final transaction = filtered[index];
                           final showHeader = index == 0 ||
                               !MHelperFunctions.isSameDay(
@@ -540,6 +555,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                           );
                         },
                       ),
+                ),
               ),
             ],
           );

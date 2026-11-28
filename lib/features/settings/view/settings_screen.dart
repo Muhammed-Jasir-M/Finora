@@ -91,75 +91,260 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Future<void> _clearTransactions() async {
+  Future<void> _showClearDataSheet() async {
+    final transactionRepo = context.read<TransactionBloc>().repository;
+    final budgetRepo = context.read<BudgetBloc>().repository;
+    final categoryRepo = context.read<CategoryBloc>().repository;
+    final recurringRepo = context.read<RecurringBloc>().repository;
+
+    final transactionCount = (await transactionRepo.getAll()).length;
+    final budgetCount = (await budgetRepo.getAll()).length;
+    final categoryCount = (await categoryRepo.getAll()).length;
+    final recurringCount = (await recurringRepo.getRecurring()).length;
+
+    if (!mounted) return;
+
+    var clearTransactions = false;
+    var clearBudgets = false;
+    var clearCategories = false;
+    var clearRecurring = false;
+
+    final shouldProceed = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (context, setSheetState) {
+            final anySelected = clearTransactions ||
+                clearBudgets ||
+                clearCategories ||
+                clearRecurring;
+
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: MSizes.defaultSpace,
+                  vertical: MSizes.md,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: Colors.grey.withValues(alpha: 0.3),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: MSizes.md),
+                    Text(
+                      'Clear Data',
+                      style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Select the specific areas of data you wish to delete',
+                      style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(ctx)
+                                .textTheme
+                                .bodySmall
+                                ?.color
+                                ?.withValues(alpha: 0.7),
+                          ),
+                    ),
+                    const SizedBox(height: MSizes.md),
+
+                    // Transactions checkbox tile
+                    CheckboxListTile(
+                      value: clearTransactions,
+                      activeColor: MColors.expenseRed,
+                      title: const Text('Transactions & Receipts',
+                          style: TextStyle(fontWeight: FontWeight.w600)),
+                      subtitle: Text('$transactionCount transactions recorded'),
+                      secondary: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: MColors.expenseRed.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Icon(Icons.receipt_long_outlined,
+                            color: MColors.expenseRed, size: 20),
+                      ),
+                      onChanged: (val) {
+                        HapticFeedback.selectionClick();
+                        setSheetState(() => clearTransactions = val ?? false);
+                      },
+                    ),
+
+                    // Budgets checkbox tile
+                    CheckboxListTile(
+                      value: clearBudgets,
+                      activeColor: MColors.expenseRed,
+                      title: const Text('Budgets',
+                          style: TextStyle(fontWeight: FontWeight.w600)),
+                      subtitle: Text('$budgetCount monthly spending limits'),
+                      secondary: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: MColors.secondary.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Icon(Icons.account_balance_wallet_outlined,
+                            color: MColors.secondary, size: 20),
+                      ),
+                      onChanged: (val) {
+                        HapticFeedback.selectionClick();
+                        setSheetState(() => clearBudgets = val ?? false);
+                      },
+                    ),
+
+                    // Subscriptions checkbox tile
+                    CheckboxListTile(
+                      value: clearRecurring,
+                      activeColor: MColors.expenseRed,
+                      title: const Text('Subscriptions & Bills',
+                          style: TextStyle(fontWeight: FontWeight.w600)),
+                      subtitle: Text('$recurringCount recurring schedules'),
+                      secondary: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: MColors.primary.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Icon(Icons.event_repeat_rounded,
+                            color: MColors.primary, size: 20),
+                      ),
+                      onChanged: (val) {
+                        HapticFeedback.selectionClick();
+                        setSheetState(() => clearRecurring = val ?? false);
+                      },
+                    ),
+
+                    // Categories checkbox tile
+                    CheckboxListTile(
+                      value: clearCategories,
+                      activeColor: MColors.expenseRed,
+                      title: const Text('Categories',
+                          style: TextStyle(fontWeight: FontWeight.w600)),
+                      subtitle: Text('$categoryCount custom categories'),
+                      secondary: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.purple.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Icon(Icons.category_outlined,
+                            color: Colors.purple, size: 20),
+                      ),
+                      onChanged: (val) {
+                        HapticFeedback.selectionClick();
+                        setSheetState(() => clearCategories = val ?? false);
+                      },
+                    ),
+
+                    const SizedBox(height: MSizes.spaceBtwItems),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.pop(ctx, false),
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: const Text('Cancel'),
+                          ),
+                        ),
+                        const SizedBox(width: MSizes.sm),
+                        Expanded(
+                          child: FilledButton(
+                            onPressed: anySelected
+                                ? () {
+                                    HapticFeedback.lightImpact();
+                                    Navigator.pop(ctx, true);
+                                  }
+                                : null,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: MColors.expenseRed,
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: const Text('Clear Selected'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+
+    if (shouldProceed != true || !mounted) return;
+
     final confirmed = await _confirmAction(
-      title: 'Clear all transactions?',
-      message: 'This will permanently delete every transaction.',
-      confirmLabel: 'Clear',
+      title: 'Confirm deletion?',
+      message:
+          'This will permanently delete the selected data. This action cannot be undone.',
+      confirmLabel: 'Delete Now',
       isDestructive: true,
-      icon: Icons.receipt_long_outlined,
+      icon: Icons.delete_outline,
     );
     if (!confirmed || !mounted) return;
 
     final transactionBloc = context.read<TransactionBloc>();
-    await ReceiptStorage().clearAll();
-    await transactionBloc.repository.clearAll();
-    transactionBloc.add(LoadTransaction());
-
-    if (!mounted) return;
-    MHelperFunctions.showSnackBar(
-      context: context,
-      title: 'Cleared',
-      message: 'All transactions were removed',
-      bgColor: Colors.green,
-      icon: Icons.check_circle,
-    );
-  }
-
-  Future<void> _clearCategories() async {
-    final confirmed = await _confirmAction(
-      title: 'Clear all categories?',
-      message:
-          'This will permanently delete every category. Existing transactions will keep their category labels.',
-      confirmLabel: 'Clear',
-      isDestructive: true,
-      icon: Icons.folder_off_outlined,
-    );
-    if (!confirmed || !mounted) return;
-
-    final categoryBloc = context.read<CategoryBloc>();
-    await categoryBloc.repository.clearAll();
-    categoryBloc.add(LoadCategories());
-
-    if (!mounted) return;
-    MHelperFunctions.showSnackBar(
-      context: context,
-      title: 'Cleared',
-      message: 'All categories were removed',
-      bgColor: Colors.green,
-      icon: Icons.check_circle,
-    );
-  }
-
-  Future<void> _clearBudgets() async {
-    final confirmed = await _confirmAction(
-      title: 'Clear all budgets?',
-      message: 'This will remove every monthly spending limit.',
-      confirmLabel: 'Clear',
-      isDestructive: true,
-      icon: Icons.account_balance_wallet_outlined,
-    );
-    if (!confirmed || !mounted) return;
-
     final budgetBloc = context.read<BudgetBloc>();
-    await budgetBloc.repository.clearAll();
-    budgetBloc.add(LoadBudgets());
+    final recurringBloc = context.read<RecurringBloc>();
+    final categoryBloc = context.read<CategoryBloc>();
+
+    final clearedNames = <String>[];
+
+    if (clearTransactions) {
+      await ReceiptStorage().clearAll();
+      await transactionBloc.repository.clearAll();
+      transactionBloc.add(LoadTransaction());
+      clearedNames.add('Transactions');
+    }
+
+    if (clearBudgets) {
+      await budgetBloc.repository.clearAll();
+      budgetBloc.add(LoadBudgets());
+      clearedNames.add('Budgets');
+    }
+
+    if (clearRecurring) {
+      await recurringBloc.repository.clearAll();
+      recurringBloc.add(LoadRecurring());
+      clearedNames.add('Subscriptions');
+    }
+
+    if (clearCategories) {
+      await categoryBloc.repository.clearAll();
+      categoryBloc.add(LoadCategories());
+      clearedNames.add('Categories');
+    }
 
     if (!mounted) return;
     MHelperFunctions.showSnackBar(
       context: context,
       title: 'Cleared',
-      message: 'All budgets were removed',
+      message: '${clearedNames.join(', ')} removed successfully',
       bgColor: Colors.green,
       icon: Icons.check_circle,
     );
@@ -733,6 +918,125 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  Future<void> _showExportBackupOptions() async {
+    final format = await showModalBottomSheet<String>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        final isDark = MHelperFunctions.isDarkMode(ctx);
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: MSizes.defaultSpace,
+              vertical: MSizes.md,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.grey.withValues(alpha: 0.3),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: MSizes.md),
+                Text(
+                  'Export Backup',
+                  style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Choose the backup format for your data',
+                  style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(ctx)
+                            .textTheme
+                            .bodySmall
+                            ?.color
+                            ?.withValues(alpha: 0.7),
+                      ),
+                ),
+                const SizedBox(height: MSizes.md),
+                ListTile(
+                  leading: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: MColors.incomeGreen.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(Icons.folder_zip_outlined,
+                        color: MColors.incomeGreen),
+                  ),
+                  title: const Text('Full Backup (ZIP)',
+                      style: TextStyle(fontWeight: FontWeight.w600)),
+                  subtitle: const Text(
+                      'Includes all data and saved receipt images'),
+                  trailing: const Icon(Icons.chevron_right),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    side: BorderSide(
+                      color: isDark
+                          ? MColors.outline.withValues(alpha: 0.2)
+                          : MColors.outline.withValues(alpha: 0.4),
+                    ),
+                  ),
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    Navigator.pop(ctx, 'zip');
+                  },
+                ),
+                const SizedBox(height: MSizes.sm),
+                ListTile(
+                  leading: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: MColors.primary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(Icons.data_object_rounded,
+                        color: MColors.primary),
+                  ),
+                  title: const Text('Data Only (JSON)',
+                      style: TextStyle(fontWeight: FontWeight.w600)),
+                  subtitle: const Text(
+                      'Lightweight JSON backup without receipt images'),
+                  trailing: const Icon(Icons.chevron_right),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    side: BorderSide(
+                      color: isDark
+                          ? MColors.outline.withValues(alpha: 0.2)
+                          : MColors.outline.withValues(alpha: 0.4),
+                    ),
+                  ),
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    Navigator.pop(ctx, 'json');
+                  },
+                ),
+                const SizedBox(height: MSizes.sm),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    if (format == 'zip') {
+      _exportBackup();
+    } else if (format == 'json') {
+      _exportJsonBackup();
+    }
+  }
+
   Future<void> _restoreBackup() async {
     final confirmed = await _confirmAction(
       title: 'Restore backup?',
@@ -1171,7 +1475,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   children: [
                     _SettingsTile(
                       icon: Icons.category_outlined,
-                      title: 'Manage categories',
+                      title: 'Categories',
                       iconColor: MColors.secondary,
                       subtitle:
                           'Add, edit, or delete income and expense categories',
@@ -1185,7 +1489,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     const SizedBox(height: MSizes.sm),
                     _SettingsTile(
                       icon: Icons.account_balance_wallet_outlined,
-                      title: 'Manage budgets',
+                      title: 'Budgets',
                       iconColor: MColors.secondary,
                       subtitle:
                           'Set monthly limits for expenses and categories',
@@ -1270,23 +1574,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: Column(
                   children: [
                     _SettingsTile(
-                      icon: Icons.folder_zip_outlined,
-                      title: 'Export full backup (ZIP)',
+                      icon: Icons.backup_outlined,
+                      title: 'Export backup',
                       iconColor: MColors.incomeGreen,
                       subtitle: _isBackupBusy
                           ? 'Please wait...'
-                          : 'ZIP file with data.json and photo files',
-                      onTap: _isBackupBusy ? null : _exportBackup,
-                    ),
-                    const SizedBox(height: MSizes.sm),
-                    _SettingsTile(
-                      icon: Icons.data_object_rounded,
-                      title: 'Export data only (JSON)',
-                      iconColor: MColors.incomeGreen,
-                      subtitle: _isBackupBusy
-                          ? 'Please wait...'
-                          : 'Lightweight JSON backup without receipt photos',
-                      onTap: _isBackupBusy ? null : _exportJsonBackup,
+                          : 'Choose full ZIP backup or lightweight JSON data',
+                      onTap: _isBackupBusy ? null : _showExportBackupOptions,
                     ),
                     const SizedBox(height: MSizes.sm),
                     _SettingsTile(
@@ -1335,38 +1629,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       title: 'Load sample data',
                       iconColor: const Color(0xFF6366F1),
                       subtitle:
-                          'Load mock transactions and budgets for screenshots/testing',
+                          'Load mock transactions, subscriptions, and budgets for testing',
                       onTap: _loadSampleData,
                     ),
                     const SizedBox(height: MSizes.sm),
                     _SettingsTile(
-                      icon: Icons.receipt_long_outlined,
-                      title: 'Clear transactions',
-                      subtitle: 'Remove all transactions only',
-                      onTap: _clearTransactions,
-                      destructive: true,
-                    ),
-                    const SizedBox(height: MSizes.sm),
-                    _SettingsTile(
-                      icon: Icons.folder_off_outlined,
-                      title: 'Clear categories',
-                      subtitle: 'Remove all categories only',
-                      onTap: _clearCategories,
-                      destructive: true,
-                    ),
-                    const SizedBox(height: MSizes.sm),
-                    _SettingsTile(
-                      icon: Icons.account_balance_wallet_outlined,
-                      title: 'Clear budgets',
-                      subtitle: 'Remove all monthly spending limits',
-                      onTap: _clearBudgets,
+                      icon: Icons.cleaning_services_outlined,
+                      title: 'Clear data',
+                      iconColor: MColors.expenseRed,
+                      subtitle: 'Select specific data to remove (transactions, budgets, etc.)',
+                      onTap: _showClearDataSheet,
                       destructive: true,
                     ),
                     const SizedBox(height: MSizes.sm),
                     _SettingsTile(
                       icon: Icons.delete_forever_outlined,
                       title: 'Reset all data',
-                      subtitle: 'Delete everything and restore defaults',
+                      subtitle: 'Delete everything and restore app defaults',
                       onTap: _resetAllData,
                       destructive: true,
                     ),
@@ -1379,6 +1658,79 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 title: 'About',
                 child: Column(
                   children: [
+                    // Editorial App Branding Header Tile
+                    Container(
+                      padding: const EdgeInsets.all(MSizes.md),
+                      decoration: BoxDecoration(
+                        color: MColors.primary.withValues(alpha: isDark ? 0.12 : 0.08),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: MColors.primary.withValues(alpha: isDark ? 0.25 : 0.18),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: MColors.primary,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: const Icon(
+                              Icons.account_balance_wallet_rounded,
+                              color: Colors.white,
+                              size: 24,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Text(
+                                      AppBranding.displayName,
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                        color: isDark ? MColors.darkInkPrimary : MColors.lightInkPrimary,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: MColors.primary.withValues(alpha: 0.15),
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      child: Text(
+                                        'v${AppBranding.version}',
+                                        style: const TextStyle(
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.bold,
+                                          color: MColors.primary,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  'Personal finance, offline & private.',
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    color: isDark ? MColors.darkInkSecondary : MColors.lightInkSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: MSizes.sm),
                     _SettingsTile(
                       icon: Icons.offline_bolt_outlined,
                       title: 'Offline & private',
@@ -1386,7 +1738,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ? MColors.darkInkTertiary
                           : MColors.lightInkSecondary,
                       subtitle:
-                          'All data stays on your device. No account or cloud sync.',
+                          'All data stays strictly on your device. Zero trackers, no cloud sync.',
                     ),
                     const SizedBox(height: MSizes.sm),
                     _SettingsTile(
@@ -1395,18 +1747,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       iconColor: isDark
                           ? MColors.darkInkTertiary
                           : MColors.lightInkSecondary,
-                      subtitle: 'Report bugs or request features via email',
+                      subtitle: 'Report bugs or share feature ideas directly with developer',
                       onTap: _sendFeedback,
-                    ),
-                    const SizedBox(height: MSizes.sm),
-                    _SettingsTile(
-                      icon: Icons.info_outline,
-                      title: 'Version',
-                      iconColor: isDark
-                          ? MColors.darkInkTertiary
-                          : MColors.lightInkSecondary,
-                      subtitle:
-                          '${AppBranding.version} · ${AppBranding.applicationId}',
                     ),
                   ],
                 ),

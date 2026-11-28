@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/constants/sizes.dart';
 import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/data/models/enum/enum.dart';
@@ -93,15 +95,30 @@ class _StatsScreenState extends State<StatsScreen> {
           final hasTransactions = transactions.isNotEmpty;
 
           if (!hasTransactions) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(MSizes.defaultSpace),
-                child: const MEmptyState(
-                  icon: Icons.bar_chart_outlined,
-                  title: 'No stats to show',
-                  subtitle:
-                      'Add transactions to see charts and category breakdowns',
-                ),
+            return RefreshIndicator(
+              color: MColors.primary,
+              onRefresh: () async {
+                HapticFeedback.lightImpact();
+                context.read<TransactionBloc>().add(LoadTransaction());
+              },
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: [
+                  SizedBox(
+                    height: MediaQuery.of(context).size.height * 0.7,
+                    child: const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(MSizes.defaultSpace),
+                        child: MEmptyState(
+                          icon: Icons.bar_chart_outlined,
+                          title: 'No stats to show',
+                          subtitle:
+                              'Add transactions to see charts and category breakdowns',
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             );
           }
@@ -127,64 +144,72 @@ class _StatsScreenState extends State<StatsScreen> {
               prevAll.where((t) => t.type == TransactionType.income).toList();
           prevPeriodLabel = DateFormat('MMM').format(prevMonth);
 
-          return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-              MSizes.defaultSpace,
-              MSizes.sm,
-              MSizes.defaultSpace,
-              24,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                PeriodFilterSection(
-                  filters: _periodFilters,
-                  compact: true,
-                  onChanged: (filters) =>
-                      setState(() => _periodFilters = filters.periodOnly()),
-                ),
-                const SizedBox(height: MSizes.md),
-                StatsSummaryRow(
-                  totalIncome: totalIncome,
-                  totalExpense: totalExpense,
-                  net: totalIncome - totalExpense,
-                ),
-                const SizedBox(height: MSizes.md),
-                CategoryBreakdownSection(
-                  title: 'Expense by category',
-                  transactions: expenseTransactions,
-                  previousTransactions: prevExpenseTransactions,
-                  previousPeriodLabel: prevPeriodLabel,
-                  accentColor: Colors.red,
-                  emptyMessage: 'Add an expense to see breakdown',
-                  onCategoryTap: widget.onOpenTransactions == null
-                      ? null
-                      : (item) => _openCategoryTransactions(
-                            item,
-                            TransactionType.expense,
-                          ),
-                ),
-                const SizedBox(height: MSizes.md),
-                CategoryBreakdownSection(
-                  title: 'Income by category',
-                  transactions: incomeTransactions,
-                  previousTransactions: prevIncomeTransactions,
-                  previousPeriodLabel: prevPeriodLabel,
-                  accentColor: Colors.green,
-                  emptyMessage: 'Add income to see breakdown',
-                  onCategoryTap: widget.onOpenTransactions == null
-                      ? null
-                      : (item) => _openCategoryTransactions(
-                            item,
-                            TransactionType.income,
-                          ),
-                ),
-                const SizedBox(height: MSizes.md),
-                StatsTrendChart(
-                  transactions: periodTransactions,
-                  periodFilters: _periodFilters,
-                ),
-              ],
+          return RefreshIndicator(
+            color: MColors.primary,
+            onRefresh: () async {
+              HapticFeedback.lightImpact();
+              context.read<TransactionBloc>().add(LoadTransaction());
+            },
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(
+                MSizes.defaultSpace,
+                MSizes.sm,
+                MSizes.defaultSpace,
+                24,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  PeriodFilterSection(
+                    filters: _periodFilters,
+                    compact: true,
+                    onChanged: (filters) =>
+                        setState(() => _periodFilters = filters.periodOnly()),
+                  ),
+                  const SizedBox(height: MSizes.md),
+                  StatsSummaryRow(
+                    totalIncome: totalIncome,
+                    totalExpense: totalExpense,
+                    net: totalIncome - totalExpense,
+                  ),
+                  const SizedBox(height: MSizes.md),
+                  CategoryBreakdownSection(
+                    title: 'Expense by category',
+                    transactions: expenseTransactions,
+                    previousTransactions: prevExpenseTransactions,
+                    previousPeriodLabel: prevPeriodLabel,
+                    accentColor: Colors.red,
+                    emptyMessage: 'Add an expense to see breakdown',
+                    onCategoryTap: widget.onOpenTransactions == null
+                        ? null
+                        : (item) => _openCategoryTransactions(
+                              item,
+                              TransactionType.expense,
+                            ),
+                  ),
+                  const SizedBox(height: MSizes.md),
+                  CategoryBreakdownSection(
+                    title: 'Income by category',
+                    transactions: incomeTransactions,
+                    previousTransactions: prevIncomeTransactions,
+                    previousPeriodLabel: prevPeriodLabel,
+                    accentColor: Colors.green,
+                    emptyMessage: 'Add income to see breakdown',
+                    onCategoryTap: widget.onOpenTransactions == null
+                        ? null
+                        : (item) => _openCategoryTransactions(
+                              item,
+                              TransactionType.income,
+                            ),
+                  ),
+                  const SizedBox(height: MSizes.md),
+                  StatsTrendChart(
+                    transactions: periodTransactions,
+                    periodFilters: _periodFilters,
+                  ),
+                ],
+              ),
             ),
           );
         },

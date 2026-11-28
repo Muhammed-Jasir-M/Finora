@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:finora/core/constants/category_icons.dart';
+import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/constants/sizes.dart';
 import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/data/models/category/category_model.dart';
@@ -104,19 +106,42 @@ class ManageCategoriesScreen extends StatelessWidget {
                 };
 
                 if (categories.isEmpty) {
-                  return MEmptyState(
-                    icon: Icons.category_outlined,
-                    title: 'No categories yet',
-                    subtitle: 'Add categories to organize your transactions',
-                    actionLabel: 'Add category',
-                    onAction: () => _openAdd(context),
+                  return RefreshIndicator(
+                    color: MColors.primary,
+                    onRefresh: () async {
+                      HapticFeedback.lightImpact();
+                      context.read<CategoryBloc>().add(LoadCategories());
+                    },
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: [
+                        SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.6,
+                          child: MEmptyState(
+                            icon: Icons.category_outlined,
+                            title: 'No categories yet',
+                            subtitle:
+                                'Add categories to organize your transactions',
+                            actionLabel: 'Add category',
+                            onAction: () => _openAdd(context),
+                          ),
+                        ),
+                      ],
+                    ),
                   );
                 }
 
-                return ListView.builder(
-                  padding: const EdgeInsets.all(MSizes.defaultSpace),
-                  itemCount: categories.length,
-                  itemBuilder: (context, index) {
+                return RefreshIndicator(
+                  color: MColors.primary,
+                  onRefresh: () async {
+                    HapticFeedback.lightImpact();
+                    context.read<CategoryBloc>().add(LoadCategories());
+                  },
+                  child: ListView.builder(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(MSizes.defaultSpace),
+                    itemCount: categories.length,
+                    itemBuilder: (context, index) {
                     final category = categories[index];
 
                     return MTransactionTile(
@@ -164,6 +189,7 @@ class ManageCategoriesScreen extends StatelessWidget {
                       ),
                     );
                   },
+                ),
                 );
               },
             ),

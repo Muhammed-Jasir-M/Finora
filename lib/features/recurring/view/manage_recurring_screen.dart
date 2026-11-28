@@ -12,6 +12,8 @@ import 'package:finora/features/recurring/bloc/recurring_bloc.dart';
 import 'package:finora/features/recurring/view/add_recurring_screen.dart';
 import 'package:finora/features/recurring/widgets/recurring_tile.dart';
 import 'package:finora/shared/widgets/appbar.dart';
+import 'package:finora/shared/widgets/button.dart';
+import 'package:finora/shared/widgets/confirm_dialog.dart';
 import 'package:finora/shared/widgets/empty_state.dart';
 
 class ManageRecurringScreen extends StatefulWidget {
@@ -34,11 +36,15 @@ class _ManageRecurringScreenState extends State<ManageRecurringScreen> {
         context,
         title: 'Subscriptions & Bills',
         showBackArrow: true,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.add_rounded),
-            tooltip: 'Add Subscription',
-            onPressed: () {
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(MSizes.defaultSpace),
+          child: MButton(
+            btnTitle: 'Add subscription',
+            width: double.infinity,
+            height: 50,
+            onTap: () {
               HapticFeedback.lightImpact();
               MHelperFunctions.navigateToScreen(
                 context,
@@ -46,7 +52,7 @@ class _ManageRecurringScreenState extends State<ManageRecurringScreen> {
               );
             },
           ),
-        ],
+        ),
       ),
       body: BlocBuilder<RecurringBloc, RecurringState>(
         builder: (context, state) {
@@ -81,9 +87,17 @@ class _ManageRecurringScreenState extends State<ManageRecurringScreen> {
             _ => allItems,
           };
 
-          return CustomScrollView(
-            slivers: [
-              // Top Hero Summary Section
+          return RefreshIndicator(
+            color: MColors.primary,
+            onRefresh: () async {
+              HapticFeedback.lightImpact();
+              context.read<RecurringBloc>().add(LoadRecurring());
+              context.read<RecurringBloc>().add(ProcessDueRecurring());
+            },
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                // Top Hero Summary Section
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(
@@ -257,9 +271,11 @@ class _ManageRecurringScreenState extends State<ManageRecurringScreen> {
                 )
               else
                 SliverPadding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: MSizes.defaultSpace,
-                    vertical: MSizes.sm,
+                  padding: const EdgeInsets.fromLTRB(
+                    MSizes.defaultSpace,
+                    MSizes.sm,
+                    MSizes.defaultSpace,
+                    MSizes.defaultSpace,
                   ),
                   sliver: SliverList(
                     delegate: SliverChildBuilderDelegate(
@@ -276,6 +292,29 @@ class _ManageRecurringScreenState extends State<ManageRecurringScreen> {
                                 AddRecurringScreen(item: item),
                               );
                             },
+                            onEdit: () {
+                              HapticFeedback.selectionClick();
+                              MHelperFunctions.navigateToScreen(
+                                context,
+                                AddRecurringScreen(item: item),
+                              );
+                            },
+                            onDelete: () async {
+                              final confirmed = await MConfirmDialog.show(
+                                context: context,
+                                title: 'Delete subscription?',
+                                message:
+                                    'This will remove the recurring schedule. Past logged transactions will remain untouched.',
+                                confirmLabel: 'Delete',
+                                isDestructive: true,
+                              );
+                              if (confirmed && context.mounted) {
+                                HapticFeedback.lightImpact();
+                                context
+                                    .read<RecurringBloc>()
+                                    .add(DeleteRecurring(item.rId));
+                              }
+                            },
                             onToggleActive: (_) {
                               context
                                   .read<RecurringBloc>()
@@ -289,9 +328,10 @@ class _ManageRecurringScreenState extends State<ManageRecurringScreen> {
                   ),
                 ),
             ],
-          );
-        },
-      ),
+          ),
+        );
+      },
+    ),
     );
   }
 }

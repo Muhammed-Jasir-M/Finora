@@ -140,6 +140,42 @@ class SampleDataSeeder {
       _TxItem(
           type: TransactionType.expense,
           categoryId: 'cat_food',
+          amount: 14.50,
+          daysAgo: 0,
+          note: 'Breakfast & coffee'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_food',
+          amount: 22.00,
+          daysAgo: 0,
+          note: 'Office lunch'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_food',
+          amount: 8.50,
+          daysAgo: 0,
+          note: 'Evening tea snack'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_travel',
+          amount: 15.00,
+          daysAgo: 0,
+          note: 'Uber taxi ride'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_shopping',
+          amount: 35.00,
+          daysAgo: 0,
+          note: 'Grocery essentials'),
+      _TxItem(
+          type: TransactionType.income,
+          categoryId: 'cat_freelance',
+          amount: 80.00,
+          daysAgo: 0,
+          note: 'Consultation bonus'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_food',
           amount: 45.50,
           daysAgo: 14,
           note: 'Weekly groceries'),
@@ -338,6 +374,19 @@ class SampleDataSeeder {
 
       final sampleRecurring = [
         RecurringTransactionModel(
+          rId: 'rec_sample_electricity',
+          title: 'Electricity Bill',
+          amount: 850,
+          type: TransactionType.expense,
+          category: billsCategory,
+          frequency: RecurrenceFrequency.monthly,
+          startDate: now.subtract(const Duration(days: 90)),
+          nextDueDate: now, // Due Today!
+          autoLog: false,
+          isActive: true,
+          note: 'Power utility',
+        ),
+        RecurringTransactionModel(
           rId: 'rec_sample_netflix',
           title: 'Netflix Premium',
           amount: 649,
@@ -345,8 +394,8 @@ class SampleDataSeeder {
           category: entertainmentCategory,
           frequency: RecurrenceFrequency.monthly,
           startDate: now.subtract(const Duration(days: 60)),
-          nextDueDate: now.add(const Duration(days: 2)),
-          autoLog: true,
+          nextDueDate: now.add(const Duration(days: 2)), // Upcoming (2 days)
+          autoLog: false,
           isActive: true,
           note: '4K Family Plan',
         ),
@@ -359,9 +408,22 @@ class SampleDataSeeder {
           frequency: RecurrenceFrequency.monthly,
           startDate: now.subtract(const Duration(days: 90)),
           nextDueDate: now.add(const Duration(days: 8)),
-          autoLog: true,
+          autoLog: false,
           isActive: true,
           note: 'Individual',
+        ),
+        RecurringTransactionModel(
+          rId: 'rec_sample_gym',
+          title: 'Gym Membership',
+          amount: 1500,
+          type: TransactionType.expense,
+          category: categories.firstWhere((c) => c.cId == 'cat_health', orElse: () => categories.first),
+          frequency: RecurrenceFrequency.monthly,
+          startDate: now.subtract(const Duration(days: 180)),
+          nextDueDate: now.add(const Duration(days: 12)),
+          autoLog: false,
+          isActive: false, // Paused test case
+          note: 'Paused for holiday',
         ),
         RecurringTransactionModel(
           rId: 'rec_sample_wifi',
@@ -372,7 +434,7 @@ class SampleDataSeeder {
           frequency: RecurrenceFrequency.monthly,
           startDate: now.subtract(const Duration(days: 120)),
           nextDueDate: now.add(const Duration(days: 15)),
-          autoLog: true,
+          autoLog: false,
           isActive: true,
           note: '100 Mbps Unlimited',
         ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:finora/core/constants/category_icons.dart';
 import 'package:finora/core/constants/colors.dart';
@@ -8,9 +9,11 @@ import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/core/utils/money_format.dart';
 import 'package:finora/data/models/enum/enum.dart';
 import 'package:finora/data/models/transaction/transaction_model.dart';
+import 'package:finora/features/budgets/bloc/budget_bloc.dart';
 import 'package:finora/features/budgets/widgets/budget_progress_loader.dart';
 import 'package:finora/features/dashboard/widgets/gradient_card.dart';
 import 'package:finora/features/dashboard/widgets/home_appbar.dart';
+import 'package:finora/features/recurring/bloc/recurring_bloc.dart';
 import 'package:finora/features/recurring/view/manage_recurring_screen.dart';
 import 'package:finora/features/recurring/widgets/upcoming_bills_card.dart';
 import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
@@ -99,94 +102,114 @@ class HomeScreen extends StatelessWidget {
 
           final sorted = List<TransactionModel>.from(transactions)
             ..sort((a, b) => b.dateTime.compareTo(a.dateTime));
-          final recent = sorted.take(_recentLimit).toList();
 
-          return SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                MSizes.defaultSpace,
-                MSizes.sm,
-                MSizes.defaultSpace,
-                MSizes.defaultSpace,
-              ),
-              child: Column(
-                children: [
-                  const MHomeAppbar(),
-                  const SizedBox(height: 20),
+          final now = DateTime.now();
+          final todayTransactions = sorted
+              .where((t) => MHelperFunctions.isSameDay(t.dateTime, now))
+              .toList();
 
-                  /// Balance Card
-                  MGradientBalanceCard(transactions: transactions),
-                  const SizedBox(height: 20),
+          // Show all today's transactions (even if > 5); if today has fewer than 5, fill up to 5 with past transactions
+          final recent = todayTransactions.length >= _recentLimit
+              ? todayTransactions
+              : sorted.take(_recentLimit).toList();
 
-                  const UpcomingBillsCard(),
+          return RefreshIndicator(
+            color: MColors.primary,
+            onRefresh: () async {
+              HapticFeedback.lightImpact();
+              context.read<TransactionBloc>().add(LoadTransaction());
+              context.read<BudgetBloc>().add(LoadBudgets());
+              context.read<RecurringBloc>().add(LoadRecurring());
+              context.read<RecurringBloc>().add(ProcessDueRecurring());
+            },
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  MSizes.defaultSpace,
+                  MSizes.sm,
+                  MSizes.defaultSpace,
+                  MSizes.defaultSpace,
+                ),
+                child: Column(
+                  children: [
+                    const MHomeAppbar(),
+                    const SizedBox(height: 20),
 
-                  const BudgetProgressLoader(compact: true),
-                  const SizedBox(height: 20),
+                    /// Balance Card
+                    MGradientBalanceCard(transactions: transactions),
+                    const SizedBox(height: 20),
 
-                  /// Recent Transactions Heading
-                  MSectionHeading(
-                    title: 'Recent Transactions',
-                    showActionbutton: transactions.isNotEmpty,
-                    onPressed: onViewAllTransactions,
-                  ),
-                  const SizedBox(height: MSizes.sm),
+                    const UpcomingBillsCard(),
 
-                  /// Recent Transactions List
-                  if (recent.isEmpty)
-                    const MEmptyState(
-                      icon: Icons.receipt_long_outlined,
-                      title: 'No transactions yet',
-                      subtitle: 'Tap + to add your first income or expense',
-                    )
-                  else
-                    Builder(
-                      builder: (context) {
-                        final isDark = MHelperFunctions.isDarkMode(context);
-                        return Container(
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            color:
-                                isDark ? MColors.cardDark : MColors.cardLight,
-                            borderRadius:
-                                BorderRadius.circular(MSizes.borderRadiusLg),
-                            border: Border.all(
-                              color: isDark
-                                  ? MColors.darkBorder
-                                  : MColors.lightBorder,
-                              width: 1.0,
-                            ),
-                          ),
-                          child: ClipRRect(
-                            borderRadius:
-                                BorderRadius.circular(MSizes.borderRadiusLg),
-                            child: Column(
-                              children: [
-                                for (var i = 0; i < recent.length; i++) ...[
-                                  if (i > 0)
-                                    Divider(
-                                      height: 1,
-                                      thickness: 0.8,
-                                      color: isDark
-                                          ? MColors.darkDivider
-                                          : MColors.lightDivider,
-                                    ),
-                                  _RecentTransactionRow(
-                                    transaction: recent[i],
-                                    onTap: () {
-                                      showTransactionDetailSheet(
-                                        context,
-                                        recent[i],
-                                      );
-                                    },
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        );
-                      },
+                    const BudgetProgressLoader(compact: true),
+                    const SizedBox(height: 20),
+
+                    /// Recent Transactions Heading
+                    MSectionHeading(
+                      title: 'Recent Transactions',
+                      showActionbutton: transactions.isNotEmpty,
+                      onPressed: onViewAllTransactions,
                     ),
-                ],
+                    const SizedBox(height: MSizes.sm),
+
+                    /// Recent Transactions List
+                    if (recent.isEmpty)
+                      const MEmptyState(
+                        icon: Icons.receipt_long_outlined,
+                        title: 'No transactions yet',
+                        subtitle: 'Tap + to add your first income or expense',
+                      )
+                    else
+                      Builder(
+                        builder: (context) {
+                          final isDark = MHelperFunctions.isDarkMode(context);
+                          return Container(
+                            width: double.infinity,
+                            decoration: BoxDecoration(
+                              color:
+                                  isDark ? MColors.cardDark : MColors.cardLight,
+                              borderRadius:
+                                  BorderRadius.circular(MSizes.borderRadiusLg),
+                              border: Border.all(
+                                color: isDark
+                                    ? MColors.darkBorder
+                                    : MColors.lightBorder,
+                                width: 1.0,
+                              ),
+                            ),
+                            child: ClipRRect(
+                              borderRadius:
+                                  BorderRadius.circular(MSizes.borderRadiusLg),
+                              child: Column(
+                                children: [
+                                  for (var i = 0; i < recent.length; i++) ...[
+                                    if (i > 0)
+                                      Divider(
+                                        height: 1,
+                                        thickness: 0.8,
+                                        color: isDark
+                                            ? MColors.darkDivider
+                                            : MColors.lightDivider,
+                                      ),
+                                    _RecentTransactionRow(
+                                      transaction: recent[i],
+                                      onTap: () {
+                                        showTransactionDetailSheet(
+                                          context,
+                                          recent[i],
+                                        );
+                                      },
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                  ],
+                ),
               ),
             ),
           );

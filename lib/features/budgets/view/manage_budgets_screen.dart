@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:finora/core/constants/category_icons.dart';
+import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/constants/sizes.dart';
 import 'package:finora/core/currency/currency_scope.dart';
 import 'package:finora/core/utils/helper_functions.dart';
@@ -94,13 +96,28 @@ class ManageBudgetsScreen extends StatelessWidget {
                 };
 
                 if (budgets.isEmpty) {
-                  return MEmptyState(
-                    icon: Icons.account_balance_wallet_outlined,
-                    title: 'No budgets yet',
-                    subtitle:
-                        'Set monthly limits for total expenses or categories',
-                    actionLabel: 'Add budget',
-                    onAction: () => _openAdd(context),
+                  return RefreshIndicator(
+                    color: MColors.primary,
+                    onRefresh: () async {
+                      HapticFeedback.lightImpact();
+                      context.read<BudgetBloc>().add(LoadBudgets());
+                    },
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: [
+                        SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.6,
+                          child: MEmptyState(
+                            icon: Icons.account_balance_wallet_outlined,
+                            title: 'No budgets yet',
+                            subtitle:
+                                'Set monthly limits for total expenses or categories',
+                            actionLabel: 'Add budget',
+                            onAction: () => _openAdd(context),
+                          ),
+                        ),
+                      ],
+                    ),
                   );
                 }
 
@@ -127,10 +144,18 @@ class ManageBudgetsScreen extends StatelessWidget {
 
                     final symbol = CurrencyScope.of(context);
 
-                    return ListView.builder(
-                      padding: const EdgeInsets.all(MSizes.defaultSpace),
-                      itemCount: progress.length,
-                      itemBuilder: (context, index) {
+                    return RefreshIndicator(
+                      color: MColors.primary,
+                      onRefresh: () async {
+                        HapticFeedback.lightImpact();
+                        context.read<BudgetBloc>().add(LoadBudgets());
+                        context.read<TransactionBloc>().add(LoadTransaction());
+                      },
+                      child: ListView.builder(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.all(MSizes.defaultSpace),
+                        itemCount: progress.length,
+                        itemBuilder: (context, index) {
                         final item = progress[index];
                         final barColor = item.isOverBudget
                             ? Colors.red
@@ -179,6 +204,7 @@ class ManageBudgetsScreen extends StatelessWidget {
                           ),
                         );
                       },
+                    ),
                     );
                   },
                 );
