@@ -23,6 +23,7 @@ import 'package:finora/features/recurring/view/manage_recurring_screen.dart';
 import 'package:finora/features/security/view/pin_entry_sheet.dart';
 import 'package:finora/features/settings/bloc/settings_bloc.dart';
 import 'package:finora/features/settings/view/manage_categories_screen.dart';
+import 'package:finora/features/tools/view/financial_tools_screen.dart';
 import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
 import 'package:finora/data/seed/sample_data_seeder.dart';
 import 'package:finora/shared/widgets/appbar.dart';
@@ -977,8 +978,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   title: const Text('Full Backup (ZIP)',
                       style: TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: const Text(
-                      'Includes all data and saved receipt images'),
+                  subtitle:
+                      const Text('Includes all data and saved receipt images'),
                   trailing: const Icon(Icons.chevron_right),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -1520,6 +1521,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(height: MSizes.md),
               _SettingsSectionCard(
                 isDark: isDark,
+                title: 'Tools',
+                child: Column(
+                  children: [
+                    _SettingsTile(
+                      icon: Icons.calculate_outlined,
+                      title: 'Financial planning tools',
+                      iconColor: MColors.primary,
+                      subtitle:
+                          'EMI, SIP, Compound Interest & Savings Goal calculators',
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        MHelperFunctions.navigateToScreen(
+                          context,
+                          const FinancialToolsScreen(),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: MSizes.md),
+              _SettingsSectionCard(
+                isDark: isDark,
                 title: 'Security',
                 child: Column(
                   children: [
@@ -1637,7 +1661,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       icon: Icons.cleaning_services_outlined,
                       title: 'Clear data',
                       iconColor: MColors.expenseRed,
-                      subtitle: 'Select specific data to remove (transactions, budgets, etc.)',
+                      subtitle:
+                          'Select specific data to remove (transactions, budgets, etc.)',
                       onTap: _showClearDataSheet,
                       destructive: true,
                     ),
@@ -1662,10 +1687,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     Container(
                       padding: const EdgeInsets.all(MSizes.md),
                       decoration: BoxDecoration(
-                        color: MColors.primary.withValues(alpha: isDark ? 0.12 : 0.08),
+                        color: MColors.primary
+                            .withValues(alpha: isDark ? 0.12 : 0.08),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: MColors.primary.withValues(alpha: isDark ? 0.25 : 0.18),
+                          color: MColors.primary
+                              .withValues(alpha: isDark ? 0.25 : 0.18),
                         ),
                       ),
                       child: Row(
@@ -1695,14 +1722,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                       style: TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.bold,
-                                        color: isDark ? MColors.darkInkPrimary : MColors.lightInkPrimary,
+                                        color: isDark
+                                            ? MColors.darkInkPrimary
+                                            : MColors.lightInkPrimary,
                                       ),
                                     ),
                                     const SizedBox(width: 8),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 6, vertical: 2),
                                       decoration: BoxDecoration(
-                                        color: MColors.primary.withValues(alpha: 0.15),
+                                        color: MColors.primary
+                                            .withValues(alpha: 0.15),
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: Text(
@@ -1721,7 +1752,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   'Personal finance, offline & private.',
                                   style: TextStyle(
                                     fontSize: 11.5,
-                                    color: isDark ? MColors.darkInkSecondary : MColors.lightInkSecondary,
+                                    color: isDark
+                                        ? MColors.darkInkSecondary
+                                        : MColors.lightInkSecondary,
                                   ),
                                 ),
                               ],
@@ -1747,7 +1780,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       iconColor: isDark
                           ? MColors.darkInkTertiary
                           : MColors.lightInkSecondary,
-                      subtitle: 'Report bugs or share feature ideas directly with developer',
+                      subtitle:
+                          'Report bugs or share feature ideas directly with developer',
                       onTap: _sendFeedback,
                     ),
                   ],
@@ -1774,35 +1808,24 @@ class _SettingsSectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(MSizes.md),
-      decoration: BoxDecoration(
-        color: isDark ? MColors.cardDark : MColors.cardLight,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: isDark ? MColors.darkBorder : MColors.lightBorder,
-          width: 1.0,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                  letterSpacing: 0.3,
-                  color: isDark
-                      ? MColors.darkInkSecondary
-                      : MColors.lightInkSecondary,
-                ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 8),
+          child: Text(
+            title.toUpperCase(),
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.8,
+              color:
+                  isDark ? MColors.darkInkTertiary : MColors.lightInkTertiary,
+            ),
           ),
-          const SizedBox(height: MSizes.md),
-          child,
-        ],
-      ),
+        ),
+        child,
+      ],
     );
   }
 }
@@ -1833,53 +1856,59 @@ class _SettingsTile extends StatelessWidget {
     return Material(
       color: isDark ? MColors.darkSurfaceSubtle : MColors.lightSurfaceSubtle,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(10),
         side: BorderSide(
           color: isDark ? MColors.darkBorder : MColors.lightBorder,
-          width: 1.0,
+          width: 0.8,
         ),
       ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(10),
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: MSizes.sm,
-            vertical: MSizes.md,
+            horizontal: 14.0,
+            vertical: 12.0,
           ),
           child: Row(
             children: [
               Container(
-                width: 36,
-                height: 36,
+                width: 38,
+                height: 38,
                 decoration: BoxDecoration(
                   color: accent.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(icon, size: 20, color: accent),
               ),
-              const SizedBox(width: MSizes.md),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       title,
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: destructive
+                            ? MColors.expenseRed
+                            : (isDark
+                                ? MColors.darkInkPrimary
+                                : MColors.lightInkPrimary),
+                      ),
                     ),
                     if (subtitle != null) ...[
                       const SizedBox(height: 2),
                       Text(
                         subtitle!,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
-                                  ?.color
-                                  ?.withValues(alpha: 0.7),
-                            ),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: isDark
+                              ? MColors.darkInkSecondary
+                              : MColors.lightInkSecondary,
+                          height: 1.25,
+                        ),
                       ),
                     ],
                   ],
@@ -1887,12 +1916,11 @@ class _SettingsTile extends StatelessWidget {
               ),
               if (onTap != null)
                 Icon(
-                  Icons.chevron_right,
-                  color: Theme.of(context)
-                      .textTheme
-                      .bodySmall
-                      ?.color
-                      ?.withValues(alpha: 0.5),
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: isDark
+                      ? MColors.darkInkTertiary
+                      : MColors.lightInkTertiary,
                 ),
             ],
           ),
@@ -1927,49 +1955,53 @@ class _SettingsSwitchTile extends StatelessWidget {
     return Material(
       color: isDark ? MColors.darkSurfaceSubtle : MColors.lightSurfaceSubtle,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(10),
         side: BorderSide(
           color: isDark ? MColors.darkBorder : MColors.lightBorder,
-          width: 1.0,
+          width: 0.8,
         ),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: MSizes.sm,
-          vertical: MSizes.sm,
+          horizontal: 14.0,
+          vertical: 10.0,
         ),
         child: Row(
           children: [
             Container(
-              width: 36,
-              height: 36,
+              width: 38,
+              height: 38,
               decoration: BoxDecoration(
                 color: accent.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(icon, size: 20, color: accent),
             ),
-            const SizedBox(width: MSizes.md),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     title,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: isDark
+                          ? MColors.darkInkPrimary
+                          : MColors.lightInkPrimary,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.color
-                              ?.withValues(alpha: 0.7),
-                        ),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: isDark
+                          ? MColors.darkInkSecondary
+                          : MColors.lightInkSecondary,
+                      height: 1.25,
+                    ),
                   ),
                 ],
               ),

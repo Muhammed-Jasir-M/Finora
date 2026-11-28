@@ -1,0 +1,287 @@
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:finora/core/constants/colors.dart';
+import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/core/utils/helper_functions.dart';
+
+class CalculatorBreakdownItem {
+  const CalculatorBreakdownItem({
+    required this.label,
+    required this.formattedAmount,
+    required this.color,
+    required this.percentage,
+    required this.value,
+  });
+
+  final String label;
+  final String formattedAmount;
+  final Color color;
+  final double percentage;
+  final double value;
+}
+
+/// An editorial summary card presenting calculation results, key metrics, and an interactive fl_chart donut breakdown.
+class CalculatorResultCard extends StatelessWidget {
+  const CalculatorResultCard({
+    super.key,
+    required this.primaryLabel,
+    required this.primaryValue,
+    this.primarySubtext,
+    required this.breakdownItems,
+    this.centerChartLabel,
+  });
+
+  final String primaryLabel;
+  final String primaryValue;
+  final String? primarySubtext;
+  final List<CalculatorBreakdownItem> breakdownItems;
+  final String? centerChartLabel;
+
+  void _copySummary(BuildContext context) {
+    HapticFeedback.mediumImpact();
+    final buffer = StringBuffer();
+    buffer.writeln('$primaryLabel: $primaryValue');
+    if (primarySubtext != null) {
+      buffer.writeln('($primarySubtext)');
+    }
+    buffer.writeln('\nBreakdown:');
+    for (final item in breakdownItems) {
+      buffer.writeln(
+          '• ${item.label}: ${item.formattedAmount} (${item.percentage.toStringAsFixed(1)}%)');
+    }
+
+    Clipboard.setData(ClipboardData(text: buffer.toString()));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Calculation summary copied to clipboard'),
+        duration: Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = MHelperFunctions.isDarkMode(context);
+    final cardBg =
+        isDark ? MColors.darkSurfaceSubtle : MColors.lightSurfaceSubtle;
+    final borderColor = isDark ? MColors.darkBorder : MColors.lightBorder;
+
+    final totalValue =
+        breakdownItems.fold(0.0, (acc, item) => acc + item.value);
+
+    final sections = breakdownItems.map((item) {
+      final val = totalValue > 0 ? item.value : 1.0;
+      return PieChartSectionData(
+        value: val,
+        color: item.color,
+        radius: 18,
+        showTitle: false,
+      );
+    }).toList();
+
+    return Container(
+      padding: const EdgeInsets.all(MSizes.md),
+      decoration: BoxDecoration(
+        color: cardBg,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: borderColor, width: 0.8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Primary Metric Header with Copy button
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                primaryLabel,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: isDark
+                      ? MColors.darkInkSecondary
+                      : MColors.lightInkSecondary,
+                ),
+              ),
+              GestureDetector(
+                onTap: () => _copySummary(context),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.06)
+                        : Colors.black.withValues(alpha: 0.04),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.copy_rounded,
+                        size: 11,
+                        color: isDark
+                            ? MColors.darkInkTertiary
+                            : MColors.lightInkTertiary,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Copy',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w500,
+                          color: isDark
+                              ? MColors.darkInkTertiary
+                              : MColors.lightInkTertiary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                primaryValue,
+                style: TextStyle(
+                  fontFamily: 'Lato',
+                  fontSize: 26,
+                  fontWeight: FontWeight.bold,
+                  color:
+                      isDark ? MColors.darkInkPrimary : MColors.lightInkPrimary,
+                ),
+              ),
+              if (primarySubtext != null) ...[
+                const SizedBox(width: 8),
+                Text(
+                  primarySubtext!,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: isDark
+                        ? MColors.darkInkTertiary
+                        : MColors.lightInkTertiary,
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const Divider(height: 24),
+
+          // Visual Donut Chart + Legend Row
+          Row(
+            children: [
+              // Donut Chart
+              SizedBox(
+                width: 110,
+                height: 110,
+                child: RepaintBoundary(
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      PieChart(
+                        PieChartData(
+                          sections: sections,
+                          centerSpaceRadius: 36,
+                          sectionsSpace: 2,
+                          startDegreeOffset: -90,
+                        ),
+                        duration: const Duration(milliseconds: 400),
+                        curve: Curves.easeOutCubic,
+                      ),
+                      if (centerChartLabel != null)
+                        Text(
+                          centerChartLabel!,
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: isDark
+                                ? MColors.darkInkTertiary
+                                : MColors.lightInkTertiary,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 20),
+
+              // Breakdown Legend Items
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: breakdownItems.map((item) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              color: item.color,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      item.label,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
+                                        color: isDark
+                                            ? MColors.darkInkSecondary
+                                            : MColors.lightInkSecondary,
+                                      ),
+                                    ),
+                                    Text(
+                                      '${item.percentage.toStringAsFixed(1)}%',
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: isDark
+                                            ? MColors.darkInkTertiary
+                                            : MColors.lightInkTertiary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 1),
+                                Text(
+                                  item.formattedAmount,
+                                  style: const TextStyle(
+                                    fontFamily: 'Lato',
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
