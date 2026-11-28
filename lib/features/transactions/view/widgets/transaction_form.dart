@@ -7,10 +7,13 @@ import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/constants/sizes.dart';
 import 'package:finora/core/currency/currency_scope.dart';
 import 'package:finora/core/utils/helper_functions.dart';
+import 'package:finora/core/utils/money_format.dart';
+import 'package:finora/data/models/budget/budget_model.dart';
 import 'package:finora/data/models/category/category_model.dart';
 import 'package:finora/data/models/enum/enum.dart';
 import 'package:finora/data/models/transaction/transaction_model.dart';
 import 'package:finora/core/storage/receipt_storage.dart';
+import 'package:finora/features/budgets/bloc/budget_bloc.dart';
 import 'package:finora/features/categories/bloc/category_bloc.dart';
 import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
 import 'package:finora/features/transactions/view/widgets/category_picker_sheet.dart';
@@ -55,6 +58,8 @@ class _MTransactionFormState extends State<MTransactionForm> {
   void initState() {
     super.initState();
     context.read<CategoryBloc>().add(LoadCategories());
+    context.read<BudgetBloc>().add(LoadBudgets());
+    _amountController.addListener(_onAmountChanged);
 
     if (widget.isEditing && widget.transaction != null) {
       final transaction = widget.transaction!;
@@ -72,10 +77,107 @@ class _MTransactionFormState extends State<MTransactionForm> {
 
   @override
   void dispose() {
+    _amountController.removeListener(_onAmountChanged);
     _amountController.dispose();
     _categoryController.dispose();
     _noteController.dispose();
     super.dispose();
+  }
+
+  void _onAmountChanged() {
+    if (mounted) setState(() {});
+  }
+
+  Widget? _buildSpendingGuard(String currencySymbol, bool isDark) {
+    if (_transactionType != TransactionType.expense) return null;
+
+    final enteredAmount = double.tryParse(_amountController.text.trim()) ?? 0.0;
+    if (enteredAmount <= 0) return null;
+
+    final now = DateTime.now();
+    if (_selectedDateTime.year != now.year ||
+        _selectedDateTime.month != now.month) {
+      return null;
+    }
+
+    final budgetState = context.watch<BudgetBloc>().state;
+    if (budgetState is! BudgetLoaded || budgetState.budgets.isEmpty) {
+      return null;
+    }
+
+    final transactionState = context.watch<TransactionBloc>().state;
+    final transactions = transactionState is TransactionLoaded
+        ? transactionState.transactions
+        : <TransactionModel>[];
+
+    final currentMonthExpenses = transactions.where((t) {
+      if (t.type != TransactionType.expense) return false;
+      if (widget.isEditing &&
+          widget.transaction != null &&
+          t.tId == widget.transaction!.tId) {
+        return false;
+      }
+      return t.dateTime.year == now.year && t.dateTime.month == now.month;
+    }).toList();
+
+    BudgetModel? matchedBudget;
+    String budgetTitle = '';
+    double currentSpent = 0.0;
+
+    if (_selectedCategory != CategoryModel.empty()) {
+      for (final b in budgetState.budgets) {
+        if (b.categoryId == _selectedCategory.cId) {
+          matchedBudget = b;
+          budgetTitle = _selectedCategory.title;
+          currentSpent = currentMonthExpenses
+              .where((t) => t.category.cId == _selectedCategory.cId)
+              .fold(0.0, (sum, t) => sum + t.amount);
+          break;
+        }
+      }
+    }
+
+    if (matchedBudget == null) {
+      for (final b in budgetState.budgets) {
+        if (b.categoryId == null) {
+          matchedBudget = b;
+          budgetTitle = 'Total expenses';
+          currentSpent = currentMonthExpenses.fold(
+            0.0,
+            (sum, t) => sum + t.amount,
+          );
+          break;
+        }
+      }
+    }
+
+    if (matchedBudget == null || matchedBudget.amountLimit <= 0) {
+      return null;
+    }
+
+    final limit = matchedBudget.amountLimit;
+    final projectedSpent = currentSpent + enteredAmount;
+
+    if (projectedSpent > limit) {
+      final overBy = projectedSpent - limit;
+      return _SpendingGuardBanner(
+        isOverLimit: true,
+        isDark: isDark,
+        message:
+            'This will exceed your $budgetTitle budget for this month by ${MoneyFormat.amount(overBy, currencySymbol, decimals: 0)}.',
+      );
+    } else if (projectedSpent >= limit * 0.8) {
+      final percent = (projectedSpent / limit * 100).toInt();
+      final remaining = limit - projectedSpent;
+      return _SpendingGuardBanner(
+        isOverLimit: false,
+        isDark: isDark,
+        message:
+            'This will use $percent% of your $budgetTitle budget (${MoneyFormat.amount(remaining, currencySymbol, decimals: 0)} remaining).',
+      );
+    }
+
+    return null;
   }
 
   Future<void> _openCategoryPicker() async {
@@ -158,6 +260,7 @@ class _MTransactionFormState extends State<MTransactionForm> {
     final isDark = MHelperFunctions.isDarkMode(context);
     final isEditing = widget.isEditing;
     final currencySymbol = CurrencyScope.of(context);
+    final spendingGuard = _buildSpendingGuard(currencySymbol, isDark);
 
     return BlocListener<TransactionBloc, TransactionState>(
       listener: (context, state) {
@@ -267,6 +370,9 @@ class _MTransactionFormState extends State<MTransactionForm> {
                   contentPadding: const EdgeInsets.symmetric(vertical: 20),
                 ),
               ),
+              if (spendingGuard != null) ...[
+                spendingGuard,
+              ],
               const SizedBox(height: MSizes.spaceBtwItems),
               MTextFormField(
                 controller: _categoryController,
@@ -471,6 +577,63 @@ class _TypeChip extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _SpendingGuardBanner extends StatelessWidget {
+  const _SpendingGuardBanner({
+    required this.isOverLimit,
+    required this.isDark,
+    required this.message,
+  });
+
+  final bool isOverLimit;
+  final bool isDark;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final borderColor = isOverLimit ? MColors.expenseRed : MColors.secondary;
+    final bgColor = borderColor.withValues(alpha: isDark ? 0.12 : 0.08);
+    final icon =
+        isOverLimit ? Icons.warning_amber_rounded : Icons.info_outline_rounded;
+    final textColor = isOverLimit
+        ? (isDark ? const Color(0xFFFF8A80) : MColors.expenseRed)
+        : (isDark ? const Color(0xFFFFD54F) : MColors.secondary);
+
+    return Container(
+      margin: const EdgeInsets.only(top: MSizes.sm),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: borderColor.withValues(alpha: 0.5),
+          width: 1.0,
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 1),
+            child: Icon(icon, size: 16, color: borderColor),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              message,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w500,
+                color: textColor,
+                height: 1.35,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

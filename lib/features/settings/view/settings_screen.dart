@@ -24,6 +24,7 @@ import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
 import 'package:finora/data/seed/sample_data_seeder.dart';
 import 'package:finora/shared/widgets/appbar.dart';
 import 'package:finora/shared/widgets/confirm_dialog.dart';
+import 'package:finora/shared/widgets/currency_picker_sheet.dart';
 import 'package:finora/shared/widgets/empty_state.dart';
 import 'package:finora/shared/widgets/month_picker_sheet.dart';
 import 'package:finora/shared/widgets/text_form_field.dart';
@@ -861,6 +862,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  Future<void> _openCurrencyPicker(String currentSymbol) async {
+    final selected = await showCurrencyPickerSheet(
+      context: context,
+      currentSymbol: currentSymbol,
+    );
+    if (selected != null && mounted) {
+      context.read<SettingsBloc>().add(UpdateCurrencySymbol(selected));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -969,44 +980,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       },
                     ),
                     const SizedBox(height: MSizes.md),
-                    Text(
-                      'Currency',
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                    ),
-                    const SizedBox(height: MSizes.sm),
-                    Wrap(
-                      spacing: MSizes.sm,
-                      runSpacing: MSizes.sm,
-                      children: CurrencyOptions.symbols.map((symbol) {
-                        final selected = settings.currencySymbol == symbol;
-                        return ChoiceChip(
-                          label: Text(
-                            symbol,
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight:
-                                  selected ? FontWeight.bold : FontWeight.w500,
-                            ),
-                          ),
-                          selected: selected,
-                          onSelected: (_) {
-                            context
-                                .read<SettingsBloc>()
-                                .add(UpdateCurrencySymbol(symbol));
-                          },
-                          selectedColor: MColors.primary.withValues(alpha: 0.2),
-                          side: BorderSide(
-                            color: selected
-                                ? MColors.primary
-                                : (isDark
-                                    ? MColors.outline.withValues(alpha: 0.25)
-                                    : MColors.outline.withValues(alpha: 0.45)),
-                            width: selected ? 1.5 : 1.0,
-                          ),
-                        );
-                      }).toList(),
+                    _SettingsTile(
+                      icon: Icons.currency_exchange,
+                      title: 'Currency',
+                      subtitle:
+                          '${CurrencyOptions.find(settings.currencySymbol).name} (${settings.currencySymbol} · ${CurrencyOptions.find(settings.currencySymbol).code})',
+                      iconColor: MColors.primary,
+                      onTap: () => _openCurrencyPicker(settings.currencySymbol),
                     ),
                   ],
                 ),
