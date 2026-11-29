@@ -19,6 +19,8 @@ import 'package:finora/data/models/settings/app_settings.dart';
 import 'package:finora/features/budgets/bloc/budget_bloc.dart';
 import 'package:finora/features/budgets/view/manage_budgets_screen.dart';
 import 'package:finora/features/categories/bloc/category_bloc.dart';
+import 'package:finora/features/debts/bloc/debt_bloc.dart';
+import 'package:finora/features/debts/view/manage_debts_screen.dart';
 import 'package:finora/features/recurring/bloc/recurring_bloc.dart';
 import 'package:finora/features/recurring/view/manage_recurring_screen.dart';
 import 'package:finora/features/security/view/pin_entry_sheet.dart';
@@ -358,6 +360,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       categoryRepository: context.read<CategoryBloc>().repository,
       budgetRepository: context.read<BudgetBloc>().repository,
       settingsRepository: context.read<SettingsBloc>().repository,
+      debtRepository: context.read<DebtBloc>().repository,
     );
   }
 
@@ -1062,6 +1065,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final categoryBloc = context.read<CategoryBloc>();
     final budgetBloc = context.read<BudgetBloc>();
     final settingsBloc = context.read<SettingsBloc>();
+    final debtBloc = context.read<DebtBloc>();
 
     setState(() => _isBackupBusy = true);
     try {
@@ -1071,6 +1075,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       categoryBloc.add(LoadCategories());
       budgetBloc.add(LoadBudgets());
       settingsBloc.add(LoadSettings());
+      debtBloc.add(LoadDebts());
 
       if (!mounted) return;
       MHelperFunctions.showSnackBar(
@@ -1119,16 +1124,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final budgetBloc = context.read<BudgetBloc>();
     final recurringBloc = context.read<RecurringBloc>();
     final settingsBloc = context.read<SettingsBloc>();
+    final debtBloc = context.read<DebtBloc>();
     await ReceiptStorage().clearAll();
     await transactionBloc.repository.clearAll();
     await categoryBloc.repository.clearAll();
     await budgetBloc.repository.clearAll();
     await recurringBloc.repository.clearAll();
+    await debtBloc.repository.clearAll();
     await settingsBloc.repository.resetToDefaults();
     transactionBloc.add(LoadTransaction());
     categoryBloc.add(LoadCategories());
     budgetBloc.add(LoadBudgets());
     recurringBloc.add(LoadRecurring());
+    debtBloc.add(LoadDebts());
     settingsBloc.add(LoadSettings());
     setState(() {
       _isEditingName = false;
@@ -1160,6 +1168,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final categoryBloc = context.read<CategoryBloc>();
     final budgetBloc = context.read<BudgetBloc>();
     final recurringBloc = context.read<RecurringBloc>();
+    final debtBloc = context.read<DebtBloc>();
 
     try {
       await SampleDataSeeder.seedSampleData(
@@ -1167,12 +1176,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
         budgetRepository: budgetBloc.repository,
         transactionRepository: transactionBloc.repository,
         recurringRepository: recurringBloc.repository,
+        debtRepository: debtBloc.repository,
       );
 
       transactionBloc.add(LoadTransaction());
       categoryBloc.add(LoadCategories());
       budgetBloc.add(LoadBudgets());
       recurringBloc.add(LoadRecurring());
+      debtBloc.add(LoadDebts());
 
       if (!mounted) return;
       MHelperFunctions.showSnackBar(
@@ -1521,6 +1532,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         MHelperFunctions.navigateToScreen(
                           context,
                           const ManageRecurringScreen(),
+                        );
+                      },
+                    ),
+                    _SettingsTile(
+                      icon: Icons.people_outline_rounded,
+                      title: 'Debts & Borrowing',
+                      iconColor: MColors.primary,
+                      subtitle: 'Track who owes you and whom you owe',
+                      onTap: () {
+                        MHelperFunctions.navigateToScreen(
+                          context,
+                          const ManageDebtsScreen(),
                         );
                       },
                     ),

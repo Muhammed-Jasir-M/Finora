@@ -1,12 +1,16 @@
 import 'package:finora/core/constants/category_colors.dart';
 import 'package:finora/data/models/budget/budget_model.dart';
 import 'package:finora/data/models/category/category_model.dart';
+import 'package:finora/data/models/debt/debt_model.dart';
+import 'package:finora/data/models/debt/debt_settlement_model.dart';
+import 'package:finora/data/models/debt/debt_type.dart';
 import 'package:finora/data/models/enum/enum.dart';
 import 'package:finora/data/models/transaction/transaction_model.dart';
 import 'package:finora/data/models/recurring/recurrence_frequency.dart';
 import 'package:finora/data/models/recurring/recurring_transaction_model.dart';
 import 'package:finora/data/repositories/budget_repository.dart';
 import 'package:finora/data/repositories/category_repository.dart';
+import 'package:finora/data/repositories/debt_repository.dart';
 import 'package:finora/data/repositories/recurring_repository.dart';
 import 'package:finora/data/repositories/transaction_repository.dart';
 
@@ -18,6 +22,7 @@ class SampleDataSeeder {
     required BudgetRepository budgetRepository,
     required TransactionRepository transactionRepository,
     RecurringRepository? recurringRepository,
+    DebtRepository? debtRepository,
   }) async {
     // 1. Clear everything
     await transactionRepository.clearAll();
@@ -25,6 +30,9 @@ class SampleDataSeeder {
     await categoryRepository.clearAll();
     if (recurringRepository != null) {
       await recurringRepository.clearAll();
+    }
+    if (debtRepository != null) {
+      await debtRepository.clearAll();
     }
 
     // 2. Add custom/default categories (similar to default_categories but let's insert them and hold references)
@@ -90,6 +98,20 @@ class SampleDataSeeder {
         title: 'Investment',
         iconIndex: 17,
         color: categoryColorSwatches[6].toARGB32(),
+        type: TransactionType.income,
+      ),
+      CategoryModel(
+        cId: 'cat_lending',
+        title: 'Lending & Friends',
+        iconIndex: 16,
+        color: categoryColorSwatches[8].toARGB32(),
+        type: TransactionType.expense,
+      ),
+      CategoryModel(
+        cId: 'cat_borrowing',
+        title: 'Borrowing & Friends',
+        iconIndex: 16,
+        color: categoryColorSwatches[4].toARGB32(),
         type: TransactionType.income,
       ),
     ];
@@ -417,7 +439,8 @@ class SampleDataSeeder {
           title: 'Gym Membership',
           amount: 1500,
           type: TransactionType.expense,
-          category: categories.firstWhere((c) => c.cId == 'cat_health', orElse: () => categories.first),
+          category: categories.firstWhere((c) => c.cId == 'cat_health',
+              orElse: () => categories.first),
           frequency: RecurrenceFrequency.monthly,
           startDate: now.subtract(const Duration(days: 180)),
           nextDueDate: now.add(const Duration(days: 12)),
@@ -442,6 +465,81 @@ class SampleDataSeeder {
 
       for (final rec in sampleRecurring) {
         await recurringRepository.addRecurring(rec);
+      }
+    }
+
+    // 5. Add sample debts & settlements
+    if (debtRepository != null) {
+      final sampleDebts = [
+        DebtModel(
+          id: 'debt_sample_rahul',
+          personName: 'Rahul Sharma',
+          type: DebtType.lent,
+          totalAmount: 1500,
+          date: now.subtract(const Duration(days: 10)),
+          dueDate: now.add(const Duration(days: 5)),
+          note: 'Dinner & cab split from weekend trip',
+          settlements: [
+            DebtSettlementModel(
+              id: 'settle_sample_rahul_1',
+              amount: 500,
+              date: now.subtract(const Duration(days: 3)),
+              note: 'UPI transfer for dinner share',
+            ),
+          ],
+          isSettled: false,
+        ),
+        DebtModel(
+          id: 'debt_sample_alex',
+          personName: 'Alex Mercer',
+          type: DebtType.borrowed,
+          totalAmount: 850,
+          date: now.subtract(const Duration(days: 7)),
+          dueDate: now.add(const Duration(days: 3)),
+          note: 'Bought concert tickets on my behalf',
+          settlements: [],
+          isSettled: false,
+        ),
+        DebtModel(
+          id: 'debt_sample_priya',
+          personName: 'Priya Patel',
+          type: DebtType.lent,
+          totalAmount: 2000,
+          date: now.subtract(const Duration(days: 25)),
+          dueDate: now.subtract(const Duration(days: 5)), // Overdue
+          note: 'College books and course materials',
+          settlements: [
+            DebtSettlementModel(
+              id: 'settle_sample_priya_1',
+              amount: 1000,
+              date: now.subtract(const Duration(days: 12)),
+              note: 'Part 1 payback',
+            ),
+          ],
+          isSettled: false,
+        ),
+        DebtModel(
+          id: 'debt_sample_vikram',
+          personName: 'Vikram Singh',
+          type: DebtType.lent,
+          totalAmount: 1200,
+          date: now.subtract(const Duration(days: 30)),
+          dueDate: now.subtract(const Duration(days: 10)),
+          note: 'Emergency grocery split',
+          settlements: [
+            DebtSettlementModel(
+              id: 'settle_sample_vikram_1',
+              amount: 1200,
+              date: now.subtract(const Duration(days: 15)),
+              note: 'Full settlement via GPay',
+            ),
+          ],
+          isSettled: true, // Fully settled
+        ),
+      ];
+
+      for (final debt in sampleDebts) {
+        await debtRepository.add(debt);
       }
     }
   }

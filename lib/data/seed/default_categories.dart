@@ -98,6 +98,20 @@ class DefaultCategoriesSeeder {
         color: categoryColorSwatches[6].toARGB32(),
         type: TransactionType.income,
       ),
+      CategoryModel(
+        cId: 'default_lending',
+        title: 'Lending & Friends',
+        iconIndex: 16,
+        color: categoryColorSwatches[8].toARGB32(),
+        type: TransactionType.expense,
+      ),
+      CategoryModel(
+        cId: 'default_borrowing',
+        title: 'Borrowing & Friends',
+        iconIndex: 16,
+        color: categoryColorSwatches[4].toARGB32(),
+        type: TransactionType.income,
+      ),
     ];
   }
 }

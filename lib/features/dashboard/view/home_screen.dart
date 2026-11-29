@@ -16,6 +16,8 @@ import 'package:finora/features/dashboard/widgets/home_appbar.dart';
 import 'package:finora/features/recurring/bloc/recurring_bloc.dart';
 import 'package:finora/features/recurring/view/manage_recurring_screen.dart';
 import 'package:finora/features/recurring/widgets/upcoming_bills_card.dart';
+import 'package:finora/features/debts/view/manage_debts_screen.dart';
+import 'package:finora/features/debts/widgets/debts_dashboard_card.dart';
 import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
 import 'package:finora/features/transactions/view/transaction_detail_screen.dart';
 import 'package:finora/shared/widgets/appbar.dart';
@@ -39,6 +41,16 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final appBarActions = [
+      IconButton(
+        onPressed: () {
+          MHelperFunctions.navigateToScreen(
+            context,
+            const ManageDebtsScreen(),
+          );
+        },
+        tooltip: 'Debts & Borrowing',
+        icon: const Icon(Icons.people_alt_outlined),
+      ),
       IconButton(
         onPressed: () {
           MHelperFunctions.navigateToScreen(
@@ -141,6 +153,8 @@ class HomeScreen extends StatelessWidget {
                     const SizedBox(height: 20),
 
                     const UpcomingBillsCard(),
+
+                    const DebtsDashboardCard(),
 
                     const BudgetProgressLoader(compact: true),
                     const SizedBox(height: 20),

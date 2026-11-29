@@ -31,6 +31,7 @@ class MTextFormField extends StatelessWidget {
     this.prefixText,
     this.prefixWidget,
     this.isRequired = false,
+    this.textCapitalization = TextCapitalization.none,
   });
 
   final TextEditingController? controller;
@@ -41,6 +42,7 @@ class MTextFormField extends StatelessWidget {
   final IconData? suffixIcon;
   final Color? fillColor;
   final TextInputType? keyboardType;
+  final TextCapitalization textCapitalization;
   final bool readOnly, isOpened, isDense;
   final VoidCallback? onTap;
   final VoidCallback? onIconPressed;
@@ -72,6 +74,7 @@ class MTextFormField extends StatelessWidget {
       readOnly: readOnly,
       controller: controller,
       keyboardType: keyboardType,
+      textCapitalization: textCapitalization,
       textAlignVertical: (maxLines ?? 1) > 1
           ? TextAlignVertical.top
           : TextAlignVertical.center,

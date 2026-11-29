@@ -7,11 +7,15 @@ import 'package:finora/core/constants/app_branding.dart';
 import 'package:finora/core/storage/receipt_storage.dart';
 import 'package:finora/data/models/budget/budget_model.dart';
 import 'package:finora/data/models/category/category_model.dart';
+import 'package:finora/data/models/debt/debt_model.dart';
+import 'package:finora/data/models/debt/debt_settlement_model.dart';
+import 'package:finora/data/models/debt/debt_type.dart';
 import 'package:finora/data/models/enum/enum.dart';
 import 'package:finora/data/models/settings/app_settings.dart';
 import 'package:finora/data/models/transaction/transaction_model.dart';
 import 'package:finora/data/repositories/budget_repository.dart';
 import 'package:finora/data/repositories/category_repository.dart';
+import 'package:finora/data/repositories/debt_repository.dart';
 import 'package:finora/data/repositories/settings_repository.dart';
 import 'package:finora/data/repositories/transaction_repository.dart';
 import 'package:path/path.dart' as p;
@@ -33,11 +37,13 @@ class BackupService {
     required CategoryRepository categoryRepository,
     required BudgetRepository budgetRepository,
     required SettingsRepository settingsRepository,
+    DebtRepository? debtRepository,
     ReceiptStorage? receiptStorage,
   })  : _transactionRepository = transactionRepository,
         _categoryRepository = categoryRepository,
         _budgetRepository = budgetRepository,
         _settingsRepository = settingsRepository,
+        _debtRepository = debtRepository,
         _receiptStorage = receiptStorage ?? ReceiptStorage();
 
   /// v1 = single JSON with optional base64 photos.
@@ -48,12 +54,14 @@ class BackupService {
   final CategoryRepository _categoryRepository;
   final BudgetRepository _budgetRepository;
   final SettingsRepository _settingsRepository;
+  final DebtRepository? _debtRepository;
   final ReceiptStorage _receiptStorage;
 
   Future<void> exportAndShare() async {
     final transactions = await _transactionRepository.getAll();
     final categories = await _categoryRepository.getAll();
     final budgets = await _budgetRepository.getAll();
+    final debts = _debtRepository?.getAll() ?? <DebtModel>[];
     final settings = _settingsRepository.getSettingsSync();
 
     final archive = Archive();
@@ -89,6 +97,7 @@ class BackupService {
       'categories': categories.map(_categoryToJson).toList(),
       'budgets': budgets.map(_budgetToJson).toList(),
       'transactions': transactionMaps,
+      'debts': debts.map(_debtToJson).toList(),
     };
 
     final jsonBytes = utf8.encode(
@@ -125,6 +134,7 @@ class BackupService {
     final transactions = await _transactionRepository.getAll();
     final categories = await _categoryRepository.getAll();
     final budgets = await _budgetRepository.getAll();
+    final debts = _debtRepository?.getAll() ?? <DebtModel>[];
     final settings = _settingsRepository.getSettingsSync();
 
     final transactionMaps = transactions.map((t) {
@@ -145,6 +155,7 @@ class BackupService {
       'categories': categories.map(_categoryToJson).toList(),
       'budgets': budgets.map(_budgetToJson).toList(),
       'transactions': transactionMaps,
+      'debts': debts.map(_debtToJson).toList(),
     };
 
     final jsonString = const JsonEncoder.withIndent('  ').convert(payload);
@@ -273,6 +284,9 @@ class BackupService {
     await _transactionRepository.clearAll();
     await _categoryRepository.clearAll();
     await _budgetRepository.clearAll();
+    if (_debtRepository != null) {
+      await _debtRepository.clearAll();
+    }
 
     for (final item in categoriesJson) {
       if (item is Map<String, dynamic>) {
@@ -294,6 +308,19 @@ class BackupService {
           receiptBytesByArchivePath: receiptBytesByArchivePath,
         );
         await _transactionRepository.add(transaction);
+      }
+    }
+
+    if (_debtRepository != null) {
+      final debtsJson = decoded['debts'];
+      if (debtsJson is List) {
+        for (final item in debtsJson) {
+          if (item is Map) {
+            await _debtRepository.add(
+              _debtFromJson(Map<String, dynamic>.from(item)),
+            );
+          }
+        }
       }
     }
 
@@ -398,4 +425,52 @@ class BackupService {
     if (ext.isEmpty) return '.jpg';
     return ext;
   }
+
+  Map<String, dynamic> _debtToJson(DebtModel d) => {
+        'id': d.id,
+        'personName': d.personName,
+        'type': d.type.name,
+        'totalAmount': d.totalAmount,
+        'date': d.date.toUtc().toIso8601String(),
+        'dueDate': d.dueDate?.toUtc().toIso8601String(),
+        'note': d.note,
+        'isSettled': d.isSettled,
+        'transactionId': d.transactionId,
+        'settlements': d.settlements.map(_settlementToJson).toList(),
+      };
+
+  DebtModel _debtFromJson(Map<String, dynamic> json) => DebtModel(
+        id: json['id'] as String,
+        personName: json['personName'] as String,
+        type: DebtType.values.byName(json['type'] as String),
+        totalAmount: (json['totalAmount'] as num).toDouble(),
+        date: DateTime.parse(json['date'] as String).toLocal(),
+        dueDate: json['dueDate'] != null
+            ? DateTime.parse(json['dueDate'] as String).toLocal()
+            : null,
+        note: json['note'] as String? ?? '',
+        isSettled: json['isSettled'] as bool? ?? false,
+        transactionId: json['transactionId'] as String?,
+        settlements: (json['settlements'] as List? ?? [])
+            .whereType<Map>()
+            .map((s) => _settlementFromJson(Map<String, dynamic>.from(s)))
+            .toList(),
+      );
+
+  Map<String, dynamic> _settlementToJson(DebtSettlementModel s) => {
+        'id': s.id,
+        'amount': s.amount,
+        'date': s.date.toUtc().toIso8601String(),
+        'note': s.note,
+        'transactionId': s.transactionId,
+      };
+
+  DebtSettlementModel _settlementFromJson(Map<String, dynamic> json) =>
+      DebtSettlementModel(
+        id: json['id'] as String,
+        amount: (json['amount'] as num).toDouble(),
+        date: DateTime.parse(json['date'] as String).toLocal(),
+        note: json['note'] as String? ?? '',
+        transactionId: json['transactionId'] as String?,
+      );
 }
