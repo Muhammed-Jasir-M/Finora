@@ -197,16 +197,20 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     return true;
   }
 
-  Widget _buildQuickFilterChips(bool isDark) {
-    final now = DateTime.now();
+  Widget _buildQuickFilterChips(
+    bool isDark,
+    List<TransactionModel> transactions,
+  ) {
     final isAllSelected = _filters.type == null &&
         _filters.dateFilter == TransactionDateFilter.all;
     final isExpenseSelected = _filters.type == TransactionType.expense;
     final isIncomeSelected = _filters.type == TransactionType.income;
-    final isThisMonthSelected =
-        _filters.dateFilter == TransactionDateFilter.customMonth &&
-            _filters.customMonth?.year == now.year &&
-            _filters.customMonth?.month == now.month;
+
+    final allCount = transactions.length;
+    final expenseCount =
+        transactions.where((t) => t.type == TransactionType.expense).length;
+    final incomeCount =
+        transactions.where((t) => t.type == TransactionType.income).length;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: MSizes.sm),
@@ -217,8 +221,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         child: Row(
           children: [
             _QuickFilterChip(
-              label: 'All',
-              icon: Icons.tune_rounded,
+              label: 'All ($allCount)',
               isSelected: isAllSelected,
               isDark: isDark,
               onTap: () {
@@ -235,8 +238,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             ),
             const SizedBox(width: MSizes.xs + 2),
             _QuickFilterChip(
-              label: 'Expense',
-              icon: Icons.arrow_upward_rounded,
+              label: 'Expense ($expenseCount)',
               isSelected: isExpenseSelected,
               activeColor: MColors.expenseRed,
               isDark: isDark,
@@ -253,8 +255,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             ),
             const SizedBox(width: MSizes.xs + 2),
             _QuickFilterChip(
-              label: 'Income',
-              icon: Icons.arrow_downward_rounded,
+              label: 'Income ($incomeCount)',
               isSelected: isIncomeSelected,
               activeColor: MColors.incomeGreen,
               isDark: isDark,
@@ -265,31 +266,6 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 } else {
                   _updateFilters(
                     _filters.copyWith(type: TransactionType.income),
-                  );
-                }
-              },
-            ),
-            const SizedBox(width: MSizes.xs + 2),
-            _QuickFilterChip(
-              label: 'This Month',
-              icon: Icons.calendar_today_rounded,
-              isSelected: isThisMonthSelected,
-              isDark: isDark,
-              onTap: () {
-                HapticFeedback.selectionClick();
-                if (isThisMonthSelected) {
-                  _updateFilters(
-                    _filters.copyWith(
-                      dateFilter: TransactionDateFilter.all,
-                      clearCustomMonth: true,
-                    ),
-                  );
-                } else {
-                  _updateFilters(
-                    _filters.copyWith(
-                      dateFilter: TransactionDateFilter.customMonth,
-                      customMonth: DateTime(now.year, now.month),
-                    ),
                   );
                 }
               },
@@ -321,12 +297,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 }
               });
             },
-            tooltip: _showSearchAndFilters
-                ? 'Hide search & filters'
-                : 'Show search & filters',
+            tooltip: _showSearchAndFilters ? 'Hide search' : 'Show search',
             icon: Badge(
               isLabelVisible:
-                  !_showSearchAndFilters && _filters.hasActiveFilters,
+                  !_showSearchAndFilters && _filters.searchQuery.isNotEmpty,
               smallSize: 8,
               child: Icon(
                 _showSearchAndFilters
@@ -401,42 +375,37 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 crossFadeState: _showSearchAndFilters
                     ? CrossFadeState.showFirst
                     : CrossFadeState.showSecond,
-                firstChild: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        MSizes.defaultSpace,
-                        MSizes.sm,
-                        MSizes.defaultSpace,
-                        MSizes.sm,
-                      ),
-                      child: MTextFormField(
-                        controller: _searchController,
-                        focusNode: _searchFocusNode,
-                        label: 'Search',
-                        hintText: 'Note, amount, or category',
-                        prefixIcon: Icons.search,
-                        suffixIcon: _filters.searchQuery.isNotEmpty
-                            ? Icons.close
-                            : null,
-                        onIconPressed: _filters.searchQuery.isNotEmpty
-                            ? () {
-                                _searchController.clear();
-                                _updateFilters(
-                                  _filters.copyWith(searchQuery: ''),
-                                );
-                              }
-                            : null,
-                        onChanged: (value) => _updateFilters(
-                            _filters.copyWith(searchQuery: value)),
-                      ),
-                    ),
-                    _buildQuickFilterChips(isDark),
-                  ],
+                firstChild: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    MSizes.defaultSpace,
+                    MSizes.sm,
+                    MSizes.defaultSpace,
+                    MSizes.xs,
+                  ),
+                  child: MTextFormField(
+                    controller: _searchController,
+                    focusNode: _searchFocusNode,
+                    label: 'Search',
+                    hintText: 'Note, amount, or category',
+                    prefixIcon: Icons.search,
+                    suffixIcon:
+                        _filters.searchQuery.isNotEmpty ? Icons.close : null,
+                    onIconPressed: _filters.searchQuery.isNotEmpty
+                        ? () {
+                            _searchController.clear();
+                            _updateFilters(
+                              _filters.copyWith(searchQuery: ''),
+                            );
+                          }
+                        : null,
+                    onChanged: (value) =>
+                        _updateFilters(_filters.copyWith(searchQuery: value)),
+                  ),
                 ),
                 secondChild: const SizedBox(width: double.infinity),
               ),
+              const SizedBox(height: 4),
+              _buildQuickFilterChips(isDark, transactions),
               Expanded(
                 child: RefreshIndicator(
                   color: MColors.primary,
@@ -470,80 +439,80 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                           padding: const EdgeInsets.all(MSizes.defaultSpace),
                           itemCount: filtered.length,
                           itemBuilder: (context, index) {
-                          final transaction = filtered[index];
-                          final showHeader = index == 0 ||
-                              !MHelperFunctions.isSameDay(
-                                transaction.dateTime,
-                                filtered[index - 1].dateTime,
-                              );
+                            final transaction = filtered[index];
+                            final showHeader = index == 0 ||
+                                !MHelperFunctions.isSameDay(
+                                  transaction.dateTime,
+                                  filtered[index - 1].dateTime,
+                                );
 
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (showHeader)
-                                Padding(
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 8),
-                                  child: Text(
-                                    MHelperFunctions.formatDateHeader(
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (showHeader)
+                                  Padding(
+                                    padding:
+                                        const EdgeInsets.symmetric(vertical: 8),
+                                    child: Text(
+                                      MHelperFunctions.formatDateHeader(
+                                        transaction.dateTime,
+                                      ),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleSmall
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.bold,
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .onSurface,
+                                          ),
+                                    ),
+                                  ),
+                                Dismissible(
+                                  key: ValueKey(transaction.tId),
+                                  direction: DismissDirection.endToStart,
+                                  background: Container(
+                                    alignment: Alignment.centerRight,
+                                    margin: const EdgeInsets.only(
+                                        bottom: MSizes.sm),
+                                    padding:
+                                        const EdgeInsets.only(right: MSizes.lg),
+                                    decoration: BoxDecoration(
+                                      color: Colors.red.withValues(alpha: 0.9),
+                                      borderRadius: BorderRadius.circular(15),
+                                    ),
+                                    child: const Icon(
+                                      Icons.delete_outline,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  confirmDismiss: (_) =>
+                                      _confirmDeleteTransaction(transaction),
+                                  onDismissed: (_) {},
+                                  child: MTransactionTile(
+                                    icon: getCategoryIcon(
+                                        transaction.category.iconIndex),
+                                    title: transaction.category.title,
+                                    note: transaction.note,
+                                    iconBgColor:
+                                        Color(transaction.category.color),
+                                    amount: transaction.amount,
+                                    time: MHelperFunctions.formatTime(
                                       transaction.dateTime,
                                     ),
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleSmall
-                                        ?.copyWith(
-                                          fontWeight: FontWeight.bold,
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .onSurface,
-                                        ),
+                                    type: transaction.type,
+                                    onTap: () {
+                                      showTransactionDetailSheet(
+                                        context,
+                                        transaction,
+                                      );
+                                    },
                                   ),
                                 ),
-                              Dismissible(
-                                key: ValueKey(transaction.tId),
-                                direction: DismissDirection.endToStart,
-                                background: Container(
-                                  alignment: Alignment.centerRight,
-                                  margin:
-                                      const EdgeInsets.only(bottom: MSizes.sm),
-                                  padding:
-                                      const EdgeInsets.only(right: MSizes.lg),
-                                  decoration: BoxDecoration(
-                                    color: Colors.red.withValues(alpha: 0.9),
-                                    borderRadius: BorderRadius.circular(15),
-                                  ),
-                                  child: const Icon(
-                                    Icons.delete_outline,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                                confirmDismiss: (_) =>
-                                    _confirmDeleteTransaction(transaction),
-                                onDismissed: (_) {},
-                                child: MTransactionTile(
-                                  icon: getCategoryIcon(
-                                      transaction.category.iconIndex),
-                                  title: transaction.category.title,
-                                  note: transaction.note,
-                                  iconBgColor:
-                                      Color(transaction.category.color),
-                                  amount: transaction.amount,
-                                  time: MHelperFunctions.formatTime(
-                                    transaction.dateTime,
-                                  ),
-                                  type: transaction.type,
-                                  onTap: () {
-                                    showTransactionDetailSheet(
-                                      context,
-                                      transaction,
-                                    );
-                                  },
-                                ),
-                              ),
-                            ],
-                          );
-                        },
-                      ),
+                              ],
+                            );
+                          },
+                        ),
                 ),
               ),
             ],
@@ -813,7 +782,6 @@ class _QuickFilterChip extends StatelessWidget {
     required this.isSelected,
     required this.isDark,
     required this.onTap,
-    this.icon,
     this.activeColor,
   });
 
@@ -821,7 +789,6 @@ class _QuickFilterChip extends StatelessWidget {
   final bool isSelected;
   final bool isDark;
   final VoidCallback onTap;
-  final IconData? icon;
   final Color? activeColor;
 
   @override
@@ -843,7 +810,7 @@ class _QuickFilterChip extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(20),
         child: Ink(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
           decoration: BoxDecoration(
             color: bg,
             borderRadius: BorderRadius.circular(20),
@@ -852,22 +819,13 @@ class _QuickFilterChip extends StatelessWidget {
               width: isSelected ? 1.2 : 1.0,
             ),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 13, color: fg),
-                const SizedBox(width: 5),
-              ],
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                  color: fg,
-                ),
-              ),
-            ],
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+              color: fg,
+            ),
           ),
         ),
       ),

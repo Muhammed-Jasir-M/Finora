@@ -11,7 +11,12 @@ import 'package:finora/features/tools/view/sip_calculator_screen.dart';
 import 'package:finora/shared/widgets/appbar.dart';
 
 class FinancialToolsScreen extends StatelessWidget {
-  const FinancialToolsScreen({super.key});
+  const FinancialToolsScreen({
+    super.key,
+    this.isRootTab = false,
+  });
+
+  final bool isRootTab;
 
   @override
   Widget build(BuildContext context) {
@@ -23,8 +28,8 @@ class FinancialToolsScreen extends StatelessWidget {
     return Scaffold(
       appBar: tabScreenAppBar(
         context,
-        title: 'Financial Planning Tools',
-        showBackArrow: true,
+        title: isRootTab ? 'Tools' : 'Financial Planning Tools',
+        showBackArrow: !isRootTab,
       ),
       body: ListView(
         padding: const EdgeInsets.all(MSizes.defaultSpace),

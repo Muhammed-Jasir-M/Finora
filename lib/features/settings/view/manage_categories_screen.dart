@@ -66,8 +66,10 @@ class ManageCategoriesScreen extends StatelessWidget {
       appBar: MAppBar(
         showBackArrow: true,
         title: Text(
-          'Manage Categories',
-          style: Theme.of(context).textTheme.titleLarge,
+          'Categories',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
         ),
       ),
       body: Column(
@@ -142,54 +144,55 @@ class ManageCategoriesScreen extends StatelessWidget {
                     padding: const EdgeInsets.all(MSizes.defaultSpace),
                     itemCount: categories.length,
                     itemBuilder: (context, index) {
-                    final category = categories[index];
+                      final category = categories[index];
 
-                    return MTransactionTile(
-                      icon: getCategoryIcon(category.iconIndex),
-                      title: category.title,
-                      note: category.type == TransactionType.income
-                          ? 'Income'
-                          : 'Expense',
-                      showPriceDate: false,
-                      iconBgColor: Color(category.color),
-                      onTap: () {
-                        MHelperFunctions.navigateToScreen(
-                          context,
-                          TransactionsScreen(
-                            showBackButton: true,
-                            navigationRequest: TransactionsNavigationRequest(
-                              filters: TransactionFilters(
-                                category: category,
-                                type: category.type,
+                      return MTransactionTile(
+                        icon: getCategoryIcon(category.iconIndex),
+                        title: category.title,
+                        note: category.type == TransactionType.income
+                            ? 'Income'
+                            : 'Expense',
+                        showPriceDate: false,
+                        iconBgColor: Color(category.color),
+                        onTap: () {
+                          MHelperFunctions.navigateToScreen(
+                            context,
+                            TransactionsScreen(
+                              showBackButton: true,
+                              navigationRequest: TransactionsNavigationRequest(
+                                filters: TransactionFilters(
+                                  category: category,
+                                  type: category.type,
+                                ),
                               ),
                             ),
-                          ),
-                        );
-                      },
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            visualDensity: VisualDensity.compact,
-                            tooltip: 'Edit',
-                            icon: const Icon(Icons.edit_outlined, size: 20),
-                            onPressed: () => _openEdit(context, category),
-                          ),
-                          IconButton(
-                            visualDensity: VisualDensity.compact,
-                            tooltip: 'Delete',
-                            icon: const Icon(
-                              Icons.delete_outline,
-                              size: 20,
-                              color: Colors.red,
+                          );
+                        },
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              visualDensity: VisualDensity.compact,
+                              tooltip: 'Edit',
+                              icon: const Icon(Icons.edit_outlined, size: 20),
+                              onPressed: () => _openEdit(context, category),
                             ),
-                            onPressed: () => _confirmDelete(context, category),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
+                            IconButton(
+                              visualDensity: VisualDensity.compact,
+                              tooltip: 'Delete',
+                              icon: const Icon(
+                                Icons.delete_outline,
+                                size: 20,
+                                color: Colors.red,
+                              ),
+                              onPressed: () =>
+                                  _confirmDelete(context, category),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
                 );
               },
             ),

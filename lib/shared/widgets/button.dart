@@ -29,13 +29,26 @@ class MButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = MHelperFunctions.isDarkMode(context);
-    final effectiveBtnColor = btnColor ?? MColors.primary;
+
+    // Soft Tinted Editorial Style
+    final defaultBgColor =
+        isDark ? MColors.buttonBgDark : MColors.buttonBgLight;
+    final defaultTextColor =
+        isDark ? MColors.buttonTextDark : MColors.buttonTextLight;
+    final defaultBorderColor =
+        isDark ? MColors.buttonBorderDark : MColors.buttonBorderLight;
+
+    final effectiveBtnColor = btnColor ?? defaultBgColor;
     final effectiveTextColor = textColor ??
-        (effectiveBtnColor == MColors.primary
-            ? Colors.black
-            : (isDark ? MColors.white : MColors.black));
-    final radius = borderRadius ?? 10.0;
-    final borderColor = isDark ? MColors.darkBorder : MColors.lightBorder;
+        (btnColor == null
+            ? defaultTextColor
+            : (effectiveBtnColor == MColors.primary
+                ? Colors.black
+                : (isDark ? MColors.white : MColors.black)));
+    final effectiveIconColor =
+        iconColor ?? (btnColor == null ? defaultTextColor : effectiveTextColor);
+
+    final radius = borderRadius ?? 12.0;
 
     return Material(
       color: Colors.transparent,
@@ -48,21 +61,29 @@ class MButton extends StatelessWidget {
           decoration: BoxDecoration(
             color: effectiveBtnColor,
             borderRadius: BorderRadius.circular(radius),
-            border: showBorder
-                ? Border.all(color: borderColor, width: 0.8)
+            border: showBorder || btnColor == null
+                ? Border.all(
+                    color: btnColor == null
+                        ? defaultBorderColor
+                        : (isDark
+                            ? MColors.outline.withValues(alpha: 0.25)
+                            : MColors.outline.withValues(alpha: 0.35)),
+                    width: 1.0,
+                  )
                 : null,
           ),
           padding: const EdgeInsets.symmetric(horizontal: MSizes.md),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (icon != null)
+              if (icon != null) ...[
                 Icon(
                   icon,
-                  color: iconColor ?? effectiveTextColor,
-                  size: 20,
+                  color: effectiveIconColor,
+                  size: 18,
                 ),
-              if (icon != null) const SizedBox(width: MSizes.sm),
+                const SizedBox(width: MSizes.sm),
+              ],
               Text(
                 btnTitle,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(

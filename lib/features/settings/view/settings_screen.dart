@@ -17,16 +17,11 @@ import 'package:finora/core/constants/sizes.dart';
 import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/data/models/settings/app_settings.dart';
 import 'package:finora/features/budgets/bloc/budget_bloc.dart';
-import 'package:finora/features/budgets/view/manage_budgets_screen.dart';
 import 'package:finora/features/categories/bloc/category_bloc.dart';
 import 'package:finora/features/debts/bloc/debt_bloc.dart';
-import 'package:finora/features/debts/view/manage_debts_screen.dart';
 import 'package:finora/features/recurring/bloc/recurring_bloc.dart';
-import 'package:finora/features/recurring/view/manage_recurring_screen.dart';
 import 'package:finora/features/security/view/pin_entry_sheet.dart';
 import 'package:finora/features/settings/bloc/settings_bloc.dart';
-import 'package:finora/features/settings/view/manage_categories_screen.dart';
-import 'package:finora/features/tools/view/financial_tools_screen.dart';
 import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
 import 'package:finora/data/seed/sample_data_seeder.dart';
 import 'package:finora/shared/widgets/appbar.dart';
@@ -1491,91 +1486,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(height: MSizes.md),
               _SettingsSectionCard(
                 isDark: isDark,
-                title: 'Manage',
-                child: Column(
-                  children: [
-                    _SettingsTile(
-                      icon: Icons.category_outlined,
-                      title: 'Categories',
-                      iconColor: MColors.secondary,
-                      subtitle:
-                          'Add, edit, or delete income and expense categories',
-                      onTap: () {
-                        MHelperFunctions.navigateToScreen(
-                          context,
-                          const ManageCategoriesScreen(),
-                        );
-                      },
-                    ),
-                    _SettingsDivider(isDark: isDark),
-                    _SettingsTile(
-                      icon: Icons.account_balance_wallet_outlined,
-                      title: 'Budgets',
-                      iconColor: MColors.secondary,
-                      subtitle:
-                          'Set monthly limits for expenses and categories',
-                      onTap: () {
-                        MHelperFunctions.navigateToScreen(
-                          context,
-                          const ManageBudgetsScreen(),
-                        );
-                      },
-                    ),
-                    _SettingsDivider(isDark: isDark),
-                    _SettingsTile(
-                      icon: Icons.event_repeat_rounded,
-                      title: 'Subscriptions & bills',
-                      iconColor: MColors.secondary,
-                      subtitle:
-                          'Track recurring bills, streaming, and subscriptions',
-                      onTap: () {
-                        MHelperFunctions.navigateToScreen(
-                          context,
-                          const ManageRecurringScreen(),
-                        );
-                      },
-                    ),
-                    _SettingsTile(
-                      icon: Icons.people_outline_rounded,
-                      title: 'Debts & Borrowing',
-                      iconColor: MColors.primary,
-                      subtitle: 'Track who owes you and whom you owe',
-                      onTap: () {
-                        MHelperFunctions.navigateToScreen(
-                          context,
-                          const ManageDebtsScreen(),
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: MSizes.md),
-              _SettingsSectionCard(
-                isDark: isDark,
-                title: 'Tools',
-                child: Column(
-                  children: [
-                    _SettingsTile(
-                      icon: Icons.calculate_outlined,
-                      title: 'Financial planning tools',
-                      iconColor: MColors.primary,
-                      subtitle:
-                          'EMI, SIP, Compound Interest & Savings Goal calculators',
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        MHelperFunctions.navigateToScreen(
-                          context,
-                          const FinancialToolsScreen(),
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: MSizes.md),
-              _SettingsSectionCard(
-                isDark: isDark,
                 title: 'Security',
                 child: Column(
                   children: [
@@ -1589,19 +1499,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       value: settings.lockEnabled,
                       onChanged: (value) => _onLockToggle(value, settings),
                     ),
-                    _SettingsDivider(isDark: isDark),
-                    _SettingsSwitchTile(
-                      icon: Icons.fingerprint,
-                      title: 'Biometric unlock',
-                      iconColor: const Color(0xFF6366F1),
-                      subtitle: _biometricSubtitle(settings),
-                      value: settings.useBiometric,
-                      onChanged:
-                          settings.lockEnabled && _biometricAvailable == true
-                              ? (value) => _onBiometricToggle(value, settings)
-                              : null,
-                    ),
                     if (settings.lockEnabled) ...[
+                      _SettingsDivider(isDark: isDark),
+                      _SettingsSwitchTile(
+                        icon: Icons.fingerprint,
+                        title: 'Biometric unlock',
+                        iconColor: const Color(0xFF6366F1),
+                        subtitle: _biometricSubtitle(settings),
+                        value: settings.useBiometric,
+                        onChanged: _biometricAvailable == true
+                            ? (value) => _onBiometricToggle(value, settings)
+                            : null,
+                      ),
                       _SettingsDivider(isDark: isDark),
                       _SettingsTile(
                         icon: Icons.timer_outlined,

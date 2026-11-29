@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/features/dashboard/view/home_screen.dart';
 import 'package:finora/features/budgets/view/manage_budgets_screen.dart';
+import 'package:finora/features/hub/view/hub_screen.dart';
 import 'package:finora/features/settings/view/manage_categories_screen.dart';
-import 'package:finora/features/settings/view/settings_screen.dart';
 import 'package:finora/features/shell/models/transactions_navigation_request.dart';
 import 'package:finora/features/stats/view/stats_screen.dart';
 import 'package:finora/features/transactions/view/transactions_screen.dart';
@@ -68,7 +68,7 @@ class _MainScreenState extends State<MainScreen> {
           TransactionsNavigationRequest(filters: filters),
         ),
       ),
-      const SettingsScreen(),
+      const HubScreen(),
     ];
 
     final keyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;

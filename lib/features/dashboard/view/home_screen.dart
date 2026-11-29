@@ -14,10 +14,9 @@ import 'package:finora/features/budgets/widgets/budget_progress_loader.dart';
 import 'package:finora/features/dashboard/widgets/gradient_card.dart';
 import 'package:finora/features/dashboard/widgets/home_appbar.dart';
 import 'package:finora/features/recurring/bloc/recurring_bloc.dart';
-import 'package:finora/features/recurring/view/manage_recurring_screen.dart';
 import 'package:finora/features/recurring/widgets/upcoming_bills_card.dart';
-import 'package:finora/features/debts/view/manage_debts_screen.dart';
 import 'package:finora/features/debts/widgets/debts_dashboard_card.dart';
+import 'package:finora/features/settings/view/settings_screen.dart';
 import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
 import 'package:finora/features/transactions/view/transaction_detail_screen.dart';
 import 'package:finora/shared/widgets/appbar.dart';
@@ -45,34 +44,12 @@ class HomeScreen extends StatelessWidget {
         onPressed: () {
           MHelperFunctions.navigateToScreen(
             context,
-            const ManageDebtsScreen(),
+            const SettingsScreen(),
           );
         },
-        tooltip: 'Debts & Borrowing',
-        icon: const Icon(Icons.people_alt_outlined),
+        tooltip: 'Settings',
+        icon: const Icon(Icons.settings_outlined),
       ),
-      IconButton(
-        onPressed: () {
-          MHelperFunctions.navigateToScreen(
-            context,
-            const ManageRecurringScreen(),
-          );
-        },
-        tooltip: 'Subscriptions & bills',
-        icon: const Icon(Icons.event_repeat_rounded),
-      ),
-      if (onOpenBudgets != null)
-        IconButton(
-          onPressed: onOpenBudgets,
-          tooltip: 'Manage budgets',
-          icon: const Icon(Icons.account_balance_wallet_outlined),
-        ),
-      if (onOpenCategories != null)
-        IconButton(
-          onPressed: onOpenCategories,
-          tooltip: 'Manage categories',
-          icon: const Icon(Icons.category_outlined),
-        ),
     ];
 
     return Scaffold(

@@ -68,8 +68,8 @@ class MBottomNavbar extends StatelessWidget {
             _NavItem(
               index: 3,
               currentIndex: currentIndex,
-              icon: CupertinoIcons.settings,
-              label: 'Settings',
+              icon: CupertinoIcons.square_grid_2x2_fill,
+              label: 'Hub',
               onTap: onIndexChange,
             ),
           ],

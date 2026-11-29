@@ -56,8 +56,10 @@ class ManageBudgetsScreen extends StatelessWidget {
       appBar: MAppBar(
         showBackArrow: true,
         title: Text(
-          'Manage Budgets',
-          style: Theme.of(context).textTheme.titleLarge,
+          'Budgets',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
         ),
       ),
       body: Column(
@@ -156,55 +158,55 @@ class ManageBudgetsScreen extends StatelessWidget {
                         padding: const EdgeInsets.all(MSizes.defaultSpace),
                         itemCount: progress.length,
                         itemBuilder: (context, index) {
-                        final item = progress[index];
-                        final barColor = item.isOverBudget
-                            ? Colors.red
-                            : item.isNearLimit
-                                ? Colors.orange
-                                : Theme.of(context).colorScheme.primary;
+                          final item = progress[index];
+                          final barColor = item.isOverBudget
+                              ? Colors.red
+                              : item.isNearLimit
+                                  ? Colors.orange
+                                  : Theme.of(context).colorScheme.primary;
 
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: MSizes.sm),
-                          child: MTransactionTile(
-                            icon: item.iconIndex != null
-                                ? getCategoryIcon(item.iconIndex)
-                                : Icons.pie_chart_outline,
-                            title: item.title,
-                            note:
-                                '${MoneyFormat.amount(item.spent, symbol, decimals: 0)} of ${MoneyFormat.amount(item.limit, symbol, decimals: 0)} • ${item.statusLabel(symbol)}',
-                            noteMaxLines: null,
-                            showPriceDate: false,
-                            iconBgColor: item.color != null
-                                ? Color(item.color!)
-                                : barColor,
-                            trailing: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                IconButton(
-                                  visualDensity: VisualDensity.compact,
-                                  tooltip: 'Edit',
-                                  icon:
-                                      const Icon(Icons.edit_outlined, size: 20),
-                                  onPressed: () =>
-                                      _openEdit(context, item.budget),
-                                ),
-                                IconButton(
-                                  visualDensity: VisualDensity.compact,
-                                  tooltip: 'Delete',
-                                  icon: const Icon(
-                                    Icons.delete_outline,
-                                    size: 20,
-                                    color: Colors.red,
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: MSizes.sm),
+                            child: MTransactionTile(
+                              icon: item.iconIndex != null
+                                  ? getCategoryIcon(item.iconIndex)
+                                  : Icons.pie_chart_outline,
+                              title: item.title,
+                              note:
+                                  '${MoneyFormat.amount(item.spent, symbol, decimals: 0)} of ${MoneyFormat.amount(item.limit, symbol, decimals: 0)} • ${item.statusLabel(symbol)}',
+                              noteMaxLines: null,
+                              showPriceDate: false,
+                              iconBgColor: item.color != null
+                                  ? Color(item.color!)
+                                  : barColor,
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    visualDensity: VisualDensity.compact,
+                                    tooltip: 'Edit',
+                                    icon: const Icon(Icons.edit_outlined,
+                                        size: 20),
+                                    onPressed: () =>
+                                        _openEdit(context, item.budget),
                                   ),
-                                  onPressed: () =>
-                                      _confirmDelete(context, item.budget),
-                                ),
-                              ],
+                                  IconButton(
+                                    visualDensity: VisualDensity.compact,
+                                    tooltip: 'Delete',
+                                    icon: const Icon(
+                                      Icons.delete_outline,
+                                      size: 20,
+                                      color: Colors.red,
+                                    ),
+                                    onPressed: () =>
+                                        _confirmDelete(context, item.budget),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        );
-                      },
-                    ),
+                          );
+                        },
+                      ),
                     );
                   },
                 );

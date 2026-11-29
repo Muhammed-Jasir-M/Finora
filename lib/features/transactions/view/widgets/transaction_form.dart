@@ -697,6 +697,9 @@ class _MTransactionFormState extends State<MTransactionForm> {
               const SizedBox(height: MSizes.spaceBtwSections),
               Center(
                 child: MButton(
+                  icon: isEditing
+                      ? Icons.check_circle_outline
+                      : Icons.add_circle_outline,
                   btnTitle: isLoading
                       ? isEditing
                           ? 'Updating...'

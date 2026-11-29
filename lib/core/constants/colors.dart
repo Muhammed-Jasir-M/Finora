@@ -8,7 +8,8 @@ class MColors {
 
   // Brand Accents
   static const primary = Color(0xFF00B2E7);
-  static const secondary = Color(0xFFD97706); // Warm Amber - harmonious opposing complement to primary Cyan
+  static const secondary = Color(
+      0xFFD97706); // Warm Amber - harmonious opposing complement to primary Cyan
   static const tertiary = Color(0xFFFF8D6C);
 
   // Light Palette — Warm Archival Paper & Ink
@@ -20,7 +21,8 @@ class MColors {
   static const lightBorder = Color(0xFFC5C2BC); // Crisp visible outline
 
   static const lightInkPrimary = Color(0xFF191918); // Archival Sumi Ink
-  static const lightInkSecondary = Color(0xFF686862); // Slate Ink for section titles
+  static const lightInkSecondary =
+      Color(0xFF686862); // Slate Ink for section titles
   static const lightInkTertiary = Color(0xFF9E9D97);
 
   // Dark Palette — Deep Slate Charcoal & Soft Milk Ink
@@ -60,6 +62,17 @@ class MColors {
   static const Color lightGrey = Color(0xFFF0EDED);
   static const Color softGrey = Color(0xFFF4F4F4);
   static const outline = Color(0xFFC5C2BC);
+
+  // Soft Tinted Editorial Button Colors
+  static const buttonBgLight = Color(0xFFE0F2FE); // Soft ice-cyan fill
+  static const buttonTextLight =
+      Color(0xFF0369A1); // Deep ocean cyan text & icon
+  static const buttonBorderLight = Color(0xFFBAE6FD); // Subtle hairline border
+
+  static const buttonBgDark = Color(0xFF0C2D3A); // Deep slate-cyan fill
+  static const buttonTextDark = Color(0xFF38BDF8); // Bright cyan text & icon
+  static const buttonBorderDark =
+      Color(0xFF164E63); // Muted ocean hairline border
 
   // Refined Brand Gradients (Soft single-hue / subtle depth)
   static const Gradient floatingButtonGradient = LinearGradient(
