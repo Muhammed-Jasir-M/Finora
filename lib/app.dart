@@ -10,6 +10,7 @@ import 'package:finora/features/onboarding/view/onboarding_screen.dart';
 import 'package:finora/features/settings/bloc/settings_bloc.dart';
 import 'package:finora/features/shell/view/main_screen.dart';
 import 'package:finora/features/transactions/view/add_transaction_screen.dart';
+import 'package:flutter/foundation.dart';
 
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -79,7 +80,7 @@ class _MyAppState extends State<MyApp> {
 
         return MaterialApp(
           navigatorKey: appNavigatorKey,
-          debugShowCheckedModeBanner: false,
+          debugShowCheckedModeBanner: kDebugMode,
           title: AppBranding.displayName,
           themeMode: themeMode,
           theme: MAppTheme.lightTheme,
