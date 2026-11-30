@@ -44,7 +44,6 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     AddTransaction event,
     Emitter<TransactionState> emit,
   ) async {
-    emit(TransactionLoading());
     try {
       await _repository.add(event.transaction);
       final transactions = await _repository.getAll();
@@ -61,7 +60,6 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     UpdateTransaction event,
     Emitter<TransactionState> emit,
   ) async {
-    emit(TransactionLoading());
     try {
       await _repository.update(event.transaction);
       final transactions = await _repository.getAll();
@@ -78,7 +76,6 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     DeleteTransaction event,
     Emitter<TransactionState> emit,
   ) async {
-    emit(TransactionLoading());
     try {
       try {
         await _receiptStorage.deleteForTransaction(event.transaction.tId);

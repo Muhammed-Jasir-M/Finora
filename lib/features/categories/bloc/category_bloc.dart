@@ -71,7 +71,6 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     AddCategory event,
     Emitter<CategoryState> emit,
   ) async {
-    emit(CategoryLoading());
     try {
       await _repository.add(event.category);
       final categories = await _repository.getAll();
@@ -88,7 +87,6 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     UpdateCategory event,
     Emitter<CategoryState> emit,
   ) async {
-    emit(CategoryLoading());
     try {
       await _repository.update(event.category);
       await _transactionRepository.syncCategory(event.category);
@@ -117,7 +115,6 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
         return;
       }
 
-      emit(CategoryLoading());
       await _repository.delete(event.category);
       await _budgetRepository.deleteByCategoryId(event.category.cId);
       final categories = await _repository.getAll();

@@ -36,6 +36,7 @@ class _ManageDebtsScreenState extends State<ManageDebtsScreen> {
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'finoraDebtsFab',
         onPressed: () {
           MHelperFunctions.navigateToScreen(
             context,

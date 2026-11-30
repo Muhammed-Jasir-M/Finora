@@ -11,6 +11,8 @@ class MFloatingActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FloatingActionButton(
+      // Unique tag: pushed routes with their own FAB must not collide during hero transitions.
+      heroTag: 'finoraPrimaryFab',
       backgroundColor: MColors.primary,
       elevation: 2,
       onPressed: () {

@@ -286,9 +286,7 @@ class _MTransactionFormState extends State<MTransactionForm> {
 
     return BlocListener<TransactionBloc, TransactionState>(
       listener: (context, state) {
-        if (state is TransactionLoading) {
-          setState(() => isLoading = true);
-        } else if (state is TransactionSuccess) {
+        if (state is TransactionSuccess) {
           setState(() => isLoading = false);
           Navigator.pop(context);
         } else if (state is TransactionError) {
@@ -728,6 +726,7 @@ class _MTransactionFormState extends State<MTransactionForm> {
 
     final amount = MathEvaluator.evaluate(_amountController.text.trim()) ??
         double.parse(_amountController.text.trim());
+    setState(() => isLoading = true);
     final bloc = context.read<TransactionBloc>();
 
     if (widget.isEditing && widget.transaction != null) {

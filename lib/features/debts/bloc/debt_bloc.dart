@@ -90,7 +90,6 @@ class DebtBloc extends Bloc<DebtEvent, DebtState> {
     AddDebt event,
     Emitter<DebtState> emit,
   ) async {
-    emit(DebtLoading());
     try {
       String? createdTxId;
       if (event.logTransaction) {
@@ -155,7 +154,6 @@ class DebtBloc extends Bloc<DebtEvent, DebtState> {
     DeleteDebt event,
     Emitter<DebtState> emit,
   ) async {
-    emit(DebtLoading());
     try {
       final debt = _repository.getById(event.debtId);
       if (debt != null && event.deleteLinkedTransactions) {

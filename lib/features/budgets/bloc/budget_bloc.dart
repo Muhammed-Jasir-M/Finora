@@ -59,7 +59,6 @@ class BudgetBloc extends Bloc<BudgetEvent, BudgetState> {
       return;
     }
 
-    emit(BudgetLoading());
     try {
       await _repository.add(event.budget);
       final budgets = await _repository.getAll();
@@ -90,7 +89,6 @@ class BudgetBloc extends Bloc<BudgetEvent, BudgetState> {
       return;
     }
 
-    emit(BudgetLoading());
     try {
       await _repository.update(event.budget);
       final budgets = await _repository.getAll();
@@ -107,7 +105,6 @@ class BudgetBloc extends Bloc<BudgetEvent, BudgetState> {
     DeleteBudget event,
     Emitter<BudgetState> emit,
   ) async {
-    emit(BudgetLoading());
     try {
       await _repository.delete(event.budget);
       final budgets = await _repository.getAll();
