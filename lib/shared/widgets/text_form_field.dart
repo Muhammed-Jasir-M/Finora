@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/constants/sizes.dart';
 import 'package:finora/core/utils/helper_functions.dart';

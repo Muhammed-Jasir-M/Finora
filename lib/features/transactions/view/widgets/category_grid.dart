@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:finora/core/constants/category_icons.dart';
 import 'package:finora/core/constants/sizes.dart';
@@ -69,7 +69,7 @@ class CategoryGrid extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   FaIcon(
-                    getCategoryIcon(category.iconIndex),
+                    FaIconData(getCategoryIcon(category.iconIndex)),
                     color: color,
                     size: 22,
                   ),

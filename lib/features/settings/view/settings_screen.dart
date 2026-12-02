@@ -1,6 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -1048,12 +1048,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
     if (!confirmed || !mounted) return;
 
-    final result = await FilePicker.platform.pickFiles(
+    final pickedFile = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: ['zip', 'json'],
     );
     if (!mounted) return;
-    if (result == null || result.files.single.path == null) return;
+    if (pickedFile == null || pickedFile.path == null) return;
 
     final backupService = _backupService();
     final transactionBloc = context.read<TransactionBloc>();
@@ -1064,7 +1064,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     setState(() => _isBackupBusy = true);
     try {
-      await backupService.restoreFromFile(result.files.single.path!);
+      await backupService.restoreFromFile(pickedFile.path!);
 
       transactionBloc.add(LoadTransaction());
       categoryBloc.add(LoadCategories());

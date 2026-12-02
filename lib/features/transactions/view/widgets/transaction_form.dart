@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -490,7 +490,7 @@ class _MTransactionFormState extends State<MTransactionForm> {
                 },
                 prefixIcon: _selectedCategory != CategoryModel.empty()
                     ? getCategoryIcon(_selectedCategory.iconIndex)
-                    : FontAwesomeIcons.list,
+                    : FontAwesomeIcons.list.data,
                 suffixIcon: Icons.chevron_right,
                 onTap: _openCategoryPicker,
               ),
@@ -499,7 +499,7 @@ class _MTransactionFormState extends State<MTransactionForm> {
                 label: 'Date',
                 isRequired: true,
                 hintText: DateFormat('dd/MM/yyyy').format(_selectedDateTime),
-                prefixIcon: FontAwesomeIcons.calendar,
+                prefixIcon: FontAwesomeIcons.calendar.data,
                 readOnly: true,
                 onTap: () async {
                   final pickerDate = await showDatePicker(
@@ -526,7 +526,7 @@ class _MTransactionFormState extends State<MTransactionForm> {
               MTextFormField(
                 label: 'Time',
                 hintText: DateFormat('hh:mm a').format(_selectedDateTime),
-                prefixIcon: FontAwesomeIcons.clock,
+                prefixIcon: FontAwesomeIcons.clock.data,
                 readOnly: true,
                 onTap: () async {
                   final pickedTime = await showTimePicker(
@@ -552,7 +552,7 @@ class _MTransactionFormState extends State<MTransactionForm> {
                 controller: _noteController,
                 label: 'Note',
                 hintText: 'Add details about this transaction',
-                prefixIcon: FontAwesomeIcons.noteSticky,
+                prefixIcon: FontAwesomeIcons.noteSticky.data,
                 maxLines: 4,
                 minLines: 2,
               ),

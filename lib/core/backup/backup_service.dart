@@ -123,10 +123,12 @@ class BackupService {
     );
     await file.writeAsBytes(zipBytes, flush: true);
 
-    await Share.shareXFiles(
-      [XFile(file.path, mimeType: 'application/zip')],
-      subject: '${AppBranding.displayName} backup',
-      text: '${AppBranding.displayName} ZIP backup',
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(file.path, mimeType: 'application/zip')],
+        subject: '${AppBranding.displayName} backup',
+        text: '${AppBranding.displayName} ZIP backup',
+      ),
     );
   }
 
@@ -166,10 +168,12 @@ class BackupService {
     );
     await file.writeAsString(jsonString, flush: true);
 
-    await Share.shareXFiles(
-      [XFile(file.path, mimeType: 'application/json')],
-      subject: '${AppBranding.displayName} data backup (JSON)',
-      text: '${AppBranding.displayName} raw JSON backup',
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(file.path, mimeType: 'application/json')],
+        subject: '${AppBranding.displayName} data backup (JSON)',
+        text: '${AppBranding.displayName} raw JSON backup',
+      ),
     );
   }
 

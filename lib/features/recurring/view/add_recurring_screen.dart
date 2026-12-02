@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -529,7 +529,7 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
               MTextFormField(
                 label: 'Next Due Date',
                 hintText: DateFormat.yMMMMd().format(_nextDueDate),
-                prefixIcon: FontAwesomeIcons.calendar,
+                prefixIcon: FontAwesomeIcons.calendar.data,
                 readOnly: true,
                 onTap: _pickDueDate,
               ),

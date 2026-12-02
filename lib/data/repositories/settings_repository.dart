@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:finora/core/security/lock_service.dart';
 import 'package:finora/data/datasources/settings_local_datasource.dart';
 import 'package:finora/data/models/settings/app_settings.dart';

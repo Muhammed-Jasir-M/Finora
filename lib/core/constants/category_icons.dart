@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 List<Map<String, dynamic>> transactionsData = [
@@ -32,7 +32,7 @@ List<Map<String, dynamic>> transactionsData = [
   }
 ];
 
-final List<IconData> categoryIcons = [
+final List<IconData> categoryIcons = <FaIconData>[
   // Original indices 0-31 (preserved for backward compatibility with existing data)
   FontAwesomeIcons.utensils,
   FontAwesomeIcons.bagShopping,
@@ -152,12 +152,12 @@ final List<IconData> categoryIcons = [
   FontAwesomeIcons.code, // 71 - Tech / Side project
   FontAwesomeIcons.houseCircleCheck, // 72 - Rental income
   FontAwesomeIcons.tag, // 73 - General / Miscellaneous
-];
+].map((icon) => icon.data).toList();
 
 /// Safe helper to look up a category icon by index, preventing RangeError
 IconData getCategoryIcon(int? index) {
   if (index == null || index < 0 || index >= categoryIcons.length) {
-    return FontAwesomeIcons.tag;
+    return FontAwesomeIcons.tag.data;
   }
   return categoryIcons[index];
 }

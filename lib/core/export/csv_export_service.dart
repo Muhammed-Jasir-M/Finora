@@ -46,17 +46,19 @@ class CsvExportService {
       ),
     ];
 
-    final csv = const ListToCsvConverter().convert(rows);
+    final csv = const CsvEncoder().convert(rows);
     final tempDir = await getTemporaryDirectory();
     final timestamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
     final file =
         File('${tempDir.path}/money_tracker_transactions_$timestamp.csv');
     await file.writeAsString(csv);
 
-    await Share.shareXFiles(
-      [XFile(file.path, mimeType: 'text/csv')],
-      subject: '${AppBranding.displayName} transactions',
-      text: 'Transaction export (${transactions.length} rows)',
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(file.path, mimeType: 'text/csv')],
+        subject: '${AppBranding.displayName} transactions',
+        text: 'Transaction export (${transactions.length} rows)',
+      ),
     );
   }
 

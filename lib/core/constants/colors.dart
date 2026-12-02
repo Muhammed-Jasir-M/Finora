@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Finora Design System Tokens — Hybrid Modern Editorial.
 /// Combines Finora's signature brand primary (#00B2E7) with tactile archival

@@ -116,11 +116,13 @@ class MonthlyReportService {
       MonthlyReportFormat.both => 'CSV + PDF',
     };
 
-    await Share.shareXFiles(
-      filesToShare,
-      subject: '${AppBranding.displayName} report · $titleLabel',
-      text:
-          '$titleLabel report: ${transactions.length} transactions · $formatLabel',
+    await SharePlus.instance.share(
+      ShareParams(
+        files: filesToShare,
+        subject: '${AppBranding.displayName} report · $titleLabel',
+        text:
+            '$titleLabel report: ${transactions.length} transactions · $formatLabel',
+      ),
     );
   }
 
@@ -157,7 +159,7 @@ class MonthlyReportService {
       ),
     ];
 
-    return const ListToCsvConverter().convert(rows);
+    return const CsvEncoder().convert(rows);
   }
 
   Future<List<int>> _buildPdf({

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:finora/core/constants/currencies.dart';
 import 'package:finora/data/models/settings/app_settings.dart';

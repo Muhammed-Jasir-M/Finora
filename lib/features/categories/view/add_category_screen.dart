@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -383,7 +383,7 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
                           ),
                           child: Center(
                             child: FaIcon(
-                              categoryIcons[index],
+                              FaIconData(categoryIcons[index]),
                               size: 18,
                               color: isSelected
                                   ? selectedColor

@@ -1,5 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:finora/core/currency/currency_scope.dart';
 import 'package:finora/core/utils/money_format.dart';
 import 'package:finora/features/stats/utils/stats_helpers.dart';

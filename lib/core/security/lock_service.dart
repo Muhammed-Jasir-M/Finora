@@ -21,9 +21,7 @@ class LockService {
     LocalAuthentication? localAuth,
   })  : _secureStorage = secureStorage ??
             const FlutterSecureStorage(
-              aOptions: AndroidOptions(
-                encryptedSharedPreferences: true,
-              ),
+              aOptions: AndroidOptions(),
             ),
         _localAuth = localAuth ?? LocalAuthentication();
 
@@ -78,10 +76,8 @@ class LockService {
     try {
       return await _localAuth.authenticate(
         localizedReason: reason ?? 'Unlock ${AppBranding.displayName}',
-        options: const AuthenticationOptions(
-          stickyAuth: true,
-          biometricOnly: true,
-        ),
+        biometricOnly: true,
+        persistAcrossBackgrounding: true,
       );
     } on MissingPluginException {
       throw LockException(
