@@ -11,6 +11,7 @@ import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/core/utils/math_evaluator.dart';
 import 'package:finora/core/utils/money_format.dart';
 import 'package:finora/shared/widgets/math_operator_bar.dart';
+import 'package:finora/data/models/account/account_model.dart';
 import 'package:finora/data/models/budget/budget_model.dart';
 import 'package:finora/data/models/category/category_model.dart';
 import 'package:finora/data/models/enum/enum.dart';
@@ -18,6 +19,7 @@ import 'package:finora/data/models/recurring/recurrence_frequency.dart';
 import 'package:finora/data/models/recurring/recurring_transaction_model.dart';
 import 'package:finora/data/models/transaction/transaction_model.dart';
 import 'package:finora/core/storage/receipt_storage.dart';
+import 'package:finora/features/accounts/bloc/account_bloc.dart';
 import 'package:finora/features/budgets/bloc/budget_bloc.dart';
 import 'package:finora/features/categories/bloc/category_bloc.dart';
 import 'package:finora/features/recurring/bloc/recurring_bloc.dart';
@@ -64,6 +66,9 @@ class _MTransactionFormState extends State<MTransactionForm> {
   bool _isRecurring = false;
   RecurrenceFrequency _recurrenceFrequency = RecurrenceFrequency.monthly;
 
+  String? _selectedAccountId;
+  String? _selectedToAccountId;
+
   bool isLoading = false;
 
   @override
@@ -72,6 +77,19 @@ class _MTransactionFormState extends State<MTransactionForm> {
     context.read<CategoryBloc>().add(LoadCategories());
     context.read<BudgetBloc>().add(LoadBudgets());
     _amountController.addListener(_onAmountChanged);
+
+    final accountState = context.read<AccountBloc>().state;
+    if (accountState is AccountLoaded) {
+      _selectedAccountId = accountState.defaultAccountId;
+      if (accountState.accounts.length > 1) {
+        _selectedToAccountId = accountState.accounts
+            .firstWhere(
+              (a) => a.id != _selectedAccountId,
+              orElse: () => accountState.accounts.first,
+            )
+            .id;
+      }
+    }
 
     if (widget.initialType != null) {
       _transactionType = widget.initialType!;
@@ -86,6 +104,8 @@ class _MTransactionFormState extends State<MTransactionForm> {
       _noteController.text = transaction.note;
       _selectedDateTime = transaction.dateTime;
       _transactionType = transaction.type;
+      _selectedAccountId = transaction.accountId ?? _selectedAccountId;
+      _selectedToAccountId = transaction.toAccountId ?? _selectedToAccountId;
       _existingReceiptPath =
           transaction.receiptPath.isNotEmpty ? transaction.receiptPath : null;
     }
@@ -232,6 +252,9 @@ class _MTransactionFormState extends State<MTransactionForm> {
     }
     setState(() {
       _transactionType = type;
+      if (type == TransactionType.transfer) {
+        _isRecurring = false;
+      }
       if (_selectedCategory != CategoryModel.empty() &&
           _selectedCategory.type != type) {
         _selectedCategory = CategoryModel.empty();
@@ -333,6 +356,16 @@ class _MTransactionFormState extends State<MTransactionForm> {
                       isSelected: _transactionType == TransactionType.expense,
                       color: Colors.red,
                       onTap: () => _setTransactionType(TransactionType.expense),
+                    ),
+                  ),
+                  const SizedBox(width: MSizes.sm),
+                  Expanded(
+                    child: TransactionTypeChip(
+                      label: 'Transfer',
+                      isSelected: _transactionType == TransactionType.transfer,
+                      color: MColors.primary,
+                      onTap: () =>
+                          _setTransactionType(TransactionType.transfer),
                     ),
                   ),
                 ],
@@ -474,27 +507,105 @@ class _MTransactionFormState extends State<MTransactionForm> {
               if (spendingGuard != null) ...[
                 spendingGuard,
               ],
-              const SizedBox(height: MSizes.spaceBtwItems),
-              MTextFormField(
-                controller: _categoryController,
-                label: 'Category',
-                isRequired: true,
-                hintText: 'Tap to select',
-                readOnly: true,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                validator: (_) {
-                  if (_selectedCategory == CategoryModel.empty() ||
-                      _categoryController.text.trim().isEmpty) {
-                    return 'Please select a category';
+              BlocBuilder<AccountBloc, AccountState>(
+                builder: (context, accountState) {
+                  if (accountState is! AccountLoaded ||
+                      accountState.accounts.isEmpty) {
+                    return const SizedBox.shrink();
                   }
-                  return null;
+                  final accounts = accountState.accounts;
+                  final effectiveFrom = accounts.any((a) => a.id == _selectedAccountId)
+                      ? _selectedAccountId
+                      : accountState.defaultAccountId ?? accounts.first.id;
+                  final isTransfer =
+                      _transactionType == TransactionType.transfer;
+
+                  return Column(
+                    children: [
+                      const SizedBox(height: MSizes.spaceBtwItems),
+                      DropdownButtonFormField<String>(
+                        initialValue: effectiveFrom,
+                        decoration: InputDecoration(
+                          labelText: isTransfer ? 'From Account *' : 'Account',
+                          prefixIcon: const Icon(
+                            Icons.account_balance_wallet_outlined,
+                          ),
+                        ),
+                        items: accounts
+                            .map(
+                              (AccountModel a) => DropdownMenuItem<String>(
+                                value: a.id,
+                                child: Text('${a.name} (${a.type.label})'),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: (val) {
+                          setState(() => _selectedAccountId = val);
+                        },
+                      ),
+                      if (isTransfer) ...[
+                        const SizedBox(height: MSizes.spaceBtwItems),
+                        DropdownButtonFormField<String>(
+                          initialValue: accounts
+                                  .any((a) => a.id == _selectedToAccountId)
+                              ? _selectedToAccountId
+                              : null,
+                          decoration: const InputDecoration(
+                            labelText: 'To Account *',
+                            prefixIcon: Icon(Icons.swap_horiz_rounded),
+                          ),
+                          items: accounts
+                              .map(
+                                (AccountModel a) => DropdownMenuItem<String>(
+                                  value: a.id,
+                                  child: Text('${a.name} (${a.type.label})'),
+                                ),
+                              )
+                              .toList(),
+                          validator: (val) {
+                            if (val == null || val.isEmpty) {
+                              return 'Please select destination account';
+                            }
+                            if (val == effectiveFrom) {
+                              return 'Source and destination must differ';
+                            }
+                            return null;
+                          },
+                          onChanged: (val) {
+                            setState(() => _selectedToAccountId = val);
+                          },
+                        ),
+                      ],
+                    ],
+                  );
                 },
-                prefixIcon: _selectedCategory != CategoryModel.empty()
-                    ? getCategoryIcon(_selectedCategory.iconIndex)
-                    : FontAwesomeIcons.list.data,
-                suffixIcon: Icons.chevron_right,
-                onTap: _openCategoryPicker,
               ),
+              if (_transactionType != TransactionType.transfer) ...[
+                const SizedBox(height: MSizes.spaceBtwItems),
+                MTextFormField(
+                  controller: _categoryController,
+                  label: 'Category',
+                  isRequired: true,
+                  hintText: 'Tap to select',
+                  readOnly: true,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  validator: (_) {
+                    if (_transactionType == TransactionType.transfer) {
+                      return null;
+                    }
+                    if (_selectedCategory == CategoryModel.empty() ||
+                        _categoryController.text.trim().isEmpty) {
+                      return 'Please select a category';
+                    }
+                    return null;
+                  },
+                  prefixIcon: _selectedCategory != CategoryModel.empty()
+                      ? getCategoryIcon(_selectedCategory.iconIndex)
+                      : FontAwesomeIcons.list.data,
+                  suffixIcon: Icons.chevron_right,
+                  onTap: _openCategoryPicker,
+                ),
+              ],
               const SizedBox(height: MSizes.spaceBtwItems),
               MTextFormField(
                 label: 'Date',
@@ -730,17 +841,33 @@ class _MTransactionFormState extends State<MTransactionForm> {
     setState(() => isLoading = true);
     final bloc = context.read<TransactionBloc>();
 
+    final effectiveCategory =
+        _transactionType == TransactionType.transfer &&
+                _selectedCategory == CategoryModel.empty()
+            ? CategoryModel(
+                cId: 'cat_transfer',
+                title: 'Transfer',
+                iconIndex: 0,
+                color: MColors.primary.toARGB32(),
+                type: TransactionType.transfer,
+              )
+            : _selectedCategory;
+
     if (widget.isEditing && widget.transaction != null) {
       final receiptPath = await _resolveReceiptPath(widget.transaction!.tId);
       if (!mounted) return;
 
       widget.transaction!
-        ..category = _selectedCategory
+        ..category = effectiveCategory
         ..amount = amount
         ..dateTime = _selectedDateTime
         ..type = _transactionType
         ..note = _noteController.text.trim()
-        ..receiptPath = receiptPath;
+        ..receiptPath = receiptPath
+        ..accountId = _selectedAccountId
+        ..toAccountId = _transactionType == TransactionType.transfer
+            ? _selectedToAccountId
+            : null;
       bloc.add(UpdateTransaction(widget.transaction!));
     } else {
       final transactionId = DateTime.now().millisecondsSinceEpoch.toString();
@@ -751,12 +878,16 @@ class _MTransactionFormState extends State<MTransactionForm> {
         AddTransaction(
           TransactionModel(
             tId: transactionId,
-            category: _selectedCategory,
+            category: effectiveCategory,
             amount: amount,
             dateTime: _selectedDateTime,
             type: _transactionType,
             note: _noteController.text.trim(),
             receiptPath: receiptPath,
+            accountId: _selectedAccountId,
+            toAccountId: _transactionType == TransactionType.transfer
+                ? _selectedToAccountId
+                : null,
           ),
         ),
       );

@@ -28,6 +28,15 @@ class TransactionModel extends HiveObject {
   @HiveField(6)
   String receiptPath;
 
+  /// Account ID for this transaction (or source account for transfers).
+  /// Null on legacy records, which attribute to the default account.
+  @HiveField(7)
+  String? accountId;
+
+  /// Destination account ID when [type] is [TransactionType.transfer].
+  @HiveField(8)
+  String? toAccountId;
+
   TransactionModel({
     required this.tId,
     required this.category,
@@ -36,9 +45,12 @@ class TransactionModel extends HiveObject {
     required this.type,
     this.note = '',
     this.receiptPath = '',
+    this.accountId,
+    this.toAccountId,
   });
 
   bool get hasReceipt => receiptPath.isNotEmpty;
+  bool get isTransfer => type == TransactionType.transfer;
 
   TransactionModel copyWith({
     String? tId,
@@ -48,6 +60,8 @@ class TransactionModel extends HiveObject {
     DateTime? dateTime,
     String? note,
     String? receiptPath,
+    String? accountId,
+    String? toAccountId,
   }) {
     return TransactionModel(
       tId: tId ?? this.tId,
@@ -57,6 +71,8 @@ class TransactionModel extends HiveObject {
       dateTime: dateTime ?? this.dateTime,
       note: note ?? this.note,
       receiptPath: receiptPath ?? this.receiptPath,
+      accountId: accountId ?? this.accountId,
+      toAccountId: toAccountId ?? this.toAccountId,
     );
   }
 }

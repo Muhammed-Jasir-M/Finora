@@ -11,6 +11,7 @@ import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/core/utils/money_format.dart';
 import 'package:finora/data/models/enum/enum.dart';
 import 'package:finora/data/models/transaction/transaction_model.dart';
+import 'package:finora/features/accounts/bloc/account_bloc.dart';
 import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
 import 'package:finora/features/transactions/view/edit_transaction_screen.dart';
 import 'package:finora/features/transactions/view/widgets/transaction_detail_widgets.dart';
@@ -151,10 +152,43 @@ class _TransactionDetailBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = MHelperFunctions.isDarkMode(context);
     final subtitleColor = isDark ? const Color(0xFF9E9E9E) : MColors.darkerGrey;
+    final isTransfer = transaction.type == TransactionType.transfer;
     final isIncome = transaction.type == TransactionType.income;
+    final typeColor = isTransfer
+        ? MColors.primary
+        : (isIncome ? MColors.incomeGreen : MColors.expenseRed);
+    final typeLabel = isTransfer
+        ? 'Transfer'
+        : (isIncome ? 'Income' : 'Expense');
+    final typeIcon = isTransfer
+        ? Icons.swap_horiz_rounded
+        : (isIncome
+            ? Icons.arrow_downward_rounded
+            : Icons.arrow_upward_rounded);
     final symbol = CurrencyScope.of(context);
     final receiptFile = ReceiptStorage().fileAt(transaction.receiptPath);
     final categoryColor = Color(transaction.category.color);
+
+    String? accountDisplay;
+    final accState = context.watch<AccountBloc>().state;
+    if (accState is AccountLoaded && accState.accounts.isNotEmpty) {
+      final fromName = accState.accounts
+          .where((a) =>
+              a.id == (transaction.accountId ?? accState.defaultAccountId))
+          .firstOrNull
+          ?.name;
+      if (isTransfer) {
+        final toName = accState.accounts
+            .where((a) => a.id == transaction.toAccountId)
+            .firstOrNull
+            ?.name;
+        if (fromName != null && toName != null) {
+          accountDisplay = '$fromName → $toName';
+        }
+      } else {
+        accountDisplay = fromName;
+      }
+    }
 
     return Column(
       children: [
@@ -179,34 +213,25 @@ class _TransactionDetailBody extends StatelessWidget {
                         vertical: 5,
                       ),
                       decoration: BoxDecoration(
-                        color: isIncome
-                            ? MColors.incomeGreen
-                                .withValues(alpha: isDark ? 0.22 : 0.12)
-                            : MColors.expenseRed
-                                .withValues(alpha: isDark ? 0.22 : 0.12),
+                        color: typeColor
+                            .withValues(alpha: isDark ? 0.22 : 0.12),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            isIncome
-                                ? Icons.arrow_downward_rounded
-                                : Icons.arrow_upward_rounded,
+                            typeIcon,
                             size: 14,
-                            color: isIncome
-                                ? MColors.incomeGreen
-                                : MColors.expenseRed,
+                            color: typeColor,
                           ),
                           const SizedBox(width: 5),
                           Text(
-                            isIncome ? 'Income' : 'Expense',
+                            typeLabel,
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: isIncome
-                                  ? MColors.incomeGreen
-                                  : MColors.expenseRed,
+                              color: typeColor,
                             ),
                           ),
                         ],
@@ -340,9 +365,7 @@ class _TransactionDetailBody extends StatelessWidget {
                           TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: isIncome
-                                ? MColors.incomeGreen
-                                : MColors.expenseRed,
+                            color: typeColor,
                           ),
                         ),
                         trailing: Container(
@@ -351,21 +374,16 @@ class _TransactionDetailBody extends StatelessWidget {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: isIncome
-                                ? MColors.incomeGreen
-                                    .withValues(alpha: isDark ? 0.20 : 0.12)
-                                : MColors.expenseRed
-                                    .withValues(alpha: isDark ? 0.20 : 0.12),
+                            color: typeColor
+                                .withValues(alpha: isDark ? 0.20 : 0.12),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
-                            isIncome ? 'CR' : 'DR',
+                            isTransfer ? 'TR' : (isIncome ? 'CR' : 'DR'),
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
-                              color: isIncome
-                                  ? MColors.incomeGreen
-                                  : MColors.expenseRed,
+                              color: typeColor,
                             ),
                           ),
                         ),
@@ -411,6 +429,27 @@ class _TransactionDetailBody extends StatelessWidget {
                             DateFormat('hh:mm a').format(transaction.dateTime),
                         isDark: isDark,
                       ),
+                      if (accountDisplay != null) ...[
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          child: Divider(
+                            height: 1,
+                            thickness: 0.8,
+                            color: isDark
+                                ? MColors.darkDivider
+                                : MColors.lightDivider,
+                          ),
+                        ),
+                        TransactionDetailMetadataRow(
+                          icon: isTransfer
+                              ? Icons.swap_horiz_rounded
+                              : Icons.account_balance_wallet_outlined,
+                          iconColor: MColors.primary,
+                          label: isTransfer ? 'Transfer' : 'Account',
+                          value: accountDisplay,
+                          isDark: isDark,
+                        ),
+                      ],
                     ],
                   ),
                 ),

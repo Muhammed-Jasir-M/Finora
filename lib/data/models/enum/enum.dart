@@ -8,5 +8,8 @@ enum TransactionType {
   expense,
 
   @HiveField(1)
-  income
+  income,
+
+  @HiveField(2)
+  transfer,
 }

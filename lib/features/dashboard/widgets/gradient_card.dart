@@ -50,7 +50,7 @@ class _MGradientBalanceCardState extends State<MGradientBalanceCard> {
     for (final transaction in _filteredTransactions) {
       if (transaction.type == TransactionType.income) {
         income += transaction.amount;
-      } else {
+      } else if (transaction.type == TransactionType.expense) {
         expense += transaction.amount;
       }
     }

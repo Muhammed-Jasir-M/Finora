@@ -1,0 +1,319 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:finora/core/constants/account_goal_icons.dart';
+import 'package:finora/core/constants/category_colors.dart';
+import 'package:finora/core/constants/colors.dart';
+import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/core/utils/helper_functions.dart';
+import 'package:finora/data/models/account/account_model.dart';
+import 'package:finora/data/models/account/account_type.dart';
+import 'package:finora/features/accounts/bloc/account_bloc.dart';
+import 'package:finora/core/currency/currency_scope.dart';
+import 'package:finora/shared/widgets/appbar.dart';
+
+class AddAccountScreen extends StatefulWidget {
+  const AddAccountScreen({super.key, this.existingAccount});
+
+  final AccountModel? existingAccount;
+
+  @override
+  State<AddAccountScreen> createState() => _AddAccountScreenState();
+}
+
+class _AddAccountScreenState extends State<AddAccountScreen> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _nameController;
+  late final TextEditingController _initialBalanceController;
+  late final TextEditingController _creditLimitController;
+
+  late AccountType _selectedType;
+  late int _selectedIconIndex;
+  late int _selectedColor;
+  late bool _isDefault;
+
+  bool get _isEditing => widget.existingAccount != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final existing = widget.existingAccount;
+    _nameController = TextEditingController(text: existing?.name ?? '');
+    _initialBalanceController = TextEditingController(
+      text: existing != null ? existing.initialBalance.toStringAsFixed(0) : '0',
+    );
+    _creditLimitController = TextEditingController(
+      text: existing?.creditLimit != null
+          ? existing!.creditLimit!.toStringAsFixed(0)
+          : '',
+    );
+    _selectedType = existing?.type ?? AccountType.bank;
+    _selectedIconIndex = existing?.iconIndex ?? 1;
+    _selectedColor =
+        existing?.color ?? categoryColorSwatches.first.toARGB32();
+    _isDefault = existing?.isDefault ?? false;
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _initialBalanceController.dispose();
+    _creditLimitController.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    final name = _nameController.text.trim();
+    final initialBalance =
+        double.tryParse(_initialBalanceController.text.trim()) ?? 0.0;
+    final creditLimitText = _creditLimitController.text.trim();
+    final creditLimit = _selectedType == AccountType.creditCard &&
+            creditLimitText.isNotEmpty
+        ? double.tryParse(creditLimitText)
+        : null;
+
+    final account = AccountModel(
+      id: widget.existingAccount?.id ??
+          'acc_${DateTime.now().millisecondsSinceEpoch}',
+      name: name,
+      type: _selectedType,
+      initialBalance: initialBalance,
+      color: _selectedColor,
+      iconIndex: _selectedIconIndex,
+      isDefault: _isDefault,
+      creditLimit: creditLimit,
+    );
+
+    if (_isEditing) {
+      context.read<AccountBloc>().add(UpdateAccount(account));
+    } else {
+      context.read<AccountBloc>().add(AddAccount(account));
+    }
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final symbol = CurrencyScope.of(context);
+    final borderColor = isDark ? MColors.darkBorder : MColors.lightBorder;
+    final surfaceColor = isDark ? MColors.cardDark : MColors.cardLight;
+
+    return Scaffold(
+      appBar: MAppBar(
+        showBackArrow: true,
+        title: Text(
+          _isEditing ? 'Edit Account' : 'New Account',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+        ),
+      ),
+      body: Form(
+        key: _formKey,
+        child: ListView(
+          padding: const EdgeInsets.all(MSizes.md),
+          children: [
+            Text(
+              'Account Type',
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+            const SizedBox(height: MSizes.sm),
+            Wrap(
+              spacing: MSizes.sm,
+              runSpacing: MSizes.sm,
+              children: AccountType.values.map((type) {
+                final selected = _selectedType == type;
+                return ChoiceChip(
+                  label: Text(type.label),
+                  selected: selected,
+                  onSelected: (_) {
+                    setState(() {
+                      _selectedType = type;
+                      if (!_isEditing) {
+                        _selectedIconIndex = type.index;
+                      }
+                    });
+                  },
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: MSizes.md),
+            TextFormField(
+              controller: _nameController,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(
+                labelText: 'Account Name',
+                hintText: 'e.g., HDFC Savings, Cash, GPay UPI',
+              ),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Please enter an account name';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: MSizes.md),
+            TextFormField(
+              controller: _initialBalanceController,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+                signed: true,
+              ),
+              decoration: InputDecoration(
+                labelText: 'Opening Balance',
+                prefixText: '$symbol ',
+                helperText:
+                    'Starting balance before tracked transactions',
+              ),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) return null;
+                if (double.tryParse(value.trim()) == null) {
+                  return 'Enter a valid number';
+                }
+                return null;
+              },
+            ),
+            if (_selectedType == AccountType.creditCard) ...[
+              const SizedBox(height: MSizes.md),
+              TextFormField(
+                controller: _creditLimitController,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: InputDecoration(
+                  labelText: 'Credit Limit (Optional)',
+                  prefixText: '$symbol ',
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) return null;
+                  final parsed = double.tryParse(value.trim());
+                  if (parsed == null || parsed <= 0) {
+                    return 'Enter a positive credit limit';
+                  }
+                  return null;
+                },
+              ),
+            ],
+            const SizedBox(height: MSizes.md),
+            Text(
+              'Icon',
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+            const SizedBox(height: MSizes.sm),
+            Wrap(
+              spacing: MSizes.sm,
+              runSpacing: MSizes.sm,
+              children: List.generate(
+                AccountGoalIcons.accountIcons.length,
+                (index) {
+                  final isSelected = _selectedIconIndex == index;
+                  final accent = Color(_selectedColor);
+                  return InkWell(
+                    onTap: () => setState(() => _selectedIconIndex = index),
+                    borderRadius: BorderRadius.circular(MSizes.borderRadiusLg),
+                    child: Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? accent.withValues(alpha: 0.16)
+                            : surfaceColor,
+                        borderRadius:
+                            BorderRadius.circular(MSizes.borderRadiusLg),
+                        border: Border.all(
+                          color: isSelected ? accent : borderColor,
+                          width: isSelected ? 1.8 : 1,
+                        ),
+                      ),
+                      child: Icon(
+                        AccountGoalIcons.accountIcons[index],
+                        color: isSelected ? accent : null,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: MSizes.md),
+            Text(
+              'Accent Color',
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+            const SizedBox(height: MSizes.sm),
+            Wrap(
+              spacing: MSizes.sm,
+              runSpacing: MSizes.sm,
+              children: categoryColorSwatches.take(12).map((swatch) {
+                final colorInt = swatch.toARGB32();
+                final isSelected = _selectedColor == colorInt;
+                return GestureDetector(
+                  onTap: () => setState(() => _selectedColor = colorInt),
+                  child: Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: swatch,
+                      shape: BoxShape.circle,
+                      border: isSelected
+                          ? Border.all(
+                              color: isDark ? Colors.white : Colors.black,
+                              width: 2.5,
+                            )
+                          : null,
+                    ),
+                    child: isSelected
+                        ? const Icon(Icons.check, size: 16, color: Colors.white)
+                        : null,
+                  ),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: MSizes.md),
+            Container(
+              decoration: BoxDecoration(
+                color: surfaceColor,
+                borderRadius: BorderRadius.circular(MSizes.borderRadiusLg),
+                border: Border.all(color: borderColor),
+              ),
+              child: SwitchListTile(
+                title: const Text('Default Account'),
+                subtitle: const Text(
+                  'Pre-selected for new transactions and legacy entries',
+                ),
+                value: _isDefault,
+                onChanged: (value) {
+                  if (_isEditing && widget.existingAccount!.isDefault && !value) {
+                    MHelperFunctions.showErrorSnackBar(
+                      context,
+                      title: 'Default Required',
+                      message:
+                          'Choose another account as default to switch it.',
+                    );
+                    return;
+                  }
+                  setState(() => _isDefault = value);
+                },
+              ),
+            ),
+            const SizedBox(height: MSizes.lg),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: _submit,
+                child: Text(_isEditing ? 'Save Changes' : 'Create Account'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

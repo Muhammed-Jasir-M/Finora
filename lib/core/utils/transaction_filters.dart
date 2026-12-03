@@ -22,6 +22,8 @@ class TransactionFilters {
     this.searchQuery = '',
     this.type,
     this.category,
+    this.accountId,
+    this.defaultAccountId,
     this.dateFilter = TransactionDateFilter.all,
     this.customMonth,
     this.rangeStart,
@@ -32,6 +34,8 @@ class TransactionFilters {
   final String searchQuery;
   final TransactionType? type;
   final CategoryModel? category;
+  final String? accountId;
+  final String? defaultAccountId;
   final TransactionDateFilter dateFilter;
   final DateTime? customMonth;
   final DateTime? rangeStart;
@@ -44,6 +48,9 @@ class TransactionFilters {
     bool clearType = false,
     CategoryModel? category,
     bool clearCategory = false,
+    String? accountId,
+    bool clearAccountId = false,
+    String? defaultAccountId,
     TransactionDateFilter? dateFilter,
     DateTime? customMonth,
     bool clearCustomMonth = false,
@@ -56,6 +63,8 @@ class TransactionFilters {
       searchQuery: searchQuery ?? this.searchQuery,
       type: clearType ? null : (type ?? this.type),
       category: clearCategory ? null : (category ?? this.category),
+      accountId: clearAccountId ? null : (accountId ?? this.accountId),
+      defaultAccountId: defaultAccountId ?? this.defaultAccountId,
       dateFilter: dateFilter ?? this.dateFilter,
       customMonth: clearCustomMonth ? null : (customMonth ?? this.customMonth),
       rangeStart: clearRange ? null : (rangeStart ?? this.rangeStart),
@@ -68,6 +77,7 @@ class TransactionFilters {
       searchQuery.isNotEmpty ||
       type != null ||
       category != null ||
+      accountId != null ||
       dateFilter != TransactionDateFilter.all;
 
   TransactionFilters periodOnly() {
@@ -95,6 +105,15 @@ class TransactionFilters {
 
     if (category != null && transaction.category.cId != category!.cId) {
       return false;
+    }
+
+    if (accountId != null) {
+      final effectiveFrom = transaction.accountId ?? defaultAccountId;
+      final matchesFrom = effectiveFrom == accountId;
+      final matchesTo = transaction.toAccountId == accountId;
+      if (!matchesFrom && !matchesTo) {
+        return false;
+      }
     }
 
     if (!_matchesDateFilter(transaction.dateTime)) {

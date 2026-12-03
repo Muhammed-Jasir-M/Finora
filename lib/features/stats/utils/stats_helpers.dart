@@ -171,12 +171,15 @@ class StatsHelpers {
     final expenseByMonth = <String, double>{};
 
     for (final transaction in transactions) {
+      if (transaction.type == TransactionType.transfer) continue;
       final key =
           '${transaction.dateTime.year}-${transaction.dateTime.month.toString().padLeft(2, '0')}';
       final map = switch (transaction.type) {
         TransactionType.income => incomeByMonth,
         TransactionType.expense => expenseByMonth,
+        TransactionType.transfer => null,
       };
+      if (map == null) continue;
       map.update(
         key,
         (value) => value + transaction.amount,
@@ -207,6 +210,7 @@ class StatsHelpers {
     final expenseByDay = <DateTime, double>{};
 
     for (final transaction in transactions) {
+      if (transaction.type == TransactionType.transfer) continue;
       final day = DateTime(
         transaction.dateTime.year,
         transaction.dateTime.month,
@@ -215,7 +219,9 @@ class StatsHelpers {
       final map = switch (transaction.type) {
         TransactionType.income => incomeByDay,
         TransactionType.expense => expenseByDay,
+        TransactionType.transfer => null,
       };
+      if (map == null) continue;
       map.update(
         day,
         (value) => value + transaction.amount,

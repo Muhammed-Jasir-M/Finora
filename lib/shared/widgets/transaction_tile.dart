@@ -144,17 +144,22 @@ class MTransactionTile extends StatelessWidget {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Text(
-                                    MoneyFormat.signed(
-                                      amount,
-                                      symbol,
-                                      isIncome: type == TransactionType.income,
-                                    ),
+                                    type == TransactionType.transfer
+                                        ? MoneyFormat.amount(amount, symbol)
+                                        : MoneyFormat.signed(
+                                            amount,
+                                            symbol,
+                                            isIncome:
+                                                type == TransactionType.income,
+                                          ),
                                     style: MoneyFormat.tabularStyle(
                                       TextStyle(
                                         fontSize: 14,
-                                        color: type == TransactionType.income
-                                            ? MColors.incomeGreen
-                                            : MColors.expenseRed,
+                                        color: type == TransactionType.transfer
+                                            ? MColors.primary
+                                            : (type == TransactionType.income
+                                                ? MColors.incomeGreen
+                                                : MColors.expenseRed),
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),

@@ -22,15 +22,17 @@ class TransactionModelAdapter extends TypeAdapter<TransactionModel> {
       amount: fields[3] as double,
       dateTime: fields[4] as DateTime,
       type: fields[2] as TransactionType,
-      note: fields[5] as String? ?? '',
-      receiptPath: fields[6] as String? ?? '',
+      note: fields[5] as String,
+      receiptPath: fields[6] as String,
+      accountId: fields[7] as String?,
+      toAccountId: fields[8] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, TransactionModel obj) {
     writer
-      ..writeByte(7)
+      ..writeByte(9)
       ..writeByte(0)
       ..write(obj.tId)
       ..writeByte(1)
@@ -44,7 +46,11 @@ class TransactionModelAdapter extends TypeAdapter<TransactionModel> {
       ..writeByte(5)
       ..write(obj.note)
       ..writeByte(6)
-      ..write(obj.receiptPath);
+      ..write(obj.receiptPath)
+      ..writeByte(7)
+      ..write(obj.accountId)
+      ..writeByte(8)
+      ..write(obj.toAccountId);
   }
 
   @override

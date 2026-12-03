@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:finora/core/constants/category_icons.dart';
+import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/constants/sizes.dart';
 import 'package:finora/data/models/category/category_model.dart';
 import 'package:finora/data/models/enum/enum.dart';
+import 'package:finora/features/accounts/bloc/account_bloc.dart';
 import 'package:finora/features/categories/bloc/category_bloc.dart';
 import 'package:finora/core/utils/transaction_filters.dart';
 import 'package:finora/features/transactions/view/widgets/category_picker_sheet.dart';
@@ -135,7 +137,7 @@ class _TransactionFiltersSortSheetState
                       onTap: () => widget.onTypeChanged(null),
                     ),
                   ),
-                  const SizedBox(width: MSizes.sm),
+                  const SizedBox(width: MSizes.xs),
                   Expanded(
                     child: FilterOptionChip(
                       label: 'Income',
@@ -144,7 +146,7 @@ class _TransactionFiltersSortSheetState
                       onTap: () => widget.onTypeChanged(TransactionType.income),
                     ),
                   ),
-                  const SizedBox(width: MSizes.sm),
+                  const SizedBox(width: MSizes.xs),
                   Expanded(
                     child: FilterOptionChip(
                       label: 'Expense',
@@ -152,6 +154,16 @@ class _TransactionFiltersSortSheetState
                       selectedColor: Colors.red,
                       onTap: () =>
                           widget.onTypeChanged(TransactionType.expense),
+                    ),
+                  ),
+                  const SizedBox(width: MSizes.xs),
+                  Expanded(
+                    child: FilterOptionChip(
+                      label: 'Transfer',
+                      selected: filters.type == TransactionType.transfer,
+                      selectedColor: MColors.primary,
+                      onTap: () =>
+                          widget.onTypeChanged(TransactionType.transfer),
                     ),
                   ),
                 ],
@@ -187,6 +199,51 @@ class _TransactionFiltersSortSheetState
                         child: Icon(Icons.chevron_right, size: 20),
                       ),
                 onTap: _openCategoryFilter,
+              ),
+              BlocBuilder<AccountBloc, AccountState>(
+                builder: (context, accountState) {
+                  if (accountState is! AccountLoaded ||
+                      accountState.accounts.isEmpty) {
+                    return const SizedBox.shrink();
+                  }
+                  return Padding(
+                    padding: const EdgeInsets.only(top: MSizes.md),
+                    child: DropdownButtonFormField<String?>(
+                      initialValue: accountState.accounts
+                              .any((a) => a.id == filters.accountId)
+                          ? filters.accountId
+                          : null,
+                      decoration: const InputDecoration(
+                        labelText: 'Account',
+                        prefixIcon:
+                            Icon(Icons.account_balance_wallet_outlined),
+                      ),
+                      items: [
+                        const DropdownMenuItem<String?>(
+                          value: null,
+                          child: Text('All accounts'),
+                        ),
+                        ...accountState.accounts.map(
+                          (a) => DropdownMenuItem<String?>(
+                            value: a.id,
+                            child: Text(a.name),
+                          ),
+                        ),
+                      ],
+                      onChanged: (val) {
+                        widget.onChanged(
+                          val == null
+                              ? filters.copyWith(clearAccountId: true)
+                              : filters.copyWith(
+                                  accountId: val,
+                                  defaultAccountId:
+                                      accountState.defaultAccountId,
+                                ),
+                        );
+                      },
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: MSizes.lg),
               Text('Sort by', style: sectionTitleStyle),

@@ -7,6 +7,7 @@ import 'package:finora/core/constants/sizes.dart';
 import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/data/models/enum/enum.dart';
 import 'package:finora/data/models/transaction/transaction_model.dart';
+import 'package:finora/features/accounts/bloc/account_bloc.dart';
 import 'package:finora/features/shell/models/transactions_navigation_request.dart';
 import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
 import 'package:finora/core/utils/transaction_filters.dart';
@@ -203,12 +204,15 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         _filters.dateFilter == TransactionDateFilter.all;
     final isExpenseSelected = _filters.type == TransactionType.expense;
     final isIncomeSelected = _filters.type == TransactionType.income;
+    final isTransferSelected = _filters.type == TransactionType.transfer;
 
     final allCount = transactions.length;
     final expenseCount =
         transactions.where((t) => t.type == TransactionType.expense).length;
     final incomeCount =
         transactions.where((t) => t.type == TransactionType.income).length;
+    final transferCount =
+        transactions.where((t) => t.type == TransactionType.transfer).length;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: MSizes.sm),
@@ -264,6 +268,23 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 } else {
                   _updateFilters(
                     _filters.copyWith(type: TransactionType.income),
+                  );
+                }
+              },
+            ),
+            const SizedBox(width: MSizes.xs + 2),
+            QuickFilterChip(
+              label: 'Transfer ($transferCount)',
+              isSelected: isTransferSelected,
+              activeColor: MColors.primary,
+              isDark: isDark,
+              onTap: () {
+                HapticFeedback.selectionClick();
+                if (isTransferSelected) {
+                  _updateFilters(_filters.copyWith(clearType: true));
+                } else {
+                  _updateFilters(
+                    _filters.copyWith(type: TransactionType.transfer),
                   );
                 }
               },
@@ -487,22 +508,60 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                   confirmDismiss: (_) =>
                                       _confirmDeleteTransaction(transaction),
                                   onDismissed: (_) {},
-                                  child: MTransactionTile(
-                                    icon: getCategoryIcon(
-                                        transaction.category.iconIndex),
-                                    title: transaction.category.title,
-                                    note: transaction.note,
-                                    iconBgColor:
-                                        Color(transaction.category.color),
-                                    amount: transaction.amount,
-                                    time: MHelperFunctions.formatTime(
-                                      transaction.dateTime,
-                                    ),
-                                    type: transaction.type,
-                                    onTap: () {
-                                      showTransactionDetailSheet(
-                                        context,
-                                        transaction,
+                                  child: Builder(
+                                    builder: (context) {
+                                      final isTransfer = transaction.type ==
+                                          TransactionType.transfer;
+                                      String titleText =
+                                          transaction.category.title;
+                                      if (isTransfer) {
+                                        final accState =
+                                            context.watch<AccountBloc>().state;
+                                        if (accState is AccountLoaded) {
+                                          final fromName = accState.accounts
+                                              .where((a) =>
+                                                  a.id ==
+                                                  (transaction.accountId ??
+                                                      accState
+                                                          .defaultAccountId))
+                                              .firstOrNull
+                                              ?.name;
+                                          final toName = accState.accounts
+                                              .where((a) =>
+                                                  a.id ==
+                                                  transaction.toAccountId)
+                                              .firstOrNull
+                                              ?.name;
+                                          titleText = (fromName != null &&
+                                                  toName != null)
+                                              ? '$fromName → $toName'
+                                              : 'Transfer';
+                                        } else {
+                                          titleText = 'Transfer';
+                                        }
+                                      }
+
+                                      return MTransactionTile(
+                                        icon: isTransfer
+                                            ? Icons.swap_horiz_rounded
+                                            : getCategoryIcon(
+                                                transaction.category.iconIndex),
+                                        title: titleText,
+                                        note: transaction.note,
+                                        iconBgColor: isTransfer
+                                            ? MColors.primary
+                                            : Color(transaction.category.color),
+                                        amount: transaction.amount,
+                                        time: MHelperFunctions.formatTime(
+                                          transaction.dateTime,
+                                        ),
+                                        type: transaction.type,
+                                        onTap: () {
+                                          showTransactionDetailSheet(
+                                            context,
+                                            transaction,
+                                          );
+                                        },
                                       );
                                     },
                                   ),
