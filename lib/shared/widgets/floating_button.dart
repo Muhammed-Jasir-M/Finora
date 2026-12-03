@@ -2,11 +2,11 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:finora/core/constants/colors.dart';
-import 'package:finora/core/utils/helper_functions.dart';
-import 'package:finora/features/transactions/view/add_transaction_screen.dart';
 
 class MFloatingActionButton extends StatelessWidget {
-  const MFloatingActionButton({super.key});
+  const MFloatingActionButton({super.key, this.onPressed});
+
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -17,10 +17,7 @@ class MFloatingActionButton extends StatelessWidget {
       elevation: 2,
       onPressed: () {
         HapticFeedback.lightImpact();
-        MHelperFunctions.navigateToScreen(
-          context,
-          const AddTransactionScreen(),
-        );
+        onPressed?.call();
       },
       shape: const CircleBorder(),
       child: const Icon(

@@ -4,7 +4,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:finora/app.dart';
 import 'package:finora/core/bloc/simple_bloc_observer.dart';
+import 'package:finora/core/constants/colors.dart';
+import 'package:finora/core/constants/sizes.dart';
 import 'package:finora/core/storage/hive_box_helper.dart';
+import 'package:finora/core/theme/theme.dart';
 import 'package:finora/data/datasources/budget_local_datasource.dart';
 import 'package:finora/data/datasources/category_local_datasource.dart';
 import 'package:finora/data/datasources/debt_local_datasource.dart';
@@ -49,87 +52,215 @@ Future<void> main() async {
   Hive.registerAdapter(DebtSettlementModelAdapter());
   Hive.registerAdapter(DebtModelAdapter());
 
-  final transactionBox = await openBoxSafely<TransactionModel>('transactions');
-  final categoryBox = await openBoxSafely<CategoryModel>('categories');
-  final budgetBox = await openBoxSafely<BudgetModel>('budgets');
-  final recurringBox =
-      await openBoxSafely<RecurringTransactionModel>('recurring');
-  final debtBox = await openBoxSafely<DebtModel>('debts');
-  final settingsBox = await openUntypedBoxSafely('app_settings');
+  await _bootstrapApp();
+}
 
-  final transactionRepository = TransactionRepository(
-    datasource: TransactionLocalDatasource(box: transactionBox),
-  );
-  final categoryRepository = CategoryRepository(
-    datasource: CategoryLocalDatasource(box: categoryBox),
-  );
-  final budgetRepository = BudgetRepository(
-    datasource: BudgetLocalDatasource(box: budgetBox),
-  );
-  final recurringRepository = RecurringRepository(
-    datasource: RecurringLocalDatasource(box: recurringBox),
-    transactionRepository: transactionRepository,
-  );
-  final debtRepository = DebtRepository(
-    datasource: DebtLocalDatasource(box: debtBox),
-  );
-  final settingsRepository = SettingsRepository(
-    datasource: SettingsLocalDatasource(box: settingsBox),
-  );
-  final initialSettings = settingsRepository.getSettingsSync();
-
+Future<void> _bootstrapApp() async {
   try {
-    await GoogleFonts.pendingFonts([
-      GoogleFonts.poppins(),
-      GoogleFonts.lato(),
-    ]);
-  } catch (e) {
-    debugPrint('Failed to pre-cache Google Fonts: $e');
+    final transactionBox = await openBoxSafely<TransactionModel>('transactions');
+    final categoryBox = await openBoxSafely<CategoryModel>('categories');
+    final budgetBox = await openBoxSafely<BudgetModel>('budgets');
+    final recurringBox =
+        await openBoxSafely<RecurringTransactionModel>('recurring');
+    final debtBox = await openBoxSafely<DebtModel>('debts');
+    final settingsBox = await openUntypedBoxSafely('app_settings');
+
+    final transactionRepository = TransactionRepository(
+      datasource: TransactionLocalDatasource(box: transactionBox),
+    );
+    final categoryRepository = CategoryRepository(
+      datasource: CategoryLocalDatasource(box: categoryBox),
+    );
+    final budgetRepository = BudgetRepository(
+      datasource: BudgetLocalDatasource(box: budgetBox),
+    );
+    final recurringRepository = RecurringRepository(
+      datasource: RecurringLocalDatasource(box: recurringBox),
+      transactionRepository: transactionRepository,
+    );
+    final debtRepository = DebtRepository(
+      datasource: DebtLocalDatasource(box: debtBox),
+    );
+    final settingsRepository = SettingsRepository(
+      datasource: SettingsLocalDatasource(box: settingsBox),
+    );
+    final initialSettings = settingsRepository.getSettingsSync();
+
+    try {
+      await GoogleFonts.pendingFonts([
+        GoogleFonts.poppins(),
+        GoogleFonts.lato(),
+      ]);
+    } catch (e) {
+      debugPrint('Failed to pre-cache Google Fonts: $e');
+    }
+
+    await DefaultCategoriesSeeder.seedIfEmpty(
+      categoryRepository: categoryRepository,
+    );
+
+    Bloc.observer = SimpleBlocObserver();
+
+    runApp(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (context) =>
+                TransactionBloc(repository: transactionRepository),
+          ),
+          BlocProvider(
+            create: (context) => CategoryBloc(
+              repository: categoryRepository,
+              transactionRepository: transactionRepository,
+              budgetRepository: budgetRepository,
+            ),
+          ),
+          BlocProvider(
+            create: (context) => BudgetBloc(repository: budgetRepository),
+          ),
+          BlocProvider(
+            create: (context) =>
+                RecurringBloc(repository: recurringRepository)
+                  ..add(LoadRecurring())
+                  ..add(ProcessDueRecurring()),
+          ),
+          BlocProvider(
+            create: (context) => DebtBloc(
+              repository: debtRepository,
+              transactionRepository: transactionRepository,
+              categoryRepository: categoryRepository,
+            ),
+          ),
+          BlocProvider(
+            create: (context) => SettingsBloc(
+              repository: settingsRepository,
+              initialSettings: initialSettings,
+            ),
+          ),
+        ],
+        child: const MyApp(),
+      ),
+    );
+  } on HiveBoxOpenException catch (error) {
+    runApp(_StorageRecoveryApp(error: error, onRetry: _bootstrapApp));
+  }
+}
+
+class _StorageRecoveryApp extends StatelessWidget {
+  const _StorageRecoveryApp({
+    required this.error,
+    required this.onRetry,
+  });
+
+  final HiveBoxOpenException error;
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: MAppTheme.lightTheme,
+      darkTheme: MAppTheme.darkTheme,
+      home: _StorageRecoveryScreen(error: error, onRetry: onRetry),
+    );
+  }
+}
+
+class _StorageRecoveryScreen extends StatefulWidget {
+  const _StorageRecoveryScreen({
+    required this.error,
+    required this.onRetry,
+  });
+
+  final HiveBoxOpenException error;
+  final Future<void> Function() onRetry;
+
+  @override
+  State<_StorageRecoveryScreen> createState() => _StorageRecoveryScreenState();
+}
+
+class _StorageRecoveryScreenState extends State<_StorageRecoveryScreen> {
+  bool _busy = false;
+
+  Future<void> _confirmReset() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Reset corrupted storage?'),
+        content: Text(
+          'Your original "${widget.error.boxName}" file was copied to quarantine, '
+          'but resetting will clear its active data so the app can open.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: TextButton.styleFrom(foregroundColor: MColors.expenseRed),
+            child: const Text('Reset Box'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _busy = true);
+    try {
+      await deleteBoxAfterUserConfirmation(widget.error.boxName);
+      await widget.onRetry();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
-  await DefaultCategoriesSeeder.seedIfEmpty(
-    categoryRepository: categoryRepository,
-  );
-
-  Bloc.observer = SimpleBlocObserver();
-
-  runApp(
-    MultiBlocProvider(
-      providers: [
-        BlocProvider(
-          create: (context) =>
-              TransactionBloc(repository: transactionRepository),
-        ),
-        BlocProvider(
-          create: (context) => CategoryBloc(
-            repository: categoryRepository,
-            transactionRepository: transactionRepository,
-            budgetRepository: budgetRepository,
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(MSizes.lg),
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.storage_rounded,
+                  size: MSizes.iconLg,
+                  color: MColors.warningAmber,
+                ),
+                const SizedBox(height: MSizes.md),
+                Text(
+                  'Storage Recovery Needed',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: MSizes.sm),
+                Text(
+                  'Finora could not open "${widget.error.boxName}". '
+                  'No data was deleted and a copy was saved to quarantine.',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: MSizes.lg),
+                ElevatedButton(
+                  onPressed: _busy ? null : widget.onRetry,
+                  child: const Text('Retry Opening'),
+                ),
+                const SizedBox(height: MSizes.sm),
+                TextButton(
+                  onPressed: _busy ? null : _confirmReset,
+                  style: TextButton.styleFrom(
+                    foregroundColor: MColors.expenseRed,
+                  ),
+                  child: const Text('Reset This Box'),
+                ),
+              ],
+            ),
           ),
         ),
-        BlocProvider(
-          create: (context) => BudgetBloc(repository: budgetRepository),
-        ),
-        BlocProvider(
-          create: (context) => RecurringBloc(repository: recurringRepository)
-            ..add(LoadRecurring())
-            ..add(ProcessDueRecurring()),
-        ),
-        BlocProvider(
-          create: (context) => DebtBloc(
-            repository: debtRepository,
-            transactionRepository: transactionRepository,
-            categoryRepository: categoryRepository,
-          ),
-        ),
-        BlocProvider(
-          create: (context) => SettingsBloc(
-            repository: settingsRepository,
-            initialSettings: initialSettings,
-          ),
-        ),
-      ],
-      child: const MyApp(),
-    ),
-  );
+      ),
+    );
+  }
 }

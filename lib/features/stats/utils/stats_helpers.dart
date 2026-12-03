@@ -1,7 +1,7 @@
 import 'package:finora/data/models/category/category_model.dart';
 import 'package:finora/data/models/enum/enum.dart';
 import 'package:finora/data/models/transaction/transaction_model.dart';
-import 'package:finora/features/transactions/utils/transaction_filters.dart';
+import 'package:finora/core/utils/transaction_filters.dart';
 
 class CategoryBreakdownItem {
   const CategoryBreakdownItem({

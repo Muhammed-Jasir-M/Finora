@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:archive/archive.dart';
 import 'package:intl/intl.dart';
 import 'package:finora/core/constants/app_branding.dart';
+import 'package:finora/core/constants/currencies.dart';
 import 'package:finora/core/storage/receipt_storage.dart';
 import 'package:finora/data/models/budget/budget_model.dart';
 import 'package:finora/data/models/category/category_model.dart';
@@ -11,11 +12,14 @@ import 'package:finora/data/models/debt/debt_model.dart';
 import 'package:finora/data/models/debt/debt_settlement_model.dart';
 import 'package:finora/data/models/debt/debt_type.dart';
 import 'package:finora/data/models/enum/enum.dart';
+import 'package:finora/data/models/recurring/recurrence_frequency.dart';
+import 'package:finora/data/models/recurring/recurring_transaction_model.dart';
 import 'package:finora/data/models/settings/app_settings.dart';
 import 'package:finora/data/models/transaction/transaction_model.dart';
 import 'package:finora/data/repositories/budget_repository.dart';
 import 'package:finora/data/repositories/category_repository.dart';
 import 'package:finora/data/repositories/debt_repository.dart';
+import 'package:finora/data/repositories/recurring_repository.dart';
 import 'package:finora/data/repositories/settings_repository.dart';
 import 'package:finora/data/repositories/transaction_repository.dart';
 import 'package:path/path.dart' as p;
@@ -37,31 +41,36 @@ class BackupService {
     required CategoryRepository categoryRepository,
     required BudgetRepository budgetRepository,
     required SettingsRepository settingsRepository,
-    DebtRepository? debtRepository,
+    required DebtRepository debtRepository,
+    required RecurringRepository recurringRepository,
     ReceiptStorage? receiptStorage,
   })  : _transactionRepository = transactionRepository,
         _categoryRepository = categoryRepository,
         _budgetRepository = budgetRepository,
         _settingsRepository = settingsRepository,
         _debtRepository = debtRepository,
+        _recurringRepository = recurringRepository,
         _receiptStorage = receiptStorage ?? ReceiptStorage();
 
   /// v1 = single JSON with optional base64 photos.
   /// v2 = ZIP with `data.json` + `receipts/` image files.
-  static const backupVersion = 2;
+  /// v3 = adds `recurring`, `debts`, and `autoLockTimeoutSeconds`.
+  static const backupVersion = 3;
 
   final TransactionRepository _transactionRepository;
   final CategoryRepository _categoryRepository;
   final BudgetRepository _budgetRepository;
   final SettingsRepository _settingsRepository;
-  final DebtRepository? _debtRepository;
+  final DebtRepository _debtRepository;
+  final RecurringRepository _recurringRepository;
   final ReceiptStorage _receiptStorage;
 
   Future<void> exportAndShare() async {
     final transactions = await _transactionRepository.getAll();
     final categories = await _categoryRepository.getAll();
     final budgets = await _budgetRepository.getAll();
-    final debts = _debtRepository?.getAll() ?? <DebtModel>[];
+    final debts = _debtRepository.getAll();
+    final recurring = _recurringRepository.getAll();
     final settings = _settingsRepository.getSettingsSync();
 
     final archive = Archive();
@@ -98,6 +107,7 @@ class BackupService {
       'budgets': budgets.map(_budgetToJson).toList(),
       'transactions': transactionMaps,
       'debts': debts.map(_debtToJson).toList(),
+      'recurring': recurring.map(_recurringToJson).toList(),
     };
 
     final jsonBytes = utf8.encode(
@@ -136,7 +146,8 @@ class BackupService {
     final transactions = await _transactionRepository.getAll();
     final categories = await _categoryRepository.getAll();
     final budgets = await _budgetRepository.getAll();
-    final debts = _debtRepository?.getAll() ?? <DebtModel>[];
+    final debts = _debtRepository.getAll();
+    final recurring = _recurringRepository.getAll();
     final settings = _settingsRepository.getSettingsSync();
 
     final transactionMaps = transactions.map((t) {
@@ -158,6 +169,7 @@ class BackupService {
       'budgets': budgets.map(_budgetToJson).toList(),
       'transactions': transactionMaps,
       'debts': debts.map(_debtToJson).toList(),
+      'recurring': recurring.map(_recurringToJson).toList(),
     };
 
     final jsonString = const JsonEncoder.withIndent('  ').convert(payload);
@@ -172,7 +184,7 @@ class BackupService {
       ShareParams(
         files: [XFile(file.path, mimeType: 'application/json')],
         subject: '${AppBranding.displayName} data backup (JSON)',
-        text: '${AppBranding.displayName} raw JSON backup',
+        text: '${AppBranding.displayName} JSON backup (data only, no receipt photos)',
       ),
     );
   }
@@ -222,7 +234,12 @@ class BackupService {
       throw BackupException('Backup ZIP is missing data.json');
     }
 
-    final decoded = jsonDecode(utf8.decode(dataFile.content));
+    final dynamic decoded;
+    try {
+      decoded = jsonDecode(utf8.decode(dataFile.content));
+    } catch (_) {
+      throw BackupException('Backup data.json is corrupted');
+    }
     if (decoded is! Map<String, dynamic>) {
       throw BackupException('Invalid backup file format');
     }
@@ -234,9 +251,9 @@ class BackupService {
       if (!file.isFile) continue;
       final name = file.name.replaceAll('\\', '/');
       if (!name.startsWith('receipts/')) continue;
-      final bytes = file.content;
-      if (bytes.isNotEmpty) {
-        receiptBytesByPath[name] = bytes;
+      final fileBytes = file.content;
+      if (fileBytes.isNotEmpty) {
+        receiptBytesByPath[name] = fileBytes;
       }
     }
 
@@ -247,7 +264,12 @@ class BackupService {
   }
 
   Future<void> _restoreFromLegacyJson(String raw) async {
-    final decoded = jsonDecode(raw);
+    final dynamic decoded;
+    try {
+      decoded = jsonDecode(raw);
+    } catch (_) {
+      throw BackupException('Invalid JSON backup file');
+    }
     if (decoded is! Map<String, dynamic>) {
       throw BackupException('Invalid backup file format');
     }
@@ -258,7 +280,7 @@ class BackupService {
 
   void _validateBackupPayload(Map<String, dynamic> decoded) {
     final version = decoded['version'];
-    if (version is! int || version > backupVersion) {
+    if (version is! int || version < 1 || version > backupVersion) {
       throw BackupException('Unsupported backup version');
     }
 
@@ -273,62 +295,199 @@ class BackupService {
         transactionsJson is! List) {
       throw BackupException('Backup file is missing required data');
     }
+
+    if (version >= 3) {
+      if (decoded['debts'] is! List || decoded['recurring'] is! List) {
+        throw BackupException('Backup v3 file is missing debts or recurring data');
+      }
+    }
   }
 
   Future<void> _applyRestore(
     Map<String, dynamic> decoded, {
     Map<String, List<int>> receiptBytesByArchivePath = const {},
   }) async {
+    // 1. Parse and validate everything in memory BEFORE clearing any existing data.
+    final _ParsedBackup parsed;
+    try {
+      parsed = _parseBackup(
+        decoded,
+        receiptBytesByArchivePath: receiptBytesByArchivePath,
+      );
+    } catch (e) {
+      if (e is BackupException) rethrow;
+      throw BackupException('Backup file contains invalid or corrupted records');
+    }
+
+    // 2. Snapshot current state for rollback.
+    final prevCategories = await _categoryRepository.getAll();
+    final prevBudgets = await _budgetRepository.getAll();
+    final prevTransactions = await _transactionRepository.getAll();
+    final prevDebts = _debtRepository.getAll();
+    final prevRecurring = _recurringRepository.getAll();
+    final prevSettings = _settingsRepository.getSettingsSync();
+    final prevReceipts = <String, ({List<int> bytes, String ext})>{};
+    for (final tx in prevTransactions) {
+      final file = _receiptStorage.fileAt(tx.receiptPath);
+      if (file != null) {
+        prevReceipts[tx.tId] = (
+          bytes: await file.readAsBytes(),
+          ext: _extensionFromPath(file.path),
+        );
+      }
+    }
+
+    // 3. Apply restore with rollback on failure.
+    try {
+      await _receiptStorage.clearAll();
+      await _transactionRepository.clearAll();
+      await _categoryRepository.clearAll();
+      await _budgetRepository.clearAll();
+      if (parsed.debts != null) {
+        await _debtRepository.clearAll();
+      }
+      if (parsed.recurring != null) {
+        await _recurringRepository.clearAll();
+      }
+
+      for (final category in parsed.categories) {
+        await _categoryRepository.add(category);
+      }
+      for (final budget in parsed.budgets) {
+        await _budgetRepository.add(budget);
+      }
+      for (final entry in parsed.transactions) {
+        var tx = entry.transaction;
+        if (entry.receiptBytes != null && entry.receiptBytes!.isNotEmpty) {
+          final savedPath = await _receiptStorage.saveFromBytes(
+            tx.tId,
+            entry.receiptBytes!,
+            extension: entry.receiptExtension ?? '.jpg',
+          );
+          if (savedPath != null) {
+            tx = TransactionModel(
+              tId: tx.tId,
+              category: tx.category,
+              type: tx.type,
+              amount: tx.amount,
+              dateTime: tx.dateTime,
+              note: tx.note,
+              receiptPath: savedPath,
+            );
+          }
+        }
+        await _transactionRepository.add(tx);
+      }
+      if (parsed.debts != null) {
+        for (final debt in parsed.debts!) {
+          await _debtRepository.add(debt);
+        }
+      }
+      if (parsed.recurring != null) {
+        for (final item in parsed.recurring!) {
+          await _recurringRepository.addRecurring(item);
+        }
+      }
+      await _settingsRepository.restoreSettings(parsed.settings);
+    } catch (_) {
+      // Roll back to previous snapshot so partial restore never leaves broken state.
+      await _receiptStorage.clearAll();
+      await _transactionRepository.clearAll();
+      await _categoryRepository.clearAll();
+      await _budgetRepository.clearAll();
+      await _debtRepository.clearAll();
+      await _recurringRepository.clearAll();
+
+      for (final c in prevCategories) {
+        await _categoryRepository.add(c);
+      }
+      for (final b in prevBudgets) {
+        await _budgetRepository.add(b);
+      }
+      for (final tx in prevTransactions) {
+        final receipt = prevReceipts[tx.tId];
+        var restoredTx = tx;
+        if (receipt != null) {
+          final path = await _receiptStorage.saveFromBytes(
+            tx.tId,
+            receipt.bytes,
+            extension: receipt.ext,
+          );
+          if (path != null) {
+            restoredTx = TransactionModel(
+              tId: tx.tId,
+              category: tx.category,
+              type: tx.type,
+              amount: tx.amount,
+              dateTime: tx.dateTime,
+              note: tx.note,
+              receiptPath: path,
+            );
+          }
+        }
+        await _transactionRepository.add(restoredTx);
+      }
+      for (final d in prevDebts) {
+        await _debtRepository.add(d);
+      }
+      for (final r in prevRecurring) {
+        await _recurringRepository.addRecurring(r);
+      }
+      await _settingsRepository.restoreSettings(prevSettings);
+
+      throw BackupException(
+        'Restore failed; your previous data was preserved.',
+      );
+    }
+  }
+
+  _ParsedBackup _parseBackup(
+    Map<String, dynamic> decoded, {
+    Map<String, List<int>> receiptBytesByArchivePath = const {},
+  }) {
     final settingsJson = decoded['settings'] as Map<String, dynamic>;
     final categoriesJson = decoded['categories'] as List;
     final budgetsJson = decoded['budgets'] as List;
     final transactionsJson = decoded['transactions'] as List;
 
-    await _receiptStorage.clearAll();
-    await _transactionRepository.clearAll();
-    await _categoryRepository.clearAll();
-    await _budgetRepository.clearAll();
-    if (_debtRepository != null) {
-      await _debtRepository.clearAll();
-    }
+    final settings = _settingsFromJson(settingsJson);
+    final categories = categoriesJson
+        .map((e) => _categoryFromJson(Map<String, dynamic>.from(e as Map)))
+        .toList();
+    final budgets = budgetsJson
+        .map((e) => _budgetFromJson(Map<String, dynamic>.from(e as Map)))
+        .toList();
+    final transactions = transactionsJson
+        .map(
+          (e) => _parseTransactionEntry(
+            Map<String, dynamic>.from(e as Map),
+            receiptBytesByArchivePath: receiptBytesByArchivePath,
+          ),
+        )
+        .toList();
 
-    for (final item in categoriesJson) {
-      if (item is Map<String, dynamic>) {
-        await _categoryRepository.add(_categoryFromJson(item));
-      }
-    }
+    final debtsJson = decoded['debts'];
+    final debts = debtsJson is List
+        ? debtsJson
+            .map((e) => _debtFromJson(Map<String, dynamic>.from(e as Map)))
+            .toList()
+        : null;
 
-    for (final item in budgetsJson) {
-      if (item is Map<String, dynamic>) {
-        await _budgetRepository.add(_budgetFromJson(item));
-      }
-    }
+    final recurringJson = decoded['recurring'];
+    final recurring = recurringJson is List
+        ? recurringJson
+            .map((e) => _recurringFromJson(Map<String, dynamic>.from(e as Map)))
+            .toList()
+        : null;
 
-    for (final item in transactionsJson) {
-      if (item is Map) {
-        final map = Map<String, dynamic>.from(item);
-        final transaction = await _transactionFromJson(
-          map,
-          receiptBytesByArchivePath: receiptBytesByArchivePath,
-        );
-        await _transactionRepository.add(transaction);
-      }
-    }
-
-    if (_debtRepository != null) {
-      final debtsJson = decoded['debts'];
-      if (debtsJson is List) {
-        for (final item in debtsJson) {
-          if (item is Map) {
-            await _debtRepository.add(
-              _debtFromJson(Map<String, dynamic>.from(item)),
-            );
-          }
-        }
-      }
-    }
-
-    await _settingsRepository.restoreSettings(_settingsFromJson(settingsJson));
+    return _ParsedBackup(
+      settings: settings,
+      categories: categories,
+      budgets: budgets,
+      transactions: transactions,
+      debts: debts,
+      recurring: recurring,
+    );
   }
 
   Map<String, dynamic> _settingsToJson(AppSettings settings) => {
@@ -338,6 +497,7 @@ class BackupService {
         'lockEnabled': settings.lockEnabled,
         'useBiometric': settings.useBiometric,
         'onboardingCompleted': settings.onboardingCompleted,
+        'autoLockTimeoutSeconds': settings.autoLockTimeoutSeconds,
       };
 
   AppSettings _settingsFromJson(Map<String, dynamic> json) => AppSettings(
@@ -345,10 +505,13 @@ class BackupService {
           json['themeMode'] as String? ?? 'system',
         ),
         userName: json['userName'] as String? ?? '',
-        currencySymbol: json['currencySymbol'] as String? ?? '₹',
+        currencySymbol:
+            json['currencySymbol'] as String? ?? CurrencyOptions.defaultSymbol,
         lockEnabled: json['lockEnabled'] as bool? ?? false,
         useBiometric: json['useBiometric'] as bool? ?? false,
         onboardingCompleted: json['onboardingCompleted'] as bool? ?? true,
+        autoLockTimeoutSeconds:
+            (json['autoLockTimeoutSeconds'] as num?)?.toInt() ?? 0,
       );
 
   Map<String, dynamic> _categoryToJson(CategoryModel category) => {
@@ -379,48 +542,46 @@ class BackupService {
         amountLimit: (json['amountLimit'] as num).toDouble(),
       );
 
-  Future<TransactionModel> _transactionFromJson(
+  _ParsedTransaction _parseTransactionEntry(
     Map<String, dynamic> json, {
     Map<String, List<int>> receiptBytesByArchivePath = const {},
-  }) async {
+  }) {
     final transactionId = json['tId'] as String;
-    var receiptPath = '';
+    List<int>? receiptBytes;
+    String? receiptExtension;
 
     final receiptFile = json['receiptFile'] as String?;
     if (receiptFile != null && receiptFile.isNotEmpty) {
       final normalized = receiptFile.replaceAll('\\', '/');
       final bytes = receiptBytesByArchivePath[normalized];
       if (bytes != null && bytes.isNotEmpty) {
-        receiptPath = await _receiptStorage.saveFromBytes(
-              transactionId,
-              bytes,
-              extension: _extensionFromPath(normalized),
-            ) ??
-            '';
+        receiptBytes = bytes;
+        receiptExtension = _extensionFromPath(normalized);
       }
     } else {
       // Legacy v1 JSON backups embedded photos as base64.
       final receiptBase64 = json['receiptBase64'] as String?;
       if (receiptBase64 != null && receiptBase64.isNotEmpty) {
-        final bytes = base64Decode(receiptBase64);
-        final extension = json['receiptExtension'] as String? ?? '.jpg';
-        receiptPath = await _receiptStorage.saveFromBytes(
-              transactionId,
-              bytes,
-              extension: extension,
-            ) ??
-            '';
+        receiptBytes = base64Decode(receiptBase64);
+        receiptExtension = json['receiptExtension'] as String? ?? '.jpg';
       }
     }
 
-    return TransactionModel(
+    final transaction = TransactionModel(
       tId: transactionId,
-      category: _categoryFromJson(json['category'] as Map<String, dynamic>),
+      category: _categoryFromJson(
+        Map<String, dynamic>.from(json['category'] as Map),
+      ),
       type: TransactionType.values.byName(json['type'] as String),
       amount: (json['amount'] as num).toDouble(),
       dateTime: DateTime.parse(json['dateTime'] as String).toLocal(),
       note: json['note'] as String? ?? '',
-      receiptPath: receiptPath,
+    );
+
+    return _ParsedTransaction(
+      transaction: transaction,
+      receiptBytes: receiptBytes,
+      receiptExtension: receiptExtension,
     );
   }
 
@@ -456,8 +617,7 @@ class BackupService {
         isSettled: json['isSettled'] as bool? ?? false,
         transactionId: json['transactionId'] as String?,
         settlements: (json['settlements'] as List? ?? [])
-            .whereType<Map>()
-            .map((s) => _settlementFromJson(Map<String, dynamic>.from(s)))
+            .map((s) => _settlementFromJson(Map<String, dynamic>.from(s as Map)))
             .toList(),
       );
 
@@ -477,4 +637,70 @@ class BackupService {
         note: json['note'] as String? ?? '',
         transactionId: json['transactionId'] as String?,
       );
+
+  Map<String, dynamic> _recurringToJson(RecurringTransactionModel r) => {
+        'rId': r.rId,
+        'title': r.title,
+        'amount': r.amount,
+        'type': r.type.name,
+        'category': _categoryToJson(r.category),
+        'frequency': r.frequency.name,
+        'startDate': r.startDate.toUtc().toIso8601String(),
+        'nextDueDate': r.nextDueDate.toUtc().toIso8601String(),
+        'lastLoggedDate': r.lastLoggedDate?.toUtc().toIso8601String(),
+        'autoLog': r.autoLog,
+        'isActive': r.isActive,
+        'note': r.note,
+      };
+
+  RecurringTransactionModel _recurringFromJson(Map<String, dynamic> json) =>
+      RecurringTransactionModel(
+        rId: json['rId'] as String,
+        title: json['title'] as String,
+        amount: (json['amount'] as num).toDouble(),
+        type: TransactionType.values.byName(json['type'] as String),
+        category: _categoryFromJson(
+          Map<String, dynamic>.from(json['category'] as Map),
+        ),
+        frequency:
+            RecurrenceFrequency.values.byName(json['frequency'] as String),
+        startDate: DateTime.parse(json['startDate'] as String).toLocal(),
+        nextDueDate: DateTime.parse(json['nextDueDate'] as String).toLocal(),
+        lastLoggedDate: json['lastLoggedDate'] != null
+            ? DateTime.parse(json['lastLoggedDate'] as String).toLocal()
+            : null,
+        autoLog: json['autoLog'] as bool? ?? false,
+        isActive: json['isActive'] as bool? ?? true,
+        note: json['note'] as String? ?? '',
+      );
+}
+
+class _ParsedBackup {
+  _ParsedBackup({
+    required this.settings,
+    required this.categories,
+    required this.budgets,
+    required this.transactions,
+    required this.debts,
+    required this.recurring,
+  });
+
+  final AppSettings settings;
+  final List<CategoryModel> categories;
+  final List<BudgetModel> budgets;
+  final List<_ParsedTransaction> transactions;
+  final List<DebtModel>? debts;
+  final List<RecurringTransactionModel>? recurring;
+}
+
+class _ParsedTransaction {
+  _ParsedTransaction({
+    required this.transaction,
+    required this.receiptBytes,
+    required this.receiptExtension,
+  });
+
+  final TransactionModel transaction;
+  final List<int>? receiptBytes;
+  final String? receiptExtension;
 }

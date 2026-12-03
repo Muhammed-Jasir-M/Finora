@@ -4,6 +4,7 @@ import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/constants/sizes.dart';
 import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/core/utils/math_evaluator.dart';
+import 'package:finora/features/tools/widgets/calculator_keys.dart';
 import 'package:finora/shared/widgets/appbar.dart';
 
 class _CalcHistoryEntry {
@@ -434,7 +435,7 @@ class _GeneralCalculatorScreenState extends State<GeneralCalculatorScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        _ModeToggleChip(
+                        CalcModeToggleChip(
                           isScientific: _isScientific,
                           isDark: isDark,
                           onToggle: () {
@@ -534,19 +535,19 @@ class _GeneralCalculatorScreenState extends State<GeneralCalculatorScreen> {
                         children: [
                           Row(
                             children: [
-                              _SciChipKey(
+                              CalcSciChipKey(
                                 label: '√',
                                 onTap: () => _onInput('√'),
                               ),
-                              _SciChipKey(
+                              CalcSciChipKey(
                                 label: 'x²',
                                 onTap: () => _onInput('^2'),
                               ),
-                              _SciChipKey(
+                              CalcSciChipKey(
                                 label: 'xʸ',
                                 onTap: () => _onInput('^'),
                               ),
-                              _SciChipKey(
+                              CalcSciChipKey(
                                 label: '1/x',
                                 onTap: _onReciprocal,
                               ),
@@ -555,19 +556,19 @@ class _GeneralCalculatorScreenState extends State<GeneralCalculatorScreen> {
                           const SizedBox(height: 8),
                           Row(
                             children: [
-                              _SciChipKey(
+                              CalcSciChipKey(
                                 label: '(',
                                 onTap: () => _onInput('('),
                               ),
-                              _SciChipKey(
+                              CalcSciChipKey(
                                 label: ')',
                                 onTap: () => _onInput(')'),
                               ),
-                              _SciChipKey(
+                              CalcSciChipKey(
                                 label: 'π',
                                 onTap: () => _onInput('π'),
                               ),
-                              _SciChipKey(
+                              CalcSciChipKey(
                                 label: 'e',
                                 onTap: () => _onInput('e'),
                               ),
@@ -590,24 +591,24 @@ class _GeneralCalculatorScreenState extends State<GeneralCalculatorScreen> {
                     Expanded(
                       child: Row(
                         children: [
-                          _CalcKey(
+                          CalcKey(
                             label: 'AC',
-                            tier: _KeyTier.destructive,
+                            tier: CalcKeyTier.destructive,
                             onTap: _onClear,
                           ),
-                          _CalcKey(
+                          CalcKey(
                             label: '±',
-                            tier: _KeyTier.function,
+                            tier: CalcKeyTier.function,
                             onTap: _onToggleSign,
                           ),
-                          _CalcKey(
+                          CalcKey(
                             label: '%',
-                            tier: _KeyTier.function,
+                            tier: CalcKeyTier.function,
                             onTap: () => _onInput('%'),
                           ),
-                          _CalcKey(
+                          CalcKey(
                             label: '÷',
-                            tier: _KeyTier.operator,
+                            tier: CalcKeyTier.operator,
                             onTap: () => _onInput(' ÷ '),
                           ),
                         ],
@@ -619,12 +620,12 @@ class _GeneralCalculatorScreenState extends State<GeneralCalculatorScreen> {
                     Expanded(
                       child: Row(
                         children: [
-                          _CalcKey(label: '7', onTap: () => _onInput('7')),
-                          _CalcKey(label: '8', onTap: () => _onInput('8')),
-                          _CalcKey(label: '9', onTap: () => _onInput('9')),
-                          _CalcKey(
+                          CalcKey(label: '7', onTap: () => _onInput('7')),
+                          CalcKey(label: '8', onTap: () => _onInput('8')),
+                          CalcKey(label: '9', onTap: () => _onInput('9')),
+                          CalcKey(
                             label: '×',
-                            tier: _KeyTier.operator,
+                            tier: CalcKeyTier.operator,
                             onTap: () => _onInput(' × '),
                           ),
                         ],
@@ -636,12 +637,12 @@ class _GeneralCalculatorScreenState extends State<GeneralCalculatorScreen> {
                     Expanded(
                       child: Row(
                         children: [
-                          _CalcKey(label: '4', onTap: () => _onInput('4')),
-                          _CalcKey(label: '5', onTap: () => _onInput('5')),
-                          _CalcKey(label: '6', onTap: () => _onInput('6')),
-                          _CalcKey(
+                          CalcKey(label: '4', onTap: () => _onInput('4')),
+                          CalcKey(label: '5', onTap: () => _onInput('5')),
+                          CalcKey(label: '6', onTap: () => _onInput('6')),
+                          CalcKey(
                             label: '−',
-                            tier: _KeyTier.operator,
+                            tier: CalcKeyTier.operator,
                             onTap: () => _onInput(' - '),
                           ),
                         ],
@@ -653,12 +654,12 @@ class _GeneralCalculatorScreenState extends State<GeneralCalculatorScreen> {
                     Expanded(
                       child: Row(
                         children: [
-                          _CalcKey(label: '1', onTap: () => _onInput('1')),
-                          _CalcKey(label: '2', onTap: () => _onInput('2')),
-                          _CalcKey(label: '3', onTap: () => _onInput('3')),
-                          _CalcKey(
+                          CalcKey(label: '1', onTap: () => _onInput('1')),
+                          CalcKey(label: '2', onTap: () => _onInput('2')),
+                          CalcKey(label: '3', onTap: () => _onInput('3')),
+                          CalcKey(
                             label: '+',
-                            tier: _KeyTier.operator,
+                            tier: CalcKeyTier.operator,
                             onTap: () => _onInput(' + '),
                           ),
                         ],
@@ -670,16 +671,16 @@ class _GeneralCalculatorScreenState extends State<GeneralCalculatorScreen> {
                     Expanded(
                       child: Row(
                         children: [
-                          _CalcKey(label: '0', onTap: () => _onInput('0')),
-                          _CalcKey(label: '.', onTap: () => _onInput('.')),
-                          _CalcKey(
+                          CalcKey(label: '0', onTap: () => _onInput('0')),
+                          CalcKey(label: '.', onTap: () => _onInput('.')),
+                          CalcKey(
                             icon: Icons.backspace_outlined,
-                            tier: _KeyTier.function,
+                            tier: CalcKeyTier.function,
                             onTap: _onBackspace,
                           ),
-                          _CalcKey(
+                          CalcKey(
                             label: '=',
-                            tier: _KeyTier.primary,
+                            tier: CalcKeyTier.primary,
                             onTap: _onEquals,
                           ),
                         ],
@@ -696,201 +697,3 @@ class _GeneralCalculatorScreenState extends State<GeneralCalculatorScreen> {
   }
 }
 
-class _ModeToggleChip extends StatelessWidget {
-  const _ModeToggleChip({
-    required this.isScientific,
-    required this.isDark,
-    required this.onToggle,
-  });
-
-  final bool isScientific;
-  final bool isDark;
-  final VoidCallback onToggle;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: isScientific
-          ? MColors.primary.withValues(alpha: 0.16)
-          : (isDark ? MColors.darkSurfaceSubtle : Colors.white),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(
-          color: isScientific
-              ? MColors.primary
-              : (isDark ? MColors.darkBorder : MColors.lightBorder),
-          width: 0.8,
-        ),
-      ),
-      child: InkWell(
-        onTap: onToggle,
-        borderRadius: BorderRadius.circular(20),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                isScientific ? Icons.functions_rounded : Icons.calculate_outlined,
-                size: 15,
-                color: isScientific
-                    ? MColors.primary
-                    : (isDark
-                        ? MColors.darkInkSecondary
-                        : MColors.lightInkSecondary),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                isScientific ? 'Scientific (fx)' : 'Standard',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: isScientific
-                      ? MColors.primary
-                      : (isDark
-                          ? MColors.darkInkSecondary
-                          : MColors.lightInkSecondary),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SciChipKey extends StatelessWidget {
-  const _SciChipKey({
-    required this.label,
-    required this.onTap,
-  });
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = MHelperFunctions.isDarkMode(context);
-    final bg = isDark ? MColors.darkSurfaceSubtle : Colors.white;
-    final border = isDark ? MColors.darkBorder : MColors.lightBorder;
-
-    return Expanded(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 5),
-        child: Material(
-          color: bg,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-            side: BorderSide(color: border, width: 0.8),
-          ),
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(14),
-            child: Container(
-              height: 38,
-              alignment: Alignment.center,
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontFamily: 'Lato',
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: MColors.primary,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-enum _KeyTier { number, function, operator, destructive, primary }
-
-class _CalcKey extends StatelessWidget {
-  const _CalcKey({
-    this.label,
-    this.icon,
-    required this.onTap,
-    this.tier = _KeyTier.number,
-  });
-
-  final String? label;
-  final IconData? icon;
-  final VoidCallback onTap;
-  final _KeyTier tier;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = MHelperFunctions.isDarkMode(context);
-
-    Color bg;
-    Color fg;
-    BorderSide? side;
-
-    switch (tier) {
-      case _KeyTier.primary:
-        bg = MColors.primary;
-        fg = Colors.white;
-      case _KeyTier.operator:
-        bg = MColors.primary.withValues(alpha: isDark ? 0.18 : 0.12);
-        fg = MColors.primary;
-      case _KeyTier.function:
-        bg = isDark
-            ? MColors.darkSurfaceSubtle
-            : MColors.lightBorder.withValues(alpha: 0.55);
-        fg = isDark ? MColors.darkInkPrimary : MColors.lightInkPrimary;
-      case _KeyTier.destructive:
-        bg = MColors.expenseRed.withValues(alpha: isDark ? 0.18 : 0.12);
-        fg = MColors.expenseRed;
-      case _KeyTier.number:
-        bg = isDark ? MColors.cardDark : Colors.white;
-        fg = isDark ? MColors.darkInkPrimary : MColors.lightInkPrimary;
-        side = BorderSide(
-          color: isDark ? MColors.darkBorder : MColors.lightBorder,
-          width: 0.7,
-        );
-    }
-
-    return Expanded(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 5),
-        child: Material(
-          color: bg,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
-            side: side ?? BorderSide.none,
-          ),
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(22),
-            child: Center(
-              child: icon != null
-                  ? Icon(icon, size: 22, color: fg)
-                  : Text(
-                      label!,
-                      style: TextStyle(
-                        fontFamily: 'Lato',
-                        fontSize: tier == _KeyTier.operator ||
-                                tier == _KeyTier.primary
-                            ? 26
-                            : (tier == _KeyTier.destructive ||
-                                    tier == _KeyTier.function
-                                ? 20
-                                : 24),
-                        fontWeight: tier == _KeyTier.primary ||
-                                tier == _KeyTier.operator
-                            ? FontWeight.w700
-                            : FontWeight.w600,
-                        color: fg,
-                      ),
-                    ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}

@@ -9,6 +9,7 @@ import 'package:finora/features/tools/view/general_calculator_screen.dart';
 import 'package:finora/features/tools/view/savings_goal_screen.dart';
 import 'package:finora/features/tools/view/sip_calculator_screen.dart';
 import 'package:finora/shared/widgets/appbar.dart';
+import 'package:finora/shared/widgets/launcher_tile.dart';
 
 class FinancialToolsScreen extends StatelessWidget {
   const FinancialToolsScreen({
@@ -88,26 +89,16 @@ class FinancialToolsScreen extends StatelessWidget {
           const SizedBox(height: MSizes.spaceBtwSections),
 
           // Tools Section Header
-          Text(
-            'CALCULATORS & PLANNERS',
-            style: TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.8,
-              color:
-                  isDark ? MColors.darkInkTertiary : MColors.lightInkTertiary,
-            ),
-          ),
+          const MSectionLabel(title: 'CALCULATORS & PLANNERS'),
           const SizedBox(height: MSizes.sm),
 
           // 0. Standard & Scientific Calculator
-          _ToolCard(
+          MLauncherTile(
             title: 'Standard & Scientific Calculator',
             subtitle:
                 'Full arithmetic keypad with expandable scientific functions, power, root, and copy.',
             icon: Icons.calculate_outlined,
             accentColor: const Color(0xFF6366F1),
-            isDark: isDark,
             onTap: () {
               HapticFeedback.lightImpact();
               MHelperFunctions.navigateToScreen(
@@ -119,13 +110,12 @@ class FinancialToolsScreen extends StatelessWidget {
           const SizedBox(height: MSizes.spaceBtwItems),
 
           // 1. EMI / Loan Calculator
-          _ToolCard(
+          MLauncherTile(
             title: 'EMI / Loan Calculator',
             subtitle:
                 'Calculate monthly installments, total interest & loan amortization breakdown.',
             icon: Icons.account_balance_outlined,
             accentColor: MColors.primary,
-            isDark: isDark,
             onTap: () {
               HapticFeedback.lightImpact();
               MHelperFunctions.navigateToScreen(
@@ -137,13 +127,12 @@ class FinancialToolsScreen extends StatelessWidget {
           const SizedBox(height: MSizes.spaceBtwItems),
 
           // 2. SIP Investment Calculator
-          _ToolCard(
+          MLauncherTile(
             title: 'SIP Investment Calculator',
             subtitle:
                 'Forecast regular monthly mutual fund and equity investments and maturity corpus.',
             icon: Icons.trending_up_rounded,
             accentColor: MColors.incomeGreen,
-            isDark: isDark,
             onTap: () {
               HapticFeedback.lightImpact();
               MHelperFunctions.navigateToScreen(
@@ -155,13 +144,12 @@ class FinancialToolsScreen extends StatelessWidget {
           const SizedBox(height: MSizes.spaceBtwItems),
 
           // 3. Compound Interest
-          _ToolCard(
+          MLauncherTile(
             title: 'Compound Interest',
             subtitle:
                 'Project lump-sum investment growth with customizable compounding frequency.',
             icon: Icons.savings_outlined,
             accentColor: MColors.secondary,
-            isDark: isDark,
             onTap: () {
               HapticFeedback.lightImpact();
               MHelperFunctions.navigateToScreen(
@@ -173,13 +161,12 @@ class FinancialToolsScreen extends StatelessWidget {
           const SizedBox(height: MSizes.spaceBtwItems),
 
           // 4. Savings Goal Planner
-          _ToolCard(
+          MLauncherTile(
             title: 'Savings Goal Planner',
             subtitle:
                 'Determine required monthly and weekly savings to achieve your financial milestones.',
             icon: Icons.flag_outlined,
             accentColor: MColors.tertiary,
-            isDark: isDark,
             onTap: () {
               HapticFeedback.lightImpact();
               MHelperFunctions.navigateToScreen(
@@ -189,92 +176,6 @@ class FinancialToolsScreen extends StatelessWidget {
             },
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _ToolCard extends StatelessWidget {
-  const _ToolCard({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.accentColor,
-    required this.isDark,
-    required this.onTap,
-  });
-
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  final Color accentColor;
-  final bool isDark;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final cardBg =
-        isDark ? MColors.darkSurfaceSubtle : MColors.lightSurfaceSubtle;
-    final borderColor = isDark ? MColors.darkBorder : MColors.lightBorder;
-
-    return Material(
-      color: cardBg,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: borderColor, width: 0.8),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-          child: Row(
-            children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: accentColor.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(icon, color: accentColor, size: 22),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      subtitle,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: isDark
-                            ? MColors.darkInkSecondary
-                            : MColors.lightInkSecondary,
-                        height: 1.3,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Icon(
-                Icons.chevron_right_rounded,
-                size: 20,
-                color:
-                    isDark ? MColors.darkInkTertiary : MColors.lightInkTertiary,
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

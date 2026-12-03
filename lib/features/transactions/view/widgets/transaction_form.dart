@@ -23,6 +23,7 @@ import 'package:finora/features/categories/bloc/category_bloc.dart';
 import 'package:finora/features/recurring/bloc/recurring_bloc.dart';
 import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
 import 'package:finora/features/transactions/view/widgets/category_picker_sheet.dart';
+import 'package:finora/features/transactions/view/widgets/transaction_form_widgets.dart';
 import 'package:finora/shared/widgets/button.dart';
 import 'package:finora/shared/widgets/receipt_attachment_field.dart';
 import 'package:finora/shared/widgets/text_form_field.dart';
@@ -178,7 +179,7 @@ class _MTransactionFormState extends State<MTransactionForm> {
 
     if (projectedSpent > limit) {
       final overBy = projectedSpent - limit;
-      return _SpendingGuardBanner(
+      return SpendingGuardBanner(
         isOverLimit: true,
         isDark: isDark,
         message:
@@ -187,7 +188,7 @@ class _MTransactionFormState extends State<MTransactionForm> {
     } else if (projectedSpent >= limit * 0.8) {
       final percent = (projectedSpent / limit * 100).toInt();
       final remaining = limit - projectedSpent;
-      return _SpendingGuardBanner(
+      return SpendingGuardBanner(
         isOverLimit: false,
         isDark: isDark,
         message:
@@ -318,7 +319,7 @@ class _MTransactionFormState extends State<MTransactionForm> {
               Row(
                 children: [
                   Expanded(
-                    child: _TypeChip(
+                    child: TransactionTypeChip(
                       label: 'Income',
                       isSelected: _transactionType == TransactionType.income,
                       color: Colors.green,
@@ -327,7 +328,7 @@ class _MTransactionFormState extends State<MTransactionForm> {
                   ),
                   const SizedBox(width: MSizes.sm),
                   Expanded(
-                    child: _TypeChip(
+                    child: TransactionTypeChip(
                       label: 'Expense',
                       isSelected: _transactionType == TransactionType.expense,
                       color: Colors.red,
@@ -784,113 +785,3 @@ class _MTransactionFormState extends State<MTransactionForm> {
   }
 }
 
-class _TypeChip extends StatelessWidget {
-  const _TypeChip({
-    required this.label,
-    required this.isSelected,
-    required this.color,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool isSelected;
-  final Color color;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = MHelperFunctions.isDarkMode(context);
-    final baseColor =
-        isDark ? MColors.darkSurfaceSubtle : MColors.lightSurfaceSubtle;
-    final unselectedBorder = isDark ? MColors.darkBorder : MColors.lightBorder;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: BoxDecoration(
-            color: isSelected ? color.withValues(alpha: 0.15) : baseColor,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isSelected ? color : unselectedBorder,
-              width: isSelected ? 1.5 : 1.0,
-            ),
-          ),
-          child: Center(
-            child: Text(
-              label,
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: isSelected
-                        ? color
-                        : (isDark
-                            ? MColors.darkInkPrimary
-                            : MColors.lightInkPrimary),
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                  ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SpendingGuardBanner extends StatelessWidget {
-  const _SpendingGuardBanner({
-    required this.isOverLimit,
-    required this.isDark,
-    required this.message,
-  });
-
-  final bool isOverLimit;
-  final bool isDark;
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final borderColor = isOverLimit ? MColors.expenseRed : MColors.secondary;
-    final bgColor = borderColor.withValues(alpha: isDark ? 0.12 : 0.08);
-    final icon =
-        isOverLimit ? Icons.warning_amber_rounded : Icons.info_outline_rounded;
-    final textColor = isOverLimit
-        ? (isDark ? const Color(0xFFFF8A80) : MColors.expenseRed)
-        : (isDark ? const Color(0xFFFFD54F) : MColors.secondary);
-
-    return Container(
-      margin: const EdgeInsets.only(top: MSizes.sm),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: borderColor.withValues(alpha: 0.5),
-          width: 1.0,
-        ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 1),
-            child: Icon(icon, size: 16, color: borderColor),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              message,
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w500,
-                color: textColor,
-                height: 1.35,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}

@@ -1,7 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:finora/core/constants/app_branding.dart';
@@ -22,6 +21,9 @@ import 'package:finora/features/debts/bloc/debt_bloc.dart';
 import 'package:finora/features/recurring/bloc/recurring_bloc.dart';
 import 'package:finora/features/security/view/pin_entry_sheet.dart';
 import 'package:finora/features/settings/bloc/settings_bloc.dart';
+import 'package:finora/features/settings/widgets/settings_profile_section.dart';
+import 'package:finora/features/settings/widgets/settings_sheets.dart';
+import 'package:finora/features/settings/widgets/settings_tiles.dart';
 import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
 import 'package:finora/data/seed/sample_data_seeder.dart';
 import 'package:finora/shared/widgets/appbar.dart';
@@ -29,7 +31,6 @@ import 'package:finora/shared/widgets/confirm_dialog.dart';
 import 'package:finora/shared/widgets/currency_picker_sheet.dart';
 import 'package:finora/shared/widgets/empty_state.dart';
 import 'package:finora/shared/widgets/month_picker_sheet.dart';
-import 'package:finora/shared/widgets/text_form_field.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -103,199 +104,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     if (!mounted) return;
 
-    var clearTransactions = false;
-    var clearBudgets = false;
-    var clearCategories = false;
-    var clearRecurring = false;
-
-    final shouldProceed = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (context, setSheetState) {
-            final anySelected = clearTransactions ||
-                clearBudgets ||
-                clearCategories ||
-                clearRecurring;
-
-            return SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: MSizes.defaultSpace,
-                  vertical: MSizes.md,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: Colors.grey.withValues(alpha: 0.3),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: MSizes.md),
-                    Text(
-                      'Clear Data',
-                      style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Select the specific areas of data you wish to delete',
-                      style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(ctx)
-                                .textTheme
-                                .bodySmall
-                                ?.color
-                                ?.withValues(alpha: 0.7),
-                          ),
-                    ),
-                    const SizedBox(height: MSizes.md),
-
-                    // Transactions checkbox tile
-                    CheckboxListTile(
-                      value: clearTransactions,
-                      activeColor: MColors.expenseRed,
-                      title: const Text('Transactions & Receipts',
-                          style: TextStyle(fontWeight: FontWeight.w600)),
-                      subtitle: Text('$transactionCount transactions recorded'),
-                      secondary: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: MColors.expenseRed.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Icon(Icons.receipt_long_outlined,
-                            color: MColors.expenseRed, size: 20),
-                      ),
-                      onChanged: (val) {
-                        HapticFeedback.selectionClick();
-                        setSheetState(() => clearTransactions = val ?? false);
-                      },
-                    ),
-
-                    // Budgets checkbox tile
-                    CheckboxListTile(
-                      value: clearBudgets,
-                      activeColor: MColors.expenseRed,
-                      title: const Text('Budgets',
-                          style: TextStyle(fontWeight: FontWeight.w600)),
-                      subtitle: Text('$budgetCount monthly spending limits'),
-                      secondary: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: MColors.secondary.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Icon(Icons.account_balance_wallet_outlined,
-                            color: MColors.secondary, size: 20),
-                      ),
-                      onChanged: (val) {
-                        HapticFeedback.selectionClick();
-                        setSheetState(() => clearBudgets = val ?? false);
-                      },
-                    ),
-
-                    // Subscriptions checkbox tile
-                    CheckboxListTile(
-                      value: clearRecurring,
-                      activeColor: MColors.expenseRed,
-                      title: const Text('Subscriptions & Bills',
-                          style: TextStyle(fontWeight: FontWeight.w600)),
-                      subtitle: Text('$recurringCount recurring schedules'),
-                      secondary: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: MColors.primary.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Icon(Icons.event_repeat_rounded,
-                            color: MColors.primary, size: 20),
-                      ),
-                      onChanged: (val) {
-                        HapticFeedback.selectionClick();
-                        setSheetState(() => clearRecurring = val ?? false);
-                      },
-                    ),
-
-                    // Categories checkbox tile
-                    CheckboxListTile(
-                      value: clearCategories,
-                      activeColor: MColors.expenseRed,
-                      title: const Text('Categories',
-                          style: TextStyle(fontWeight: FontWeight.w600)),
-                      subtitle: Text('$categoryCount custom categories'),
-                      secondary: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: Colors.purple.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Icon(Icons.category_outlined,
-                            color: Colors.purple, size: 20),
-                      ),
-                      onChanged: (val) {
-                        HapticFeedback.selectionClick();
-                        setSheetState(() => clearCategories = val ?? false);
-                      },
-                    ),
-
-                    const SizedBox(height: MSizes.spaceBtwItems),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: () => Navigator.pop(ctx, false),
-                            style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            child: const Text('Cancel'),
-                          ),
-                        ),
-                        const SizedBox(width: MSizes.sm),
-                        Expanded(
-                          child: FilledButton(
-                            onPressed: anySelected
-                                ? () {
-                                    HapticFeedback.lightImpact();
-                                    Navigator.pop(ctx, true);
-                                  }
-                                : null,
-                            style: FilledButton.styleFrom(
-                              backgroundColor: MColors.expenseRed,
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            child: const Text('Clear Selected'),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
+    final selection = await showClearDataOptionsSheet(
+      context,
+      transactionCount: transactionCount,
+      budgetCount: budgetCount,
+      categoryCount: categoryCount,
+      recurringCount: recurringCount,
     );
+    if (selection == null || !mounted) return;
 
-    if (shouldProceed != true || !mounted) return;
+    final clearTransactions = selection.clearTransactions;
+    final clearBudgets = selection.clearBudgets;
+    final clearCategories = selection.clearCategories;
+    final clearRecurring = selection.clearRecurring;
 
     final confirmed = await _confirmAction(
       title: 'Confirm deletion?',
@@ -356,6 +177,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       budgetRepository: context.read<BudgetBloc>().repository,
       settingsRepository: context.read<SettingsBloc>().repository,
       debtRepository: context.read<DebtBloc>().repository,
+      recurringRepository: context.read<RecurringBloc>().repository,
     );
   }
 
@@ -399,133 +221,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return showMonthPickerSheet(context: context);
   }
 
-  Future<MonthlyReportFormat?> _pickReportFormat(DateTime month) async {
+  Future<MonthlyReportFormat?> _pickReportFormat(DateTime month) {
     final title = DateFormat('MMMM yyyy').format(month);
-    return showModalBottomSheet<MonthlyReportFormat>(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        final isDark = MHelperFunctions.isDarkMode(ctx);
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: MSizes.defaultSpace,
-              vertical: MSizes.md,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.grey.withValues(alpha: 0.3),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: MSizes.md),
-                Text(
-                  'Export $title Report',
-                  style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Choose the format for your monthly export',
-                  style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(ctx)
-                            .textTheme
-                            .bodySmall
-                            ?.color
-                            ?.withValues(alpha: 0.7),
-                      ),
-                ),
-                const SizedBox(height: MSizes.md),
-                ListTile(
-                  leading: Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: Colors.red.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(Icons.picture_as_pdf, color: Colors.red),
-                  ),
-                  title: const Text('PDF Document',
-                      style: TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle:
-                      const Text('Formatted summary with category tables'),
-                  trailing: const Icon(Icons.chevron_right),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: BorderSide(
-                      color: isDark
-                          ? MColors.outline.withValues(alpha: 0.2)
-                          : MColors.outline.withValues(alpha: 0.4),
-                    ),
-                  ),
-                  onTap: () => Navigator.pop(ctx, MonthlyReportFormat.pdf),
-                ),
-                const SizedBox(height: MSizes.sm),
-                ListTile(
-                  leading: Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: Colors.green.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(Icons.table_chart, color: Colors.green),
-                  ),
-                  title: const Text('CSV Spreadsheet',
-                      style: TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: const Text('Raw transactions for Excel or Sheets'),
-                  trailing: const Icon(Icons.chevron_right),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: BorderSide(
-                      color: isDark
-                          ? MColors.outline.withValues(alpha: 0.2)
-                          : MColors.outline.withValues(alpha: 0.4),
-                    ),
-                  ),
-                  onTap: () => Navigator.pop(ctx, MonthlyReportFormat.csv),
-                ),
-                const SizedBox(height: MSizes.sm),
-                ListTile(
-                  leading: Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: MColors.primary.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Icon(Icons.folder_zip, color: MColors.primary),
-                  ),
-                  title: const Text('Both (PDF + CSV)',
-                      style: TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: const Text('Share both PDF summary and CSV data'),
-                  trailing: const Icon(Icons.chevron_right),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: BorderSide(
-                      color: isDark
-                          ? MColors.outline.withValues(alpha: 0.2)
-                          : MColors.outline.withValues(alpha: 0.4),
-                    ),
-                  ),
-                  onTap: () => Navigator.pop(ctx, MonthlyReportFormat.both),
-                ),
-                const SizedBox(height: MSizes.sm),
-              ],
-            ),
-          ),
-        );
-      },
-    );
+    return showMonthlyReportFormatSheet(context, monthTitle: title);
   }
 
   Future<void> _exportMonthlyReport(AppSettings settings) async {
@@ -730,131 +428,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _pickAutoLockTimeout(AppSettings settings) async {
-    const options = [
-      (
-        label: 'Immediately',
-        subtitle: 'Lock as soon as app is closed or switched',
-        seconds: 0,
-      ),
-      (
-        label: 'After 1 minute',
-        subtitle: 'Grace period for quick switching (e.g. OTP, calc)',
-        seconds: 60,
-      ),
-      (
-        label: 'After 5 minutes',
-        subtitle: 'Extended grace period',
-        seconds: 300,
-      ),
-    ];
-
-    await showModalBottomSheet<void>(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        final isDark = MHelperFunctions.isDarkMode(ctx);
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: MSizes.defaultSpace,
-              vertical: MSizes.md,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.grey.withValues(alpha: 0.3),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: MSizes.md),
-                Text(
-                  'Auto-lock delay',
-                  style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Choose when the app should require PIN/biometrics after leaving',
-                  style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(ctx)
-                            .textTheme
-                            .bodySmall
-                            ?.color
-                            ?.withValues(alpha: 0.7),
-                      ),
-                ),
-                const SizedBox(height: MSizes.md),
-                ...options.map((opt) {
-                  final isSelected =
-                      settings.autoLockTimeoutSeconds == opt.seconds;
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: MSizes.sm),
-                    child: ListTile(
-                      leading: Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? MColors.primary.withValues(alpha: 0.15)
-                              : (isDark
-                                  ? MColors.darkSurfaceSubtle
-                                  : MColors.lightSurfaceSubtle),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Icon(
-                          Icons.timer_outlined,
-                          color: isSelected ? MColors.primary : Colors.grey,
-                        ),
-                      ),
-                      title: Text(
-                        opt.label,
-                        style: TextStyle(
-                          fontWeight:
-                              isSelected ? FontWeight.bold : FontWeight.w600,
-                          color: isSelected ? MColors.primary : null,
-                        ),
-                      ),
-                      subtitle: Text(opt.subtitle),
-                      trailing: isSelected
-                          ? const Icon(Icons.check_circle,
-                              color: MColors.primary)
-                          : null,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        side: BorderSide(
-                          color: isSelected
-                              ? MColors.primary
-                              : (isDark
-                                  ? MColors.darkBorder
-                                  : MColors.lightBorder),
-                          width: isSelected ? 1.5 : 1.0,
-                        ),
-                      ),
-                      onTap: () {
-                        HapticFeedback.selectionClick();
-                        context
-                            .read<SettingsBloc>()
-                            .add(UpdateAutoLockTimeout(opt.seconds));
-                        Navigator.pop(ctx);
-                      },
-                    ),
-                  );
-                }),
-              ],
-            ),
-          ),
-        );
-      },
+    final selected = await showAutoLockTimeoutSheet(
+      context,
+      currentSeconds: settings.autoLockTimeoutSeconds,
     );
+    if (selected != null && mounted) {
+      context.read<SettingsBloc>().add(UpdateAutoLockTimeout(selected));
+    }
   }
 
   Future<void> _exportBackup() async {
@@ -919,117 +499,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _showExportBackupOptions() async {
-    final format = await showModalBottomSheet<String>(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        final isDark = MHelperFunctions.isDarkMode(ctx);
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: MSizes.defaultSpace,
-              vertical: MSizes.md,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.grey.withValues(alpha: 0.3),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: MSizes.md),
-                Text(
-                  'Export Backup',
-                  style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Choose the backup format for your data',
-                  style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(ctx)
-                            .textTheme
-                            .bodySmall
-                            ?.color
-                            ?.withValues(alpha: 0.7),
-                      ),
-                ),
-                const SizedBox(height: MSizes.md),
-                ListTile(
-                  leading: Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: MColors.incomeGreen.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(Icons.folder_zip_outlined,
-                        color: MColors.incomeGreen),
-                  ),
-                  title: const Text('Full Backup (ZIP)',
-                      style: TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle:
-                      const Text('Includes all data and saved receipt images'),
-                  trailing: const Icon(Icons.chevron_right),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: BorderSide(
-                      color: isDark
-                          ? MColors.outline.withValues(alpha: 0.2)
-                          : MColors.outline.withValues(alpha: 0.4),
-                    ),
-                  ),
-                  onTap: () {
-                    HapticFeedback.selectionClick();
-                    Navigator.pop(ctx, 'zip');
-                  },
-                ),
-                const SizedBox(height: MSizes.sm),
-                ListTile(
-                  leading: Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: MColors.primary.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(Icons.data_object_rounded,
-                        color: MColors.primary),
-                  ),
-                  title: const Text('Data Only (JSON)',
-                      style: TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: const Text(
-                      'Lightweight JSON backup without receipt images'),
-                  trailing: const Icon(Icons.chevron_right),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: BorderSide(
-                      color: isDark
-                          ? MColors.outline.withValues(alpha: 0.2)
-                          : MColors.outline.withValues(alpha: 0.4),
-                    ),
-                  ),
-                  onTap: () {
-                    HapticFeedback.selectionClick();
-                    Navigator.pop(ctx, 'json');
-                  },
-                ),
-                const SizedBox(height: MSizes.sm),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-
+    final format = await showExportBackupOptionsSheet(context);
     if (format == 'zip') {
       _exportBackup();
     } else if (format == 'json') {
@@ -1061,6 +531,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final budgetBloc = context.read<BudgetBloc>();
     final settingsBloc = context.read<SettingsBloc>();
     final debtBloc = context.read<DebtBloc>();
+    final recurringBloc = context.read<RecurringBloc>();
 
     setState(() => _isBackupBusy = true);
     try {
@@ -1071,6 +542,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       budgetBloc.add(LoadBudgets());
       settingsBloc.add(LoadSettings());
       debtBloc.add(LoadDebts());
+      recurringBloc.add(LoadRecurring());
 
       if (!mounted) return;
       MHelperFunctions.showSnackBar(
@@ -1152,9 +624,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final confirmed = await _confirmAction(
       title: 'Load sample data?',
       message:
-          'This will clear all current transactions, categories, and budgets, and load sample data to test the app features or take screenshots.',
+          'This will clear all current transactions, categories, budgets, subscriptions, and debts, and load sample data for testing.',
       confirmLabel: 'Load Data',
-      isDestructive: false,
+      isDestructive: true,
       icon: Icons.playlist_add_check_outlined,
     );
     if (!confirmed || !mounted) return;
@@ -1188,12 +660,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
         bgColor: Colors.green,
         icon: Icons.check_circle,
       );
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
       MHelperFunctions.showSnackBar(
         context: context,
         title: 'Error',
-        message: 'Failed to load sample data: ${e.toString()}',
+        message: 'Failed to load sample data. Please try again.',
         bgColor: Colors.red,
         icon: Icons.error,
       );
@@ -1256,98 +728,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  Widget _buildProfileSection(AppSettings settings) {
-    final hasSavedName = settings.userName.trim().isNotEmpty;
-    final showEditor = !hasSavedName || _isEditingName;
-
-    if (showEditor) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          MTextFormField(
-            controller: _nameController,
-            label: 'Name',
-            hintText: 'Enter your name',
-            prefixIcon: Icons.person_outline,
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: MSizes.sm),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              if (hasSavedName) ...[
-                TextButton(
-                  onPressed: () => _cancelNameEdit(settings.userName),
-                  child: const Text('Cancel'),
-                ),
-                const SizedBox(width: MSizes.sm),
-              ],
-              FilledButton(
-                onPressed: _nameController.text.trim().isEmpty ||
-                        _nameController.text.trim() == settings.userName
-                    ? null
-                    : _saveName,
-                child: const Text('Save'),
-              ),
-            ],
-          ),
-        ],
-      );
-    }
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () => setState(() => _isEditingName = true),
-        borderRadius: BorderRadius.circular(8),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 4.0,
-            vertical: 4.0,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Name',
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            color: Theme.of(context)
-                                .textTheme
-                                .bodySmall
-                                ?.color
-                                ?.withValues(alpha: 0.7),
-                            fontWeight: FontWeight.w500,
-                          ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      settings.userName.trim(),
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-              IconButton(
-                onPressed: () => setState(() => _isEditingName = true),
-                tooltip: 'Edit name',
-                icon: const Icon(
-                  Icons.edit_outlined,
-                  color: MColors.secondary,
-                  size: 20,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   Future<void> _openCurrencyPicker(String currentSymbol) async {
     final selected = await showCurrencyPickerSheet(
       context: context,
@@ -1397,13 +777,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
               MSizes.lg,
             ),
             children: [
-              _SettingsSectionCard(
+              SettingsSectionCard(
                 isDark: isDark,
                 title: 'Profile',
-                child: _buildProfileSection(settings),
+                child: SettingsProfileSection(
+                  userName: settings.userName,
+                  isEditing: _isEditingName,
+                  nameController: _nameController,
+                  onNameChanged: (_) => setState(() {}),
+                  onStartEdit: () => setState(() => _isEditingName = true),
+                  onCancelEdit: () => _cancelNameEdit(settings.userName),
+                  onSave: _saveName,
+                ),
               ),
               const SizedBox(height: MSizes.md),
-              _SettingsSectionCard(
+              SettingsSectionCard(
                 isDark: isDark,
                 title: 'Appearance',
                 child: Column(
@@ -1471,8 +859,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       },
                     ),
                     const SizedBox(height: 10),
-                    _SettingsDivider(isDark: isDark),
-                    _SettingsTile(
+                    SettingsDivider(isDark: isDark),
+                    SettingsTile(
                       icon: Icons.currency_exchange,
                       title: 'Currency',
                       subtitle:
@@ -1484,12 +872,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               const SizedBox(height: MSizes.md),
-              _SettingsSectionCard(
+              SettingsSectionCard(
                 isDark: isDark,
                 title: 'Security',
                 child: Column(
                   children: [
-                    _SettingsSwitchTile(
+                    SettingsSwitchTile(
                       icon: Icons.lock_outline,
                       title: 'App lock',
                       iconColor: const Color(0xFF6366F1),
@@ -1500,8 +888,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       onChanged: (value) => _onLockToggle(value, settings),
                     ),
                     if (settings.lockEnabled) ...[
-                      _SettingsDivider(isDark: isDark),
-                      _SettingsSwitchTile(
+                      SettingsDivider(isDark: isDark),
+                      SettingsSwitchTile(
                         icon: Icons.fingerprint,
                         title: 'Biometric unlock',
                         iconColor: const Color(0xFF6366F1),
@@ -1511,8 +899,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ? (value) => _onBiometricToggle(value, settings)
                             : null,
                       ),
-                      _SettingsDivider(isDark: isDark),
-                      _SettingsTile(
+                      SettingsDivider(isDark: isDark),
+                      SettingsTile(
                         icon: Icons.timer_outlined,
                         title: 'Auto-lock delay',
                         iconColor: const Color(0xFF6366F1),
@@ -1520,8 +908,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             _autoLockSubtitle(settings.autoLockTimeoutSeconds),
                         onTap: () => _pickAutoLockTimeout(settings),
                       ),
-                      _SettingsDivider(isDark: isDark),
-                      _SettingsTile(
+                      SettingsDivider(isDark: isDark),
+                      SettingsTile(
                         icon: Icons.pin_outlined,
                         title: 'Change PIN',
                         iconColor: const Color(0xFF6366F1),
@@ -1533,12 +921,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               const SizedBox(height: MSizes.md),
-              _SettingsSectionCard(
+              SettingsSectionCard(
                 isDark: isDark,
                 title: 'Backup & restore',
                 child: Column(
                   children: [
-                    _SettingsTile(
+                    SettingsTile(
                       icon: Icons.backup_outlined,
                       title: 'Export backup',
                       iconColor: MColors.incomeGreen,
@@ -1547,8 +935,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           : 'Choose full ZIP backup or lightweight JSON data',
                       onTap: _isBackupBusy ? null : _showExportBackupOptions,
                     ),
-                    _SettingsDivider(isDark: isDark),
-                    _SettingsTile(
+                    SettingsDivider(isDark: isDark),
+                    SettingsTile(
                       icon: Icons.restore_outlined,
                       title: 'Restore backup',
                       iconColor: MColors.incomeGreen,
@@ -1556,8 +944,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           'Replace current data from a .zip or .json backup',
                       onTap: _isBackupBusy ? null : _restoreBackup,
                     ),
-                    _SettingsDivider(isDark: isDark),
-                    _SettingsTile(
+                    SettingsDivider(isDark: isDark),
+                    SettingsTile(
                       icon: Icons.table_chart_outlined,
                       title: 'Export all transactions (CSV)',
                       iconColor: MColors.incomeGreen,
@@ -1568,8 +956,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ? null
                           : () => _exportCsv(settings),
                     ),
-                    _SettingsDivider(isDark: isDark),
-                    _SettingsTile(
+                    SettingsDivider(isDark: isDark),
+                    SettingsTile(
                       icon: Icons.picture_as_pdf_outlined,
                       title: 'Monthly report (CSV + PDF)',
                       iconColor: MColors.incomeGreen,
@@ -1584,13 +972,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               const SizedBox(height: MSizes.md),
-              _SettingsSectionCard(
+              SettingsSectionCard(
                 isDark: isDark,
                 title: 'Clear & reset',
                 child: Column(
                   children: [
                     if (kDebugMode) ...[
-                      _SettingsTile(
+                      SettingsTile(
                         icon: Icons.playlist_add_check_outlined,
                         title: 'Load sample data',
                         iconColor: const Color(0xFF6366F1),
@@ -1598,9 +986,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             'Load mock transactions, subscriptions, and budgets for testing',
                         onTap: _loadSampleData,
                       ),
-                      _SettingsDivider(isDark: isDark),
+                      SettingsDivider(isDark: isDark),
                     ],
-                    _SettingsTile(
+                    SettingsTile(
                       icon: Icons.cleaning_services_outlined,
                       title: 'Clear data',
                       iconColor: MColors.expenseRed,
@@ -1609,8 +997,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       onTap: _showClearDataSheet,
                       destructive: true,
                     ),
-                    _SettingsDivider(isDark: isDark),
-                    _SettingsTile(
+                    SettingsDivider(isDark: isDark),
+                    SettingsTile(
                       icon: Icons.delete_forever_outlined,
                       title: 'Reset all data',
                       subtitle: 'Delete everything and restore app defaults',
@@ -1621,7 +1009,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               const SizedBox(height: MSizes.md),
-              _SettingsSectionCard(
+              SettingsSectionCard(
                 isDark: isDark,
                 title: 'About',
                 child: Column(
@@ -1731,8 +1119,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    _SettingsDivider(isDark: isDark),
-                    _SettingsTile(
+                    SettingsDivider(isDark: isDark),
+                    SettingsTile(
                       icon: Icons.offline_bolt_outlined,
                       title: 'Offline & private',
                       iconColor: isDark
@@ -1741,8 +1129,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       subtitle:
                           'All data stays strictly on your device. Zero trackers, no cloud sync.',
                     ),
-                    _SettingsDivider(isDark: isDark),
-                    _SettingsTile(
+                    SettingsDivider(isDark: isDark),
+                    SettingsTile(
                       icon: Icons.feedback_outlined,
                       title: 'Send feedback',
                       iconColor: isDark
@@ -1763,251 +1151,3 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 }
 
-class _SettingsDivider extends StatelessWidget {
-  const _SettingsDivider({required this.isDark});
-
-  final bool isDark;
-
-  @override
-  Widget build(BuildContext context) {
-    return Divider(
-      height: 1,
-      thickness: 0.6,
-      color: isDark ? MColors.darkDivider : MColors.lightDivider,
-    );
-  }
-}
-
-class _SettingsSectionCard extends StatelessWidget {
-  const _SettingsSectionCard({
-    required this.isDark,
-    required this.title,
-    required this.child,
-  });
-
-  final bool isDark;
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final borderColor = isDark ? MColors.darkBorder : MColors.lightBorder;
-    final cardBg = isDark ? MColors.cardDark : MColors.cardLight;
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
-      decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: borderColor, width: 0.8),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 8),
-            child: Text(
-              title.toUpperCase(),
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.8,
-                color:
-                    isDark ? MColors.darkInkTertiary : MColors.lightInkTertiary,
-              ),
-            ),
-          ),
-          child,
-        ],
-      ),
-    );
-  }
-}
-
-class _SettingsTile extends StatelessWidget {
-  const _SettingsTile({
-    required this.icon,
-    required this.title,
-    this.subtitle,
-    this.onTap,
-    this.iconColor,
-    this.destructive = false,
-  });
-
-  final IconData icon;
-  final String title;
-  final String? subtitle;
-  final VoidCallback? onTap;
-  final Color? iconColor;
-  final bool destructive;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = MHelperFunctions.isDarkMode(context);
-    final accent =
-        destructive ? MColors.expenseRed : (iconColor ?? MColors.primary);
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 4.0,
-            vertical: 10.0,
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(icon, size: 20, color: accent),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: destructive
-                            ? MColors.expenseRed
-                            : (isDark
-                                ? MColors.darkInkPrimary
-                                : MColors.lightInkPrimary),
-                      ),
-                    ),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle!,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: isDark
-                              ? MColors.darkInkSecondary
-                              : MColors.lightInkSecondary,
-                          height: 1.25,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              if (onTap != null)
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: 20,
-                  color: isDark
-                      ? MColors.darkInkTertiary
-                      : MColors.lightInkTertiary,
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SettingsSwitchTile extends StatelessWidget {
-  const _SettingsSwitchTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.value,
-    required this.onChanged,
-    this.iconColor,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final bool value;
-  final ValueChanged<bool>? onChanged;
-  final Color? iconColor;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = MHelperFunctions.isDarkMode(context);
-    final accent = iconColor ?? MColors.primary;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onChanged == null
-            ? null
-            : () {
-                HapticFeedback.lightImpact();
-                onChanged!(!value);
-              },
-        borderRadius: BorderRadius.circular(8),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 4.0,
-            vertical: 8.0,
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(icon, size: 20, color: accent),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: isDark
-                            ? MColors.darkInkPrimary
-                            : MColors.lightInkPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: isDark
-                            ? MColors.darkInkSecondary
-                            : MColors.lightInkSecondary,
-                        height: 1.25,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Switch.adaptive(
-                value: value,
-                onChanged: onChanged == null
-                    ? null
-                    : (newVal) {
-                        HapticFeedback.lightImpact();
-                        onChanged!(newVal);
-                      },
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}

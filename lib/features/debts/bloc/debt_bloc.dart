@@ -81,8 +81,8 @@ class DebtBloc extends Bloc<DebtEvent, DebtState> {
       final debts = _repository.getAll();
       final summary = _repository.getSummary();
       emit(DebtLoaded(debts: debts, summary: summary));
-    } catch (e) {
-      emit(DebtError(e.toString()));
+    } catch (_) {
+      emit(DebtError('Unable to load debt records. Please try again.'));
     }
   }
 
@@ -90,10 +90,10 @@ class DebtBloc extends Bloc<DebtEvent, DebtState> {
     AddDebt event,
     Emitter<DebtState> emit,
   ) async {
+    TransactionModel? createdTransaction;
     try {
-      String? createdTxId;
       if (event.logTransaction) {
-        createdTxId = 'tx_debt_${DateTime.now().millisecondsSinceEpoch}';
+        final createdTxId = 'tx_debt_${DateTime.now().millisecondsSinceEpoch}';
         final txType = event.debt.type == DebtType.lent
             ? TransactionType.expense
             : TransactionType.income;
@@ -106,7 +106,7 @@ class DebtBloc extends Bloc<DebtEvent, DebtState> {
             ? '$notePrefix • ${event.debt.note}'
             : notePrefix;
 
-        final transaction = TransactionModel(
+        createdTransaction = TransactionModel(
           tId: createdTxId,
           category: category,
           amount: event.debt.totalAmount,
@@ -114,11 +114,20 @@ class DebtBloc extends Bloc<DebtEvent, DebtState> {
           type: txType,
           note: fullNote,
         );
-        await _transactionRepository.add(transaction);
+        await _transactionRepository.add(createdTransaction);
       }
 
-      final debtToSave = event.debt.copyWith(transactionId: createdTxId);
-      await _repository.add(debtToSave);
+      final debtToSave = event.debt.copyWith(
+        transactionId: createdTransaction?.tId,
+      );
+      try {
+        await _repository.add(debtToSave);
+      } catch (_) {
+        if (createdTransaction != null) {
+          await _transactionRepository.delete(createdTransaction);
+        }
+        rethrow;
+      }
 
       final debts = _repository.getAll();
       final summary = _repository.getSummary();
@@ -127,8 +136,8 @@ class DebtBloc extends Bloc<DebtEvent, DebtState> {
         summary: summary,
         message: 'Debt record added successfully',
       ));
-    } catch (e) {
-      emit(DebtError(e.toString()));
+    } catch (_) {
+      emit(DebtError('Unable to save debt record. Please try again.'));
     }
   }
 
@@ -145,8 +154,8 @@ class DebtBloc extends Bloc<DebtEvent, DebtState> {
         summary: summary,
         message: 'Debt record updated successfully',
       ));
-    } catch (e) {
-      emit(DebtError(e.toString()));
+    } catch (_) {
+      emit(DebtError('Unable to update debt record. Please try again.'));
     }
   }
 
@@ -154,32 +163,35 @@ class DebtBloc extends Bloc<DebtEvent, DebtState> {
     DeleteDebt event,
     Emitter<DebtState> emit,
   ) async {
+    final deletedTransactions = <TransactionModel>[];
     try {
       final debt = _repository.getById(event.debtId);
       if (debt != null && event.deleteLinkedTransactions) {
-        // Delete initial linked transaction if any
-        if (debt.transactionId != null) {
+        final linkedIds = <String>{
+          if (debt.transactionId != null) debt.transactionId!,
+          for (final s in debt.settlements)
+            if (s.transactionId != null) s.transactionId!,
+        };
+        if (linkedIds.isNotEmpty) {
           final txs = await _transactionRepository.getAll();
-          final matching =
-              txs.where((t) => t.tId == debt.transactionId).toList();
-          if (matching.isNotEmpty) {
-            await _transactionRepository.delete(matching.first);
-          }
-        }
-        // Delete settlement transactions if any
-        for (final settlement in debt.settlements) {
-          if (settlement.transactionId != null) {
-            final txs = await _transactionRepository.getAll();
-            final matching =
-                txs.where((t) => t.tId == settlement.transactionId).toList();
-            if (matching.isNotEmpty) {
-              await _transactionRepository.delete(matching.first);
+          for (final tx in txs) {
+            if (linkedIds.contains(tx.tId)) {
+              await _transactionRepository.delete(tx);
+              deletedTransactions.add(tx);
             }
           }
         }
       }
 
-      await _repository.delete(event.debtId);
+      try {
+        await _repository.delete(event.debtId);
+      } catch (_) {
+        for (final tx in deletedTransactions) {
+          await _transactionRepository.add(tx);
+        }
+        rethrow;
+      }
+
       final debts = _repository.getAll();
       final summary = _repository.getSummary();
       emit(DebtSuccess(
@@ -187,8 +199,8 @@ class DebtBloc extends Bloc<DebtEvent, DebtState> {
         summary: summary,
         message: 'Debt record deleted',
       ));
-    } catch (e) {
-      emit(DebtError(e.toString()));
+    } catch (_) {
+      emit(DebtError('Unable to delete debt record. Please try again.'));
     }
   }
 
@@ -196,13 +208,17 @@ class DebtBloc extends Bloc<DebtEvent, DebtState> {
     AddSettlement event,
     Emitter<DebtState> emit,
   ) async {
+    TransactionModel? createdTransaction;
     try {
       final debt = _repository.getById(event.debtId);
-      if (debt == null) return;
+      if (debt == null) {
+        emit(DebtError('Debt record not found.'));
+        return;
+      }
 
-      String? createdTxId;
       if (event.logTransaction) {
-        createdTxId = 'tx_settle_${DateTime.now().millisecondsSinceEpoch}';
+        final createdTxId =
+            'tx_settle_${DateTime.now().millisecondsSinceEpoch}';
         // When settled:
         // If lent: money comes back in -> Income
         // If borrowed: money goes out to repay -> Expense
@@ -218,7 +234,7 @@ class DebtBloc extends Bloc<DebtEvent, DebtState> {
             ? '$notePrefix • ${event.settlement.note}'
             : notePrefix;
 
-        final transaction = TransactionModel(
+        createdTransaction = TransactionModel(
           tId: createdTxId,
           category: category,
           amount: event.settlement.amount,
@@ -226,12 +242,20 @@ class DebtBloc extends Bloc<DebtEvent, DebtState> {
           type: txType,
           note: fullNote,
         );
-        await _transactionRepository.add(transaction);
+        await _transactionRepository.add(createdTransaction);
       }
 
-      final settlementToSave =
-          event.settlement.copyWith(transactionId: createdTxId);
-      await _repository.addSettlement(event.debtId, settlementToSave);
+      final settlementToSave = event.settlement.copyWith(
+        transactionId: createdTransaction?.tId,
+      );
+      try {
+        await _repository.addSettlement(event.debtId, settlementToSave);
+      } catch (_) {
+        if (createdTransaction != null) {
+          await _transactionRepository.delete(createdTransaction);
+        }
+        rethrow;
+      }
 
       final debts = _repository.getAll();
       final summary = _repository.getSummary();
@@ -240,8 +264,8 @@ class DebtBloc extends Bloc<DebtEvent, DebtState> {
         summary: summary,
         message: 'Payment recorded successfully',
       ));
-    } catch (e) {
-      emit(DebtError(e.toString()));
+    } catch (_) {
+      emit(DebtError('Unable to record payment. Please try again.'));
     }
   }
 
@@ -249,22 +273,34 @@ class DebtBloc extends Bloc<DebtEvent, DebtState> {
     DeleteSettlement event,
     Emitter<DebtState> emit,
   ) async {
+    TransactionModel? deletedTransaction;
     try {
       final debt = _repository.getById(event.debtId);
       if (debt != null && event.deleteLinkedTransaction) {
-        final settlement =
-            debt.settlements.firstWhere((s) => s.id == event.settlementId);
-        if (settlement.transactionId != null) {
+        final settlement = debt.settlements
+            .where((s) => s.id == event.settlementId)
+            .firstOrNull;
+        if (settlement?.transactionId != null) {
           final txs = await _transactionRepository.getAll();
-          final matching =
-              txs.where((t) => t.tId == settlement.transactionId).toList();
-          if (matching.isNotEmpty) {
-            await _transactionRepository.delete(matching.first);
+          final matching = txs
+              .where((t) => t.tId == settlement!.transactionId)
+              .firstOrNull;
+          if (matching != null) {
+            await _transactionRepository.delete(matching);
+            deletedTransaction = matching;
           }
         }
       }
 
-      await _repository.deleteSettlement(event.debtId, event.settlementId);
+      try {
+        await _repository.deleteSettlement(event.debtId, event.settlementId);
+      } catch (_) {
+        if (deletedTransaction != null) {
+          await _transactionRepository.add(deletedTransaction);
+        }
+        rethrow;
+      }
+
       final debts = _repository.getAll();
       final summary = _repository.getSummary();
       emit(DebtSuccess(
@@ -272,8 +308,8 @@ class DebtBloc extends Bloc<DebtEvent, DebtState> {
         summary: summary,
         message: 'Payment removed',
       ));
-    } catch (e) {
-      emit(DebtError(e.toString()));
+    } catch (_) {
+      emit(DebtError('Unable to remove payment. Please try again.'));
     }
   }
 }

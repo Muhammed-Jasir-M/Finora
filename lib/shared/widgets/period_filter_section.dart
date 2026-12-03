@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/constants/sizes.dart';
 import 'package:finora/core/utils/helper_functions.dart';
-import 'package:finora/features/transactions/utils/date_filter_pickers.dart';
-import 'package:finora/features/transactions/utils/transaction_filters.dart';
+import 'package:finora/shared/widgets/date_filter_pickers.dart';
+import 'package:finora/core/utils/transaction_filters.dart';
 
 class PeriodFilterSection extends StatelessWidget {
   const PeriodFilterSection({

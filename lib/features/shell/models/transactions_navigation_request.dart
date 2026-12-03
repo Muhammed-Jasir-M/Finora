@@ -1,4 +1,4 @@
-import 'package:finora/features/transactions/utils/transaction_filters.dart';
+import 'package:finora/core/utils/transaction_filters.dart';
 
 class TransactionsNavigationRequest {
   const TransactionsNavigationRequest({

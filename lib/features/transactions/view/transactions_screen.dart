@@ -5,19 +5,17 @@ import 'package:finora/core/constants/category_icons.dart';
 import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/constants/sizes.dart';
 import 'package:finora/core/utils/helper_functions.dart';
-import 'package:finora/data/models/category/category_model.dart';
 import 'package:finora/data/models/enum/enum.dart';
 import 'package:finora/data/models/transaction/transaction_model.dart';
-import 'package:finora/features/categories/bloc/category_bloc.dart';
 import 'package:finora/features/shell/models/transactions_navigation_request.dart';
 import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
-import 'package:finora/features/transactions/utils/transaction_filters.dart';
+import 'package:finora/core/utils/transaction_filters.dart';
 import 'package:finora/features/transactions/view/transaction_detail_screen.dart';
-import 'package:finora/features/transactions/view/widgets/category_picker_sheet.dart';
+import 'package:finora/features/transactions/view/widgets/transaction_filter_chips.dart';
+import 'package:finora/features/transactions/view/widgets/transaction_filter_sheet.dart';
 import 'package:finora/shared/widgets/appbar.dart';
 import 'package:finora/shared/widgets/confirm_dialog.dart';
 import 'package:finora/shared/widgets/empty_state.dart';
-import 'package:finora/shared/widgets/period_filter_section.dart';
 import 'package:finora/shared/widgets/text_form_field.dart';
 import 'package:finora/shared/widgets/transaction_tile.dart';
 
@@ -140,7 +138,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               }
             }
 
-            return _TransactionFiltersSortSheet(
+            return TransactionFiltersSortSheet(
               filters: _filters,
               onChanged: onFiltersChanged,
               onTypeChanged: (type) {
@@ -220,7 +218,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         padding: const EdgeInsets.symmetric(horizontal: MSizes.defaultSpace),
         child: Row(
           children: [
-            _QuickFilterChip(
+            QuickFilterChip(
               label: 'All ($allCount)',
               isSelected: isAllSelected,
               isDark: isDark,
@@ -237,7 +235,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               },
             ),
             const SizedBox(width: MSizes.xs + 2),
-            _QuickFilterChip(
+            QuickFilterChip(
               label: 'Expense ($expenseCount)',
               isSelected: isExpenseSelected,
               activeColor: MColors.expenseRed,
@@ -254,7 +252,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               },
             ),
             const SizedBox(width: MSizes.xs + 2),
-            _QuickFilterChip(
+            QuickFilterChip(
               label: 'Income ($incomeCount)',
               isSelected: isIncomeSelected,
               activeColor: MColors.incomeGreen,
@@ -523,312 +521,3 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   }
 }
 
-class _TransactionFiltersSortSheet extends StatefulWidget {
-  const _TransactionFiltersSortSheet({
-    required this.filters,
-    required this.onChanged,
-    required this.onTypeChanged,
-    this.onClear,
-  });
-
-  final TransactionFilters filters;
-  final ValueChanged<TransactionFilters> onChanged;
-  final ValueChanged<TransactionType?> onTypeChanged;
-  final Future<void> Function()? onClear;
-
-  @override
-  State<_TransactionFiltersSortSheet> createState() =>
-      _TransactionFiltersSortSheetState();
-}
-
-class _TransactionFiltersSortSheetState
-    extends State<_TransactionFiltersSortSheet> {
-  late final TextEditingController _categoryController;
-
-  @override
-  void initState() {
-    super.initState();
-    _categoryController = TextEditingController(
-      text: widget.filters.category?.title ?? '',
-    );
-  }
-
-  @override
-  void didUpdateWidget(covariant _TransactionFiltersSortSheet oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    final nextText = widget.filters.category?.title ?? '';
-    if (_categoryController.text != nextText) {
-      _categoryController.text = nextText;
-    }
-  }
-
-  @override
-  void dispose() {
-    _categoryController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _openCategoryFilter() async {
-    final bloc = context.read<CategoryBloc>();
-    final categories = await ensureCategoriesLoaded(bloc);
-    if (!mounted) return;
-
-    final result = await showCategoryPickerSheet(
-      context: context,
-      categories: categories,
-      selectedCategory: widget.filters.category,
-      filterType: widget.filters.type,
-      allowAllOption: true,
-      showAddButton: false,
-      showTypeBadge: false,
-      title: 'Filter by category',
-    );
-
-    if (!mounted || result == null) return;
-
-    if (result == 'all') {
-      widget.onChanged(widget.filters.copyWith(clearCategory: true));
-      return;
-    }
-
-    widget.onChanged(
-      widget.filters.copyWith(category: result as CategoryModel),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final filters = widget.filters;
-    final maxHeight = MediaQuery.sizeOf(context).height * 0.85;
-    final sectionTitleStyle = Theme.of(context).textTheme.titleSmall?.copyWith(
-          fontWeight: FontWeight.w600,
-          fontSize: MSizes.formLabelSize,
-        );
-
-    return SafeArea(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: maxHeight),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            MSizes.defaultSpace,
-            MSizes.sm,
-            MSizes.defaultSpace,
-            MSizes.xl,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Filter & sort',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                  ),
-                  if (widget.onClear != null)
-                    TextButton(
-                      onPressed: widget.onClear,
-                      child: const Text('Reset all'),
-                    ),
-                ],
-              ),
-              const SizedBox(height: MSizes.lg),
-              Text('Type', style: sectionTitleStyle),
-              const SizedBox(height: MSizes.sm),
-              Row(
-                children: [
-                  Expanded(
-                    child: _FilterOptionChip(
-                      label: 'All',
-                      selected: filters.type == null,
-                      onTap: () => widget.onTypeChanged(null),
-                    ),
-                  ),
-                  const SizedBox(width: MSizes.sm),
-                  Expanded(
-                    child: _FilterOptionChip(
-                      label: 'Income',
-                      selected: filters.type == TransactionType.income,
-                      selectedColor: Colors.green,
-                      onTap: () => widget.onTypeChanged(TransactionType.income),
-                    ),
-                  ),
-                  const SizedBox(width: MSizes.sm),
-                  Expanded(
-                    child: _FilterOptionChip(
-                      label: 'Expense',
-                      selected: filters.type == TransactionType.expense,
-                      selectedColor: Colors.red,
-                      onTap: () =>
-                          widget.onTypeChanged(TransactionType.expense),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: MSizes.md),
-              Text('Period', style: sectionTitleStyle),
-              const SizedBox(height: MSizes.sm),
-              PeriodFilterSection(
-                filters: filters,
-                onChanged: widget.onChanged,
-              ),
-              const SizedBox(height: MSizes.md),
-              MTextFormField(
-                controller: _categoryController,
-                label: 'Category',
-                hintText: 'All categories',
-                prefixIcon: filters.category != null
-                    ? getCategoryIcon(filters.category!.iconIndex)
-                    : Icons.category_outlined,
-                readOnly: true,
-                suffixWidget: filters.category != null
-                    ? IconButton(
-                        icon: const Icon(Icons.close, size: 18),
-                        tooltip: 'Clear category',
-                        onPressed: () {
-                          widget.onChanged(
-                            widget.filters.copyWith(clearCategory: true),
-                          );
-                        },
-                      )
-                    : const Padding(
-                        padding: EdgeInsets.only(right: 12),
-                        child: Icon(Icons.chevron_right, size: 20),
-                      ),
-                onTap: _openCategoryFilter,
-              ),
-              const SizedBox(height: MSizes.lg),
-              Text('Sort by', style: sectionTitleStyle),
-              const SizedBox(height: MSizes.sm),
-              SortOrderSection(
-                sortOrder: filters.sortOrder,
-                onChanged: (order) =>
-                    widget.onChanged(filters.copyWith(sortOrder: order)),
-              ),
-              const SizedBox(height: MSizes.lg),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _FilterOptionChip extends StatelessWidget {
-  const _FilterOptionChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    this.selectedColor,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final Color? selectedColor;
-
-  @override
-  Widget build(BuildContext context) {
-    final accent = selectedColor ?? Theme.of(context).colorScheme.primary;
-    final isDark = MHelperFunctions.isDarkMode(context);
-    final baseColor =
-        isDark ? MColors.darkSurfaceSubtle : MColors.lightSurfaceSubtle;
-    final unselectedBorder = isDark ? MColors.darkBorder : MColors.lightBorder;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 8,
-            vertical: 10,
-          ),
-          decoration: BoxDecoration(
-            color: selected ? accent.withValues(alpha: 0.15) : baseColor,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: selected ? accent : unselectedBorder,
-              width: selected ? 1.5 : 1.0,
-            ),
-          ),
-          child: Center(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: selected
-                        ? accent
-                        : (isDark
-                            ? MColors.darkInkPrimary
-                            : MColors.lightInkPrimary),
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                  ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _QuickFilterChip extends StatelessWidget {
-  const _QuickFilterChip({
-    required this.label,
-    required this.isSelected,
-    required this.isDark,
-    required this.onTap,
-    this.activeColor,
-  });
-
-  final String label;
-  final bool isSelected;
-  final bool isDark;
-  final VoidCallback onTap;
-  final Color? activeColor;
-
-  @override
-  Widget build(BuildContext context) {
-    final effectiveActiveColor = activeColor ?? MColors.primary;
-    final bg = isSelected
-        ? effectiveActiveColor.withValues(alpha: 0.12)
-        : (isDark ? MColors.darkSurfaceSubtle : MColors.lightSurfaceSubtle);
-    final borderColor = isSelected
-        ? effectiveActiveColor
-        : (isDark ? MColors.darkBorder : MColors.lightBorder);
-    final fg = isSelected
-        ? effectiveActiveColor
-        : (isDark ? MColors.darkInkSecondary : MColors.lightInkSecondary);
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Ink(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: borderColor,
-              width: isSelected ? 1.2 : 1.0,
-            ),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-              color: fg,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}

@@ -10,7 +10,7 @@ import 'package:finora/data/models/enum/enum.dart';
 import 'package:finora/features/categories/bloc/category_bloc.dart';
 import 'package:finora/features/categories/view/add_category_screen.dart';
 import 'package:finora/features/shell/models/transactions_navigation_request.dart';
-import 'package:finora/features/transactions/utils/transaction_filters.dart';
+import 'package:finora/core/utils/transaction_filters.dart';
 import 'package:finora/features/transactions/view/transactions_screen.dart';
 import 'package:finora/shared/widgets/appbar.dart';
 import 'package:finora/shared/widgets/button.dart';

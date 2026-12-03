@@ -1,0 +1,206 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:finora/core/constants/category_icons.dart';
+import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/data/models/category/category_model.dart';
+import 'package:finora/data/models/enum/enum.dart';
+import 'package:finora/features/categories/bloc/category_bloc.dart';
+import 'package:finora/core/utils/transaction_filters.dart';
+import 'package:finora/features/transactions/view/widgets/category_picker_sheet.dart';
+import 'package:finora/features/transactions/view/widgets/transaction_filter_chips.dart';
+import 'package:finora/shared/widgets/period_filter_section.dart';
+import 'package:finora/shared/widgets/text_form_field.dart';
+
+class TransactionFiltersSortSheet extends StatefulWidget {
+  const TransactionFiltersSortSheet({
+    super.key,
+    required this.filters,
+    required this.onChanged,
+    required this.onTypeChanged,
+    this.onClear,
+  });
+
+  final TransactionFilters filters;
+  final ValueChanged<TransactionFilters> onChanged;
+  final ValueChanged<TransactionType?> onTypeChanged;
+  final Future<void> Function()? onClear;
+
+  @override
+  State<TransactionFiltersSortSheet> createState() =>
+      _TransactionFiltersSortSheetState();
+}
+
+class _TransactionFiltersSortSheetState
+    extends State<TransactionFiltersSortSheet> {
+  late final TextEditingController _categoryController;
+
+  @override
+  void initState() {
+    super.initState();
+    _categoryController = TextEditingController(
+      text: widget.filters.category?.title ?? '',
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant TransactionFiltersSortSheet oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final nextText = widget.filters.category?.title ?? '';
+    if (_categoryController.text != nextText) {
+      _categoryController.text = nextText;
+    }
+  }
+
+  @override
+  void dispose() {
+    _categoryController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _openCategoryFilter() async {
+    final bloc = context.read<CategoryBloc>();
+    final categories = await ensureCategoriesLoaded(bloc);
+    if (!mounted) return;
+
+    final result = await showCategoryPickerSheet(
+      context: context,
+      categories: categories,
+      selectedCategory: widget.filters.category,
+      filterType: widget.filters.type,
+      allowAllOption: true,
+      showAddButton: false,
+      showTypeBadge: false,
+      title: 'Filter by category',
+    );
+
+    if (!mounted || result == null) return;
+
+    if (result == 'all') {
+      widget.onChanged(widget.filters.copyWith(clearCategory: true));
+      return;
+    }
+
+    widget.onChanged(
+      widget.filters.copyWith(category: result as CategoryModel),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final filters = widget.filters;
+    final maxHeight = MediaQuery.sizeOf(context).height * 0.85;
+    final sectionTitleStyle = Theme.of(context).textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w600,
+          fontSize: MSizes.formLabelSize,
+        );
+
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxHeight),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            MSizes.defaultSpace,
+            MSizes.sm,
+            MSizes.defaultSpace,
+            MSizes.xl,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Filter & sort',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
+                  if (widget.onClear != null)
+                    TextButton(
+                      onPressed: widget.onClear,
+                      child: const Text('Reset all'),
+                    ),
+                ],
+              ),
+              const SizedBox(height: MSizes.lg),
+              Text('Type', style: sectionTitleStyle),
+              const SizedBox(height: MSizes.sm),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilterOptionChip(
+                      label: 'All',
+                      selected: filters.type == null,
+                      onTap: () => widget.onTypeChanged(null),
+                    ),
+                  ),
+                  const SizedBox(width: MSizes.sm),
+                  Expanded(
+                    child: FilterOptionChip(
+                      label: 'Income',
+                      selected: filters.type == TransactionType.income,
+                      selectedColor: Colors.green,
+                      onTap: () => widget.onTypeChanged(TransactionType.income),
+                    ),
+                  ),
+                  const SizedBox(width: MSizes.sm),
+                  Expanded(
+                    child: FilterOptionChip(
+                      label: 'Expense',
+                      selected: filters.type == TransactionType.expense,
+                      selectedColor: Colors.red,
+                      onTap: () =>
+                          widget.onTypeChanged(TransactionType.expense),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: MSizes.md),
+              Text('Period', style: sectionTitleStyle),
+              const SizedBox(height: MSizes.sm),
+              PeriodFilterSection(
+                filters: filters,
+                onChanged: widget.onChanged,
+              ),
+              const SizedBox(height: MSizes.md),
+              MTextFormField(
+                controller: _categoryController,
+                label: 'Category',
+                hintText: 'All categories',
+                prefixIcon: filters.category != null
+                    ? getCategoryIcon(filters.category!.iconIndex)
+                    : Icons.category_outlined,
+                readOnly: true,
+                suffixWidget: filters.category != null
+                    ? IconButton(
+                        icon: const Icon(Icons.close, size: 18),
+                        tooltip: 'Clear category',
+                        onPressed: () {
+                          widget.onChanged(
+                            widget.filters.copyWith(clearCategory: true),
+                          );
+                        },
+                      )
+                    : const Padding(
+                        padding: EdgeInsets.only(right: 12),
+                        child: Icon(Icons.chevron_right, size: 20),
+                      ),
+                onTap: _openCategoryFilter,
+              ),
+              const SizedBox(height: MSizes.lg),
+              Text('Sort by', style: sectionTitleStyle),
+              const SizedBox(height: MSizes.sm),
+              SortOrderSection(
+                sortOrder: filters.sortOrder,
+                onChanged: (order) =>
+                    widget.onChanged(filters.copyWith(sortOrder: order)),
+              ),
+              const SizedBox(height: MSizes.lg),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

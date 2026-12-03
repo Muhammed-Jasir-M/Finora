@@ -7,8 +7,8 @@ import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/core/utils/money_format.dart';
 import 'package:finora/data/models/transaction/transaction_model.dart';
 import 'package:finora/features/stats/utils/stats_helpers.dart';
-import 'package:finora/features/transactions/utils/date_filter_pickers.dart';
-import 'package:finora/features/transactions/utils/transaction_filters.dart';
+import 'package:finora/shared/widgets/date_filter_pickers.dart';
+import 'package:finora/core/utils/transaction_filters.dart';
 
 class StatsTrendChart extends StatelessWidget {
   const StatsTrendChart({

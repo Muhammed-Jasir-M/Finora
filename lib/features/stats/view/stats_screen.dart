@@ -12,7 +12,7 @@ import 'package:finora/features/stats/widgets/category_breakdown_section.dart';
 import 'package:finora/features/stats/widgets/stats_summary_row.dart';
 import 'package:finora/features/stats/widgets/stats_trend_chart.dart';
 import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
-import 'package:finora/features/transactions/utils/transaction_filters.dart';
+import 'package:finora/core/utils/transaction_filters.dart';
 import 'package:finora/shared/widgets/appbar.dart';
 import 'package:finora/shared/widgets/empty_state.dart';
 import 'package:finora/shared/widgets/period_filter_section.dart';

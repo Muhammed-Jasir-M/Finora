@@ -7,7 +7,7 @@ import 'package:finora/features/budgets/utils/budget_helpers.dart';
 import 'package:finora/features/budgets/widgets/budget_progress_section.dart';
 import 'package:finora/features/categories/bloc/category_bloc.dart';
 import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
-import 'package:finora/features/transactions/utils/transaction_filters.dart';
+import 'package:finora/core/utils/transaction_filters.dart';
 
 class BudgetProgressLoader extends StatelessWidget {
   const BudgetProgressLoader({

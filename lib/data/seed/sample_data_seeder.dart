@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:finora/core/constants/category_colors.dart';
 import 'package:finora/data/models/budget/budget_model.dart';
 import 'package:finora/data/models/category/category_model.dart';
@@ -24,6 +25,10 @@ class SampleDataSeeder {
     RecurringRepository? recurringRepository,
     DebtRepository? debtRepository,
   }) async {
+    if (!kDebugMode) {
+      throw StateError('SampleDataSeeder is restricted to debug builds.');
+    }
+
     // 1. Clear everything
     await transactionRepository.clearAll();
     await budgetRepository.clearAll();
@@ -488,7 +493,7 @@ class SampleDataSeeder {
         orElse: () => categories.first,
       );
       final entertainmentCategory = categories.firstWhere(
-        (c) => c.cId == 'cat_ent',
+        (c) => c.cId == 'cat_entertainment',
         orElse: () => categories.first,
       );
 

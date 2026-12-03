@@ -6,6 +6,7 @@ import 'package:finora/features/hub/view/hub_screen.dart';
 import 'package:finora/features/settings/view/manage_categories_screen.dart';
 import 'package:finora/features/shell/models/transactions_navigation_request.dart';
 import 'package:finora/features/stats/view/stats_screen.dart';
+import 'package:finora/features/transactions/view/add_transaction_screen.dart';
 import 'package:finora/features/transactions/view/transactions_screen.dart';
 import 'package:finora/shared/widgets/bottom_navbar.dart';
 import 'package:finora/shared/widgets/floating_button.dart';
@@ -79,8 +80,16 @@ class _MainScreenState extends State<MainScreen> {
         onIndexChange: _switchTab,
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton:
-          keyboardVisible ? null : const MFloatingActionButton(),
+      floatingActionButton: keyboardVisible
+          ? null
+          : MFloatingActionButton(
+              onPressed: () {
+                MHelperFunctions.navigateToScreen(
+                  context,
+                  const AddTransactionScreen(),
+                );
+              },
+            ),
       body: SafeArea(child: screens[_currentIndex]),
     );
   }

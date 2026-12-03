@@ -71,6 +71,12 @@ Use theme text styles only. Money always passes through `MoneyFormat.tabularStyl
 
 Keep APIs small and predictable. Variants are named optional parameters, not copies of the widget.
 
+### File-size & extraction policy
+
+- Keep screen and widget files under **~350 lines**.
+- When a screen accumulates multiple private widget classes (`_MyTile`, `_MySection`, `_MyChip`) or grows past ~350 lines, extract cohesive subwidgets into the feature's `widgets/` (or `view/widgets/`) folder—never keep large private widget dumps inline in `view/`.
+- Before creating a new card, tile, header, or chip inside a feature, check `lib/shared/widgets/` (`MLauncherTile`, `MSectionLabel`, `MTransactionTile`, etc.); promote any widget needed by 2+ features to `lib/shared/widgets/` with zero `features/` imports.
+
 Dialog vs sheet: `MConfirmDialog` is a **centered dialog**. Pickers, filters and forms use modal bottom sheets.
 
 ## 7. Screens
