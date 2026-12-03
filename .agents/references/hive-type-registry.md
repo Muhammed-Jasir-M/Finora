@@ -65,7 +65,7 @@ Debts are stored as `DebtModel` objects keyed by `id`. Settlements are nested in
 
 ## Not Hive types
 
-`AppSettings` (`lib/data/models/settings/app_settings.dart`) has no Hive annotations. Settings are stored in the untyped `app_settings` box. Its keys were not read (U).
+`AppSettings` (`lib/data/models/settings/app_settings.dart`) has no Hive annotations. Settings are stored in the untyped `app_settings` box with keys (V, `settings_local_datasource.dart`): `themeMode`, `userName`, `currencySymbol`, `lockEnabled`, `useBiometric`, `onboardingCompleted`, `autoLockTimeoutSeconds`.
 
 ## Adding a persisted model: checklist
 

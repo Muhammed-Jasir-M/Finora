@@ -49,7 +49,7 @@ Targets for any approved backup task. Current gaps: KI-02.
 
 ## Settings box
 
-`app_settings` is an untyped box (not a Hive type). Its key names were not read (U). Read `settings_local_datasource.dart` before adding or changing keys. Never rename a key without a migration.
+`app_settings` is an untyped box (not a Hive type). Keys in `settings_local_datasource.dart`: `themeMode`, `userName`, `currencySymbol`, `lockEnabled`, `useBiometric`, `onboardingCompleted`, `autoLockTimeoutSeconds`. Never rename a key without a migration.
 
 ## Seed data
 

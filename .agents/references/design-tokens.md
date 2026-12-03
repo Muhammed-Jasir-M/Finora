@@ -105,6 +105,6 @@ Once migrated, text uses the `*Text*` token for the active brightness; icons, ba
 | `labelMedium`    | Lato    |   12 | w400   |
 | `labelSmall`     | Lato    |   10 | w400   |
 
-No `height` is set. The base text color is `MColors.dark` (light theme) and `MColors.light` (dark theme); whether `MAppTheme.darkTheme` overrides it with `darkInkPrimary` was not read (U). `tabScreenAppBar` renders screen titles in `titleLarge` + bold (V). Money: `MoneyFormat.tabularStyle([base])`.
+No `height` is set. `MAppTheme.lightTheme` applies `MColors.lightInkPrimary` (`#191918`) and `MAppTheme.darkTheme` applies `MColors.darkInkPrimary` (`#EBEBE8`) to `textTheme` (V, `theme.dart`). `tabScreenAppBar` renders screen titles in `titleLarge` + bold (V). Money: `MoneyFormat.tabularStyle([base])`.
 
 **PROPOSED:** set line heights (about 1.2 headings, 1.4 body); avoid size 10 for essential text.

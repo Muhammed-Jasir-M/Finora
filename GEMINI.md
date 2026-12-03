@@ -2,9 +2,5 @@
 
 Read and follow `AGENTS.md` as the primary project instruction file.
 
-All applicable rules in `.agents/rules/` are mandatory.
-Consult `.agents/references/` for verified project-specific details.
-Use `.agents/skills/` when performing the corresponding workflows.
-
-Follow the operating modes and approval requirements defined in `AGENTS.md`.
+`.agents/rules/` and `.agents/references/` are not auto-loaded—read the applicable files listed in `AGENTS.md` §6 by path before acting.
 Do not duplicate or override the shared engineering standards here.

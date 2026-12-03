@@ -2,7 +2,7 @@
 
 ## Toolchain
 
-Baseline: Flutter 3.41.9 stable, Dart 3.11.5, DevTools 2.54.2. Only commands supported by this SDK are used. CI is currently pinned to Flutter 3.29.1 (KI-08): treat that as drift, and do not edit CI without approval.
+Baseline: Flutter 3.50.1 stable, Dart 3.14.0, DevTools 2.61.0 (verified locally). CI (`.github/workflows/main.yaml`) also uses Flutter 3.50.1 (release on `v*` tags). Only commands supported by this SDK are used; do not edit CI without approval.
 
 ## Commands (run only when authorized)
 
@@ -31,7 +31,7 @@ In Implementation mode with execution authorized, leave modified files with 0 an
 | Authentication                                     | Correct PIN, wrong PIN, legacy-hash upgrade                      |
 | Widgets                                            | Light and dark, and text scale 1.0 and 1.5 for shared widgets    |
 
-Existing tests: `test/math_evaluator_test.dart`, `test/financial_formulas_test.dart`. No BLoC, repository, backup, security or currency tests exist yet (KI-07). `bloc_test` and `mocktail` are **not** dependencies. Use hand-written fakes unless adding them is approved.
+Existing tests: `test/math_evaluator_test.dart`, `test/financial_formulas_test.dart`, `test/blocs/mutation_loading_test.dart`, `test/shared_widgets/floating_button_test.dart`. No repository, backup, security or currency tests exist yet (KI-07). `bloc_test` and `mocktail` are **not** dependencies. Use hand-written fakes unless adding them is approved.
 
 ## Before and after a change
 

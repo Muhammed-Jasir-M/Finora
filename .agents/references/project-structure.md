@@ -1,6 +1,6 @@
 # Project Structure (facts)
 
-Verified (V) against GitHub `master` commit `d943e36a86f20d87a175f58fc9df0dcf72ef508f` (2026-11-30). A = maintainer audit only. U = unverified. Git does not track empty folders, so audit claims about empty folders cannot be verified from GitHub.
+Verified (V) against local workspace on 2026-12-03. A = maintainer audit only. U = unverified. Git does not track empty folders, so audit claims about empty folders cannot be verified from GitHub.
 
 ## Identity
 
@@ -8,17 +8,17 @@ Finora, package `finora`, `applicationId` `com.finora.app`, version `1.5.0+3` (V
 
 ## Toolchain
 
-| Item                                    | Value                                             | Source                                                   |
-| --------------------------------------- | ------------------------------------------------- | -------------------------------------------------------- |
-| Flutter / Dart / DevTools baseline      | 3.41.9 stable / 3.11.5 / 2.54.2                   | maintainer-declared, not run by the documentation author |
-| `pubspec.yaml` SDK constraint           | `^3.6.0`                                          | V (do not change)                                        |
-| CI Flutter                              | 3.29.1, Java 17 (APK build, release on `v*` tags) | V                                                        |
-| `pubspec.lock`                          | Dart ≥ 3.11.0 / Flutter ≥ 3.41.0                  | A                                                        |
-| README: "Flutter 3.6+", "Android · iOS" | stale                                             | V                                                        |
+| Item                                    | Value                                                                             | Source               |
+| --------------------------------------- | --------------------------------------------------------------------------------- | -------------------- |
+| Flutter / Dart / DevTools baseline      | 3.50.1 stable / 3.14.0 / 2.61.0                                                   | V (`flutter --version`) |
+| `pubspec.yaml` SDK constraint           | `^3.6.0`                                                                          | V (do not change)    |
+| CI Flutter                              | 3.50.1, Java 17 (universal + arm64-v8a APKs, release on `v*` tags only)           | V                    |
+| Android Gradle / AGP / NDK              | Gradle 9.5.0 / AGP 9.1.1 / NDK 28.2.13676358                                      | V                    |
+| README: "Flutter 3.6+", "Android · iOS" | stale                                                                             | V                    |
 
-## Dependencies (V, `pubspec.yaml`, unchanged since `bb3f13a`)
+## Dependencies (V, `pubspec.yaml`)
 
-`flutter_bloc ^9.0.0`, `bloc ^9.0.0`, `equatable ^2.0.7`, `hive ^2.2.3`, `hive_flutter ^1.1.0`, `fl_chart ^0.70.1`, `google_fonts ^6.2.1`, `font_awesome_flutter ^10.8.0`, `flutter_colorpicker ^1.1.0`, `intl ^0.20.1`, `image_picker ^1.1.2`, `file_picker ^8.1.7`, `path_provider ^2.1.5`, `share_plus ^10.1.4`, `archive ^4.0.9`, `csv ^6.0.0`, `pdf 3.11.3`, `local_auth ^2.3.0`, `flutter_secure_storage ^9.2.4`, `crypto ^3.0.6`, `url_launcher ^6.3.0`, `path ^1.9.1`, `cupertino_icons ^1.0.8`. Dev: `flutter_lints ^5.0.0`, `hive_generator ^2.0.1`, `build_runner ^2.4.6`, `flutter_launcher_icons ^0.14.3`. Override: `path_provider_android 2.2.17`.
+`cupertino_icons ^2.0.0`, `cupertino_ui ^1.1.7`, `material_ui ^1.12.0`, `font_awesome_flutter ^11.0.0`, `fl_chart ^1.3.2`, `intl ^0.20.1`, `flutter_colorpicker ^1.1.0`, `bloc ^9.0.0`, `flutter_bloc ^9.0.0`, `equatable ^3.0.0`, `hive ^2.2.3`, `hive_flutter ^1.1.0`, `google_fonts ^9.0.0`, `image_picker ^1.1.2`, `path_provider ^2.1.5`, `share_plus ^13.3.1`, `file_picker ^13.4.1`, `path ^1.9.1`, `local_auth ^3.0.2`, `flutter_secure_storage ^11.2.0`, `crypto ^3.0.6`, `csv ^8.0.0`, `archive ^4.0.9`, `pdf ^3.13.1`, `url_launcher ^6.3.0`. Dev: `flutter_lints ^6.0.0`, `hive_generator ^2.0.1`, `build_runner ^2.4.6`, `flutter_launcher_icons ^0.14.3`. Override: `path_provider_android 2.2.17`.
 
 ## Directory map
 
@@ -64,11 +64,11 @@ Initialize Hive → register nine adapters → open six boxes (`transactions`, `
 | BLoC              | Constructor dependencies                                                                                                                         |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `TransactionBloc` | `TransactionRepository`                                                                                                                          |
-| `CategoryBloc`    | `CategoryRepository` (extra dependencies not read, U)                                                                                            |
+| `CategoryBloc`    | `CategoryRepository`, `TransactionRepository`, `BudgetRepository` (V)                                                                            |
 | `BudgetBloc`      | `BudgetRepository`                                                                                                                               |
 | `RecurringBloc`   | `RecurringRepository` (the repository itself takes a `TransactionRepository`); `main.dart` dispatches `LoadRecurring` then `ProcessDueRecurring` |
 | `DebtBloc`        | `DebtRepository`, `TransactionRepository`, `CategoryRepository`; dispatches `LoadDebts` from its own constructor                                 |
-| `SettingsBloc`    | `SettingsRepository` (more not read, U)                                                                                                          |
+| `SettingsBloc`    | `SettingsRepository`, optional `AppSettings? initialSettings`; dispatches `LoadSettings` in constructor when `initialSettings == null` (V)       |
 
 Every BLoC read in UI exposes a `repository` getter. UI uses it, for example `context.read<DebtBloc>().repository` (KI-03).
 
@@ -96,8 +96,4 @@ Main manifest permissions (V): `INTERNET`, `CAMERA`, `READ_MEDIA_IMAGES`, `USE_B
 
 ## Tests and CI
 
-Tests: `test/math_evaluator_test.dart`, `test/financial_formulas_test.dart` (V, unchanged). CI builds Android APKs and releases on `v*` tags (V); no analyze or test step seen in the part read.
-
-## Agent documentation in the repository
-
-`AGENTS.md`, `.agents/rules/*` (6 files) and `.agents/skills/editorial-frontend-design/` are unchanged since `bb3f13a` (V). They are the old, stale versions this proposal replaces.
+Tests (V): `test/math_evaluator_test.dart`, `test/financial_formulas_test.dart`, `test/blocs/mutation_loading_test.dart`, `test/shared_widgets/floating_button_test.dart`. CI (`.github/workflows/main.yaml`, V) runs on `v*` tag pushes only with Flutter `3.50.1`, building `Finora-${TAG_NAME}-universal.apk` and `Finora-${TAG_NAME}-arm64-v8a.apk` and attaching both to a GitHub Release; no `analyze` or `test` step is configured in CI.

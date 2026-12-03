@@ -28,7 +28,7 @@ UI may import `data/models` types. It may not import `data/repositories`, `data/
 - A feature never imports another feature's `widgets`, `bloc` or `utils`. Code needed by two features moves to `lib/shared/widgets` (UI) or `lib/core` (logic).
 - **Navigation aggregators.** `features/shell` and `features/hub` may import other features' top-level `view/` screens, for navigation only. No widgets, BLoCs or utils, and no data layer. Do not turn another feature into an aggregator without approval.
 - Composition roots (`main.dart`, `app.dart`) may construct datasources, repositories and BLoCs.
-- BLoC files import only the Flutter types they genuinely need, narrowly (for example `import 'package:flutter/material.dart' show ThemeMode;`), never widgets or `BuildContext`.
+- BLoC files import only the UI types they genuinely need, narrowly (for example `import 'package:material_ui/material_ui.dart' show ThemeMode;`), never widgets or `BuildContext`.
 
 Do not add new violations. When touching a file that already violates a boundary, do not widen the violation. Fix it only if the fix is within the task or the user approves.
 

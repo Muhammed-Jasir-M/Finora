@@ -4,7 +4,8 @@ Finora (`com.finora.app`, package `finora`) is an offline-first **Android** pers
 
 ## 1. Baseline
 
-- Toolchain: Flutter 3.41.9 stable, Dart 3.11.5, DevTools 2.54.2 (maintainer-declared baseline).
+- Toolchain: Flutter 3.50.1 stable, Dart 3.14.0, DevTools 2.61.0 (verified locally; supersedes earlier 3.41.9 baseline).
+- UI imports: `package:material_ui/material_ui.dart` and `package:cupertino_ui/cupertino_ui.dart` (Flutter 3.47+ split UI packages; `package:flutter/material.dart` and `package:flutter/cupertino.dart` are deprecated).
 - Officially supported platform: **Android only.** The `ios/`, `linux/` and `web/` folders exist but are unsupported: do not edit, build for or add code specific to them.
 - Do not upgrade the SDK, add, remove or upgrade dependencies, or change SDK constraints in `pubspec.yaml` without explicit approval.
 - Architecture: `UI → BLoC → Repository → Datasource → Hive`. Do not introduce another architecture, state-management package or routing package.
@@ -48,7 +49,7 @@ If two rules conflict, follow the stricter one and tell the user. If a reference
 - Removing or upgrading dependencies, or changing the SDK or constraints.
 - Changing Android signing, `AndroidManifest.xml` permissions, release config or CI.
 
-## 6. What to read for which task
+## 6. What to read for which task (all paths under `.agents/`)
 
 | Task touches                                | Read first                                                                                        |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------- |
@@ -63,7 +64,7 @@ If two rules conflict, follow the stricter one and tell the user. If a reference
 | Screen or widget work                       | `skills/finora-ui-development/SKILL.md`                                                           |
 | Bug                                         | `skills/finora-bug-fixing/SKILL.md`                                                               |
 
-Skills are plain Markdown workflows: read them by path. Do not depend on a tool's native skill discovery.
+Tool discovery: Antigravity loads `GEMINI.md`/`AGENTS.md` and `.agents/skills/`; Claude Code loads `CLAUDE.md` (which inlines `@AGENTS.md`); OpenCode loads `AGENTS.md` and `.agents/skills/`. None preload `.agents/rules/` or `.agents/references/` automatically—read them by path.
 
 ## 7. Final report (every implementation task)
 

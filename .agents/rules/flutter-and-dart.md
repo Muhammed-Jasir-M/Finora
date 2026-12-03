@@ -1,11 +1,11 @@
 # Flutter & Dart Rules
 
-Baseline: Flutter 3.41.9, Dart 3.11.5, with `sdk: ^3.6.0` in `pubspec.yaml` unchanged. Lints come from `package:flutter_lints/flutter.yaml`.
+Baseline: Flutter 3.50.1, Dart 3.14.0 (verified locally), with `sdk: ^3.6.0` in `pubspec.yaml`. Lints come from `package:flutter_lints/flutter.yaml` (v6).
 
 ## Naming and files
 
 - Classes, enums and typedefs: `UpperCamelCase`. Members and variables: `lowerCamelCase`. Files and folders: `snake_case`. Private members start with `_`.
-- Imports use absolute `package:finora/...` paths, ordered: `dart:`, `package:flutter`, other packages, `package:finora`. No unused or redundant imports.
+- Imports use absolute `package:finora/...` paths, ordered: `dart:`, `package:flutter` / `package:material_ui` / `package:cupertino_ui`, other packages, `package:finora`. No unused or redundant imports. Use `package:material_ui/material_ui.dart` and `package:cupertino_ui/cupertino_ui.dart` rather than deprecated `package:flutter/material.dart` / `cupertino.dart`.
 
 ## Types and null safety
 
@@ -28,7 +28,7 @@ Baseline: Flutter 3.41.9, Dart 3.11.5, with `sdk: ^3.6.0` in `pubspec.yaml` unch
 
 ## Modern API
 
-Use `Color.withValues(alpha:)`, `WidgetStateProperty`, `CardThemeData`. Do not introduce deprecated APIs. Check analyzer output when running it is authorized.
+Use `Color.withValues(alpha:)`, `WidgetStateProperty`, `CardThemeData`, `SharePlus.instance.share(ShareParams(...))`, `FilePicker.pickFile(...)`, and `local_auth` v3 direct `authenticate(...)` parameters. Do not introduce deprecated APIs. Check analyzer output when running it is authorized.
 
 ## Design values
 
