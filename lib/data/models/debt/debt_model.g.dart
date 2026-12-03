@@ -23,9 +23,9 @@ class DebtModelAdapter extends TypeAdapter<DebtModel> {
       totalAmount: fields[3] as double,
       date: fields[4] as DateTime,
       dueDate: fields[5] as DateTime?,
-      note: fields[6] as String? ?? '',
+      note: fields[6] as String,
       settlements: (fields[7] as List?)?.cast<DebtSettlementModel>(),
-      isSettled: fields[8] as bool? ?? false,
+      isSettled: fields[8] as bool,
       transactionId: fields[9] as String?,
     );
   }

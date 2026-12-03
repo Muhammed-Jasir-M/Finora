@@ -27,9 +27,9 @@ class RecurringTransactionModelAdapter
       startDate: fields[6] as DateTime,
       nextDueDate: fields[7] as DateTime,
       lastLoggedDate: fields[8] as DateTime?,
-      autoLog: fields[9] as bool? ?? true,
-      isActive: fields[10] as bool? ?? true,
-      note: fields[11] as String? ?? '',
+      autoLog: fields[9] as bool,
+      isActive: fields[10] as bool,
+      note: fields[11] as String,
     );
   }
 

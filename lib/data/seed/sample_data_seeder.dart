@@ -1,17 +1,23 @@
 import 'package:flutter/foundation.dart';
 import 'package:finora/core/constants/category_colors.dart';
+import 'package:finora/data/models/account/account_model.dart';
+import 'package:finora/data/models/account/account_type.dart';
 import 'package:finora/data/models/budget/budget_model.dart';
 import 'package:finora/data/models/category/category_model.dart';
 import 'package:finora/data/models/debt/debt_model.dart';
 import 'package:finora/data/models/debt/debt_settlement_model.dart';
 import 'package:finora/data/models/debt/debt_type.dart';
 import 'package:finora/data/models/enum/enum.dart';
+import 'package:finora/data/models/goal/goal_contribution_model.dart';
+import 'package:finora/data/models/goal/savings_goal_model.dart';
 import 'package:finora/data/models/transaction/transaction_model.dart';
 import 'package:finora/data/models/recurring/recurrence_frequency.dart';
 import 'package:finora/data/models/recurring/recurring_transaction_model.dart';
+import 'package:finora/data/repositories/account_repository.dart';
 import 'package:finora/data/repositories/budget_repository.dart';
 import 'package:finora/data/repositories/category_repository.dart';
 import 'package:finora/data/repositories/debt_repository.dart';
+import 'package:finora/data/repositories/goal_repository.dart';
 import 'package:finora/data/repositories/recurring_repository.dart';
 import 'package:finora/data/repositories/transaction_repository.dart';
 
@@ -24,6 +30,8 @@ class SampleDataSeeder {
     required TransactionRepository transactionRepository,
     RecurringRepository? recurringRepository,
     DebtRepository? debtRepository,
+    AccountRepository? accountRepository,
+    GoalRepository? goalRepository,
   }) async {
     if (!kDebugMode) {
       throw StateError('SampleDataSeeder is restricted to debug builds.');
@@ -38,6 +46,12 @@ class SampleDataSeeder {
     }
     if (debtRepository != null) {
       await debtRepository.clearAll();
+    }
+    if (accountRepository != null) {
+      await accountRepository.clearAll();
+    }
+    if (goalRepository != null) {
+      await goalRepository.clearAll();
     }
 
     // 2. Add custom/default categories (similar to default_categories but let's insert them and hold references)
@@ -643,6 +657,152 @@ class SampleDataSeeder {
 
       for (final debt in sampleDebts) {
         await debtRepository.add(debt);
+      }
+    }
+
+    // 6. Seed sample accounts & transfers
+    if (accountRepository != null) {
+      final sampleAccounts = [
+        AccountModel(
+          id: 'acc_cash',
+          name: 'Cash',
+          type: AccountType.cash,
+          initialBalance: 4500,
+          color: categoryColorSwatches[4].toARGB32(),
+          iconIndex: 0,
+          isDefault: true,
+        ),
+        AccountModel(
+          id: 'acc_bank',
+          name: 'HDFC Bank',
+          type: AccountType.bank,
+          initialBalance: 42000,
+          color: categoryColorSwatches[0].toARGB32(),
+          iconIndex: 1,
+          isDefault: false,
+        ),
+        AccountModel(
+          id: 'acc_upi',
+          name: 'UPI Wallet',
+          type: AccountType.upi,
+          initialBalance: 6500,
+          color: categoryColorSwatches[3].toARGB32(),
+          iconIndex: 2,
+          isDefault: false,
+        ),
+        AccountModel(
+          id: 'acc_card',
+          name: 'Credit Card',
+          type: AccountType.creditCard,
+          initialBalance: 0,
+          color: categoryColorSwatches[2].toARGB32(),
+          iconIndex: 3,
+          isDefault: false,
+          creditLimit: 50000,
+        ),
+      ];
+      for (final account in sampleAccounts) {
+        await accountRepository.add(account);
+      }
+
+      final now = DateTime.now();
+      final transferCategory = categories.first;
+      await transactionRepository.add(
+        TransactionModel(
+          tId: 'tx_sample_transfer_1',
+          category: transferCategory,
+          type: TransactionType.transfer,
+          amount: 3000,
+          dateTime: now.subtract(const Duration(days: 3)),
+          note: 'ATM withdrawal to Cash',
+          accountId: 'acc_bank',
+          toAccountId: 'acc_cash',
+        ),
+      );
+      await transactionRepository.add(
+        TransactionModel(
+          tId: 'tx_sample_transfer_2',
+          category: transferCategory,
+          type: TransactionType.transfer,
+          amount: 2500,
+          dateTime: now.subtract(const Duration(days: 1)),
+          note: 'Top up UPI wallet',
+          accountId: 'acc_bank',
+          toAccountId: 'acc_upi',
+        ),
+      );
+    }
+
+    // 7. Seed sample savings goals
+    if (goalRepository != null) {
+      final now = DateTime.now();
+      final sampleGoals = [
+        SavingsGoalModel(
+          id: 'goal_sample_emergency',
+          title: 'Emergency Fund',
+          targetAmount: 50000,
+          targetDate: now.add(const Duration(days: 180)),
+          iconIndex: 0,
+          color: categoryColorSwatches[4].toARGB32(),
+          linkedAccountId: 'acc_bank',
+          createdAt: now.subtract(const Duration(days: 45)),
+          contributions: [
+            GoalContributionModel(
+              id: 'gc_1',
+              amount: 15000,
+              date: now.subtract(const Duration(days: 30)),
+              note: 'Initial deposit',
+              accountId: 'acc_bank',
+            ),
+            GoalContributionModel(
+              id: 'gc_2',
+              amount: 12000,
+              date: now.subtract(const Duration(days: 7)),
+              note: 'Monthly allocation',
+              accountId: 'acc_bank',
+            ),
+          ],
+        ),
+        SavingsGoalModel(
+          id: 'goal_sample_phone',
+          title: 'New Phone',
+          targetAmount: 30000,
+          targetDate: now.add(const Duration(days: 90)),
+          iconIndex: 1,
+          color: categoryColorSwatches[0].toARGB32(),
+          linkedAccountId: 'acc_upi',
+          createdAt: now.subtract(const Duration(days: 20)),
+          contributions: [
+            GoalContributionModel(
+              id: 'gc_3',
+              amount: 18000,
+              date: now.subtract(const Duration(days: 10)),
+              note: 'Bonus savings',
+              accountId: 'acc_upi',
+            ),
+          ],
+        ),
+        SavingsGoalModel(
+          id: 'goal_sample_trip',
+          title: 'Goa Vacation',
+          targetAmount: 15000,
+          targetDate: now.add(const Duration(days: 45)),
+          iconIndex: 2,
+          color: categoryColorSwatches[10].toARGB32(),
+          createdAt: now.subtract(const Duration(days: 15)),
+          contributions: [
+            GoalContributionModel(
+              id: 'gc_4',
+              amount: 15000,
+              date: now.subtract(const Duration(days: 2)),
+              note: 'Goal completed!',
+            ),
+          ],
+          isCompleted: true,
+        ),
+      ];
+      for (final goal in sampleGoals) {
+        await goalRepository.add(goal);
       }
     }
   }

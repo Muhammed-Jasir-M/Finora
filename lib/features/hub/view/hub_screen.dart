@@ -3,8 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/constants/sizes.dart';
 import 'package:finora/core/utils/helper_functions.dart';
+import 'package:finora/features/accounts/view/manage_accounts_screen.dart';
 import 'package:finora/features/budgets/view/manage_budgets_screen.dart';
 import 'package:finora/features/debts/view/manage_debts_screen.dart';
+import 'package:finora/features/goals/view/manage_goals_screen.dart';
 import 'package:finora/features/recurring/view/manage_recurring_screen.dart';
 import 'package:finora/features/settings/view/manage_categories_screen.dart';
 import 'package:finora/features/settings/view/settings_screen.dart';
@@ -102,6 +104,18 @@ class HubScreen extends StatelessWidget {
           const SizedBox(height: MSizes.sm),
           _LauncherGrid(
             items: [
+              MLauncherAppItem(
+                title: 'Accounts',
+                icon: Icons.account_balance_rounded,
+                accentColor: MColors.primary,
+                onTap: () => _open(context, const ManageAccountsScreen()),
+              ),
+              MLauncherAppItem(
+                title: 'Goals',
+                icon: Icons.savings_outlined,
+                accentColor: MColors.incomeGreen,
+                onTap: () => _open(context, const ManageGoalsScreen()),
+              ),
               MLauncherAppItem(
                 title: 'Debts',
                 icon: Icons.people_alt_outlined,

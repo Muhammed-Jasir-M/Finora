@@ -7,10 +7,13 @@ import 'package:finora/core/security/lock_gate.dart';
 import 'package:finora/core/storage/receipt_storage.dart';
 import 'package:finora/core/theme/theme.dart';
 import 'package:finora/data/models/enum/enum.dart';
+import 'package:finora/data/seed/default_accounts.dart';
 import 'package:finora/data/seed/default_categories.dart';
+import 'package:finora/features/accounts/bloc/account_bloc.dart';
 import 'package:finora/features/budgets/bloc/budget_bloc.dart';
 import 'package:finora/features/categories/bloc/category_bloc.dart';
 import 'package:finora/features/debts/bloc/debt_bloc.dart';
+import 'package:finora/features/goals/bloc/goal_bloc.dart';
 import 'package:finora/features/onboarding/view/onboarding_screen.dart';
 import 'package:finora/features/recurring/bloc/recurring_bloc.dart';
 import 'package:finora/features/settings/bloc/settings_bloc.dart';
@@ -81,6 +84,8 @@ class _MyAppState extends State<MyApp> {
     final budgetBloc = context.read<BudgetBloc>();
     final recurringBloc = context.read<RecurringBloc>();
     final debtBloc = context.read<DebtBloc>();
+    final accountBloc = context.read<AccountBloc>();
+    final goalBloc = context.read<GoalBloc>();
     final settingsBloc = context.read<SettingsBloc>();
 
     await ReceiptStorage().clearAll();
@@ -89,9 +94,14 @@ class _MyAppState extends State<MyApp> {
     await budgetBloc.repository.clearAll();
     await recurringBloc.repository.clearAll();
     await debtBloc.repository.clearAll();
+    await accountBloc.repository.clearAll();
+    await goalBloc.repository.clearAll();
     await settingsBloc.repository.resetToDefaults();
     await DefaultCategoriesSeeder.seedIfEmpty(
       categoryRepository: categoryBloc.repository,
+    );
+    await DefaultAccountsSeeder.seedIfEmpty(
+      accountRepository: accountBloc.repository,
     );
 
     transactionBloc.add(LoadTransaction());
@@ -99,38 +109,47 @@ class _MyAppState extends State<MyApp> {
     budgetBloc.add(LoadBudgets());
     recurringBloc.add(LoadRecurring());
     debtBloc.add(LoadDebts());
+    accountBloc.add(LoadAccounts());
+    goalBloc.add(LoadGoals());
     settingsBloc.add(LoadSettings());
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<SettingsBloc, SettingsState>(
-      builder: (context, state) {
-        final settings = state is SettingsLoaded ? state.settings : null;
-        final themeMode = settings?.themeMode ?? ThemeMode.system;
-        final currencySymbol = settings?.currencySymbol ?? '₹';
-        final showOnboarding =
-            settings != null && !settings.onboardingCompleted;
-
-        return MaterialApp(
-          navigatorKey: appNavigatorKey,
-          debugShowCheckedModeBanner: kDebugMode,
-          title: AppBranding.displayName,
-          themeMode: themeMode,
-          theme: MAppTheme.lightTheme,
-          darkTheme: MAppTheme.darkTheme,
-          builder: (context, child) {
-            return CurrencyScope(
-              symbol: currencySymbol,
-              child: LockGate(
-                onResetAllData: () => _resetAllAppData(context),
-                child: child ?? const SizedBox.shrink(),
-              ),
-            );
-          },
-          home: showOnboarding ? const OnboardingScreen() : const MainScreen(),
-        );
+    return BlocListener<TransactionBloc, TransactionState>(
+      listener: (context, txState) {
+        if (txState is TransactionLoaded) {
+          context.read<AccountBloc>().add(LoadAccounts());
+        }
       },
+      child: BlocBuilder<SettingsBloc, SettingsState>(
+        builder: (context, state) {
+          final settings = state is SettingsLoaded ? state.settings : null;
+          final themeMode = settings?.themeMode ?? ThemeMode.system;
+          final currencySymbol = settings?.currencySymbol ?? '₹';
+          final showOnboarding =
+              settings != null && !settings.onboardingCompleted;
+
+          return MaterialApp(
+            navigatorKey: appNavigatorKey,
+            debugShowCheckedModeBanner: kDebugMode,
+            title: AppBranding.displayName,
+            themeMode: themeMode,
+            theme: MAppTheme.lightTheme,
+            darkTheme: MAppTheme.darkTheme,
+            builder: (context, child) {
+              return CurrencyScope(
+                symbol: currencySymbol,
+                child: LockGate(
+                  onResetAllData: () => _resetAllAppData(context),
+                  child: child ?? const SizedBox.shrink(),
+                ),
+              );
+            },
+            home: showOnboarding ? const OnboardingScreen() : const MainScreen(),
+          );
+        },
+      ),
     );
   }
 }

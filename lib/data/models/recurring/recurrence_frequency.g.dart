@@ -22,7 +22,7 @@ class RecurrenceFrequencyAdapter extends TypeAdapter<RecurrenceFrequency> {
       case 3:
         return RecurrenceFrequency.yearly;
       default:
-        return RecurrenceFrequency.monthly;
+        return RecurrenceFrequency.daily;
     }
   }
 

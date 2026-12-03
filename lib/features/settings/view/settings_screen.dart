@@ -15,10 +15,13 @@ import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/constants/sizes.dart';
 import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/data/models/settings/app_settings.dart';
+import 'package:finora/data/seed/default_accounts.dart';
 import 'package:finora/data/seed/default_categories.dart';
+import 'package:finora/features/accounts/bloc/account_bloc.dart';
 import 'package:finora/features/budgets/bloc/budget_bloc.dart';
 import 'package:finora/features/categories/bloc/category_bloc.dart';
 import 'package:finora/features/debts/bloc/debt_bloc.dart';
+import 'package:finora/features/goals/bloc/goal_bloc.dart';
 import 'package:finora/features/recurring/bloc/recurring_bloc.dart';
 import 'package:finora/features/security/view/pin_entry_sheet.dart';
 import 'package:finora/features/settings/bloc/settings_bloc.dart';
@@ -179,6 +182,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       settingsRepository: context.read<SettingsBloc>().repository,
       debtRepository: context.read<DebtBloc>().repository,
       recurringRepository: context.read<RecurringBloc>().repository,
+      accountRepository: context.read<AccountBloc>().repository,
+      goalRepository: context.read<GoalBloc>().repository,
     );
   }
 
@@ -546,6 +551,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final settingsBloc = context.read<SettingsBloc>();
     final debtBloc = context.read<DebtBloc>();
     final recurringBloc = context.read<RecurringBloc>();
+    final accountBloc = context.read<AccountBloc>();
+    final goalBloc = context.read<GoalBloc>();
 
     setState(() => _isBackupBusy = true);
     try {
@@ -557,6 +564,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       settingsBloc.add(LoadSettings());
       debtBloc.add(LoadDebts());
       recurringBloc.add(LoadRecurring());
+      accountBloc.add(LoadAccounts());
+      goalBloc.add(LoadGoals());
 
       if (!mounted) return;
       MHelperFunctions.showSnackBar(
@@ -606,21 +615,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final recurringBloc = context.read<RecurringBloc>();
     final settingsBloc = context.read<SettingsBloc>();
     final debtBloc = context.read<DebtBloc>();
+    final accountBloc = context.read<AccountBloc>();
+    final goalBloc = context.read<GoalBloc>();
     await ReceiptStorage().clearAll();
     await transactionBloc.repository.clearAll();
     await categoryBloc.repository.clearAll();
     await budgetBloc.repository.clearAll();
     await recurringBloc.repository.clearAll();
     await debtBloc.repository.clearAll();
+    await accountBloc.repository.clearAll();
+    await goalBloc.repository.clearAll();
     await settingsBloc.repository.resetToDefaults();
     await DefaultCategoriesSeeder.seedIfEmpty(
       categoryRepository: categoryBloc.repository,
+    );
+    await DefaultAccountsSeeder.seedIfEmpty(
+      accountRepository: accountBloc.repository,
     );
     transactionBloc.add(LoadTransaction());
     categoryBloc.add(LoadCategories());
     budgetBloc.add(LoadBudgets());
     recurringBloc.add(LoadRecurring());
     debtBloc.add(LoadDebts());
+    accountBloc.add(LoadAccounts());
+    goalBloc.add(LoadGoals());
     settingsBloc.add(LoadSettings());
 
     if (!mounted) return;
@@ -650,6 +668,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final budgetBloc = context.read<BudgetBloc>();
     final recurringBloc = context.read<RecurringBloc>();
     final debtBloc = context.read<DebtBloc>();
+    final accountBloc = context.read<AccountBloc>();
+    final goalBloc = context.read<GoalBloc>();
 
     try {
       await SampleDataSeeder.seedSampleData(
@@ -658,6 +678,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         transactionRepository: transactionBloc.repository,
         recurringRepository: recurringBloc.repository,
         debtRepository: debtBloc.repository,
+        accountRepository: accountBloc.repository,
+        goalRepository: goalBloc.repository,
       );
 
       transactionBloc.add(LoadTransaction());
@@ -665,6 +687,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       budgetBloc.add(LoadBudgets());
       recurringBloc.add(LoadRecurring());
       debtBloc.add(LoadDebts());
+      accountBloc.add(LoadAccounts());
+      goalBloc.add(LoadGoals());
 
       if (!mounted) return;
       MHelperFunctions.showSnackBar(

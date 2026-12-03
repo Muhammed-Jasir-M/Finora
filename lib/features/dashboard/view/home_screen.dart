@@ -9,10 +9,13 @@ import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/core/utils/money_format.dart';
 import 'package:finora/data/models/enum/enum.dart';
 import 'package:finora/data/models/transaction/transaction_model.dart';
+import 'package:finora/features/accounts/bloc/account_bloc.dart';
+import 'package:finora/features/accounts/view/widgets/account_balance_strip.dart';
 import 'package:finora/features/budgets/bloc/budget_bloc.dart';
 import 'package:finora/features/budgets/widgets/budget_progress_loader.dart';
 import 'package:finora/features/dashboard/widgets/gradient_card.dart';
 import 'package:finora/features/dashboard/widgets/home_appbar.dart';
+import 'package:finora/features/goals/view/widgets/goals_dashboard_card.dart';
 import 'package:finora/features/recurring/bloc/recurring_bloc.dart';
 import 'package:finora/features/recurring/widgets/upcoming_bills_card.dart';
 import 'package:finora/features/debts/widgets/debts_dashboard_card.dart';
@@ -129,9 +132,15 @@ class HomeScreen extends StatelessWidget {
                     MGradientBalanceCard(transactions: transactions),
                     const SizedBox(height: 20),
 
+                    const AccountBalanceStrip(),
+                    const SizedBox(height: 20),
+
                     const UpcomingBillsCard(),
 
                     const DebtsDashboardCard(),
+
+                    const GoalsDashboardCard(),
+                    const SizedBox(height: 20),
 
                     const BudgetProgressLoader(compact: true),
                     const SizedBox(height: 20),
@@ -224,12 +233,48 @@ class _RecentTransactionRow extends StatelessWidget {
     final isDark = MHelperFunctions.isDarkMode(context);
     final symbol = CurrencyScope.of(context);
     final categoryColor = Color(transaction.category.color);
+    final isTransfer = transaction.type == TransactionType.transfer;
     final isIncome = transaction.type == TransactionType.income;
     final dateStr = MHelperFunctions.formatDateHeader(transaction.dateTime);
     final timeStr = MHelperFunctions.formatTime(transaction.dateTime);
+
+    String titleText = transaction.category.title;
+    if (isTransfer) {
+      final accountState = context.watch<AccountBloc>().state;
+      if (accountState is AccountLoaded) {
+        final fromName = accountState.accounts
+            .where((a) =>
+                a.id ==
+                (transaction.accountId ?? accountState.defaultAccountId))
+            .firstOrNull
+            ?.name;
+        final toName = accountState.accounts
+            .where((a) => a.id == transaction.toAccountId)
+            .firstOrNull
+            ?.name;
+        if (fromName != null && toName != null) {
+          titleText = '$fromName → $toName';
+        } else {
+          titleText = 'Transfer';
+        }
+      } else {
+        titleText = 'Transfer';
+      }
+    }
+
     final subtitleText = transaction.note.trim().isNotEmpty
         ? '${transaction.note.trim()} • $dateStr'
         : '$dateStr, $timeStr';
+
+    final iconBg = isTransfer
+        ? MColors.primary.withValues(alpha: 0.16)
+        : categoryColor.withValues(alpha: 0.16);
+    final amountColor = isTransfer
+        ? MColors.primary
+        : (isIncome ? MColors.incomeGreen : MColors.expenseRed);
+    final amountText = isTransfer
+        ? MoneyFormat.amount(transaction.amount, symbol)
+        : MoneyFormat.signed(transaction.amount, symbol, isIncome: isIncome);
 
     return Material(
       color: Colors.transparent,
@@ -246,12 +291,14 @@ class _RecentTransactionRow extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: categoryColor.withValues(alpha: 0.16),
+                  color: iconBg,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(
-                  getCategoryIcon(transaction.category.iconIndex),
-                  color: categoryColor,
+                  isTransfer
+                      ? Icons.swap_horiz_rounded
+                      : getCategoryIcon(transaction.category.iconIndex),
+                  color: isTransfer ? MColors.primary : categoryColor,
                   size: 20,
                 ),
               ),
@@ -262,7 +309,7 @@ class _RecentTransactionRow extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      transaction.category.title,
+                      titleText,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -287,15 +334,11 @@ class _RecentTransactionRow extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                MoneyFormat.signed(
-                  transaction.amount,
-                  symbol,
-                  isIncome: isIncome,
-                ),
+                amountText,
                 style: MoneyFormat.tabularStyle(
                   TextStyle(
                     fontSize: 14,
-                    color: isIncome ? MColors.incomeGreen : MColors.expenseRed,
+                    color: amountColor,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

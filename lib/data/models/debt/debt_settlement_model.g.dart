@@ -20,7 +20,7 @@ class DebtSettlementModelAdapter extends TypeAdapter<DebtSettlementModel> {
       id: fields[0] as String,
       amount: fields[1] as double,
       date: fields[2] as DateTime,
-      note: fields[3] as String? ?? '',
+      note: fields[3] as String,
       transactionId: fields[4] as String?,
     );
   }

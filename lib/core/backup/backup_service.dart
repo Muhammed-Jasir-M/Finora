@@ -6,19 +6,25 @@ import 'package:intl/intl.dart';
 import 'package:finora/core/constants/app_branding.dart';
 import 'package:finora/core/constants/currencies.dart';
 import 'package:finora/core/storage/receipt_storage.dart';
+import 'package:finora/data/models/account/account_model.dart';
+import 'package:finora/data/models/account/account_type.dart';
 import 'package:finora/data/models/budget/budget_model.dart';
 import 'package:finora/data/models/category/category_model.dart';
 import 'package:finora/data/models/debt/debt_model.dart';
 import 'package:finora/data/models/debt/debt_settlement_model.dart';
 import 'package:finora/data/models/debt/debt_type.dart';
 import 'package:finora/data/models/enum/enum.dart';
+import 'package:finora/data/models/goal/goal_contribution_model.dart';
+import 'package:finora/data/models/goal/savings_goal_model.dart';
 import 'package:finora/data/models/recurring/recurrence_frequency.dart';
 import 'package:finora/data/models/recurring/recurring_transaction_model.dart';
 import 'package:finora/data/models/settings/app_settings.dart';
 import 'package:finora/data/models/transaction/transaction_model.dart';
+import 'package:finora/data/repositories/account_repository.dart';
 import 'package:finora/data/repositories/budget_repository.dart';
 import 'package:finora/data/repositories/category_repository.dart';
 import 'package:finora/data/repositories/debt_repository.dart';
+import 'package:finora/data/repositories/goal_repository.dart';
 import 'package:finora/data/repositories/recurring_repository.dart';
 import 'package:finora/data/repositories/settings_repository.dart';
 import 'package:finora/data/repositories/transaction_repository.dart';
@@ -43,6 +49,8 @@ class BackupService {
     required SettingsRepository settingsRepository,
     required DebtRepository debtRepository,
     required RecurringRepository recurringRepository,
+    required AccountRepository accountRepository,
+    required GoalRepository goalRepository,
     ReceiptStorage? receiptStorage,
   })  : _transactionRepository = transactionRepository,
         _categoryRepository = categoryRepository,
@@ -50,12 +58,15 @@ class BackupService {
         _settingsRepository = settingsRepository,
         _debtRepository = debtRepository,
         _recurringRepository = recurringRepository,
+        _accountRepository = accountRepository,
+        _goalRepository = goalRepository,
         _receiptStorage = receiptStorage ?? ReceiptStorage();
 
   /// v1 = single JSON with optional base64 photos.
   /// v2 = ZIP with `data.json` + `receipts/` image files.
   /// v3 = adds `recurring`, `debts`, and `autoLockTimeoutSeconds`.
-  static const backupVersion = 3;
+  /// v4 = adds `accounts`, `goals`, and transaction `accountId`/`toAccountId`.
+  static const backupVersion = 4;
 
   final TransactionRepository _transactionRepository;
   final CategoryRepository _categoryRepository;
@@ -63,6 +74,8 @@ class BackupService {
   final SettingsRepository _settingsRepository;
   final DebtRepository _debtRepository;
   final RecurringRepository _recurringRepository;
+  final AccountRepository _accountRepository;
+  final GoalRepository _goalRepository;
   final ReceiptStorage _receiptStorage;
 
   Future<void> exportAndShare() async {
@@ -71,6 +84,8 @@ class BackupService {
     final budgets = await _budgetRepository.getAll();
     final debts = _debtRepository.getAll();
     final recurring = _recurringRepository.getAll();
+    final accounts = _accountRepository.getAll();
+    final goals = _goalRepository.getAll();
     final settings = _settingsRepository.getSettingsSync();
 
     final archive = Archive();
@@ -85,6 +100,8 @@ class BackupService {
         'amount': transaction.amount,
         'dateTime': transaction.dateTime.toUtc().toIso8601String(),
         'note': transaction.note,
+        'accountId': transaction.accountId,
+        'toAccountId': transaction.toAccountId,
       };
 
       final receiptFile = _receiptStorage.fileAt(transaction.receiptPath);
@@ -108,6 +125,8 @@ class BackupService {
       'transactions': transactionMaps,
       'debts': debts.map(_debtToJson).toList(),
       'recurring': recurring.map(_recurringToJson).toList(),
+      'accounts': accounts.map(_accountToJson).toList(),
+      'goals': goals.map(_goalToJson).toList(),
     };
 
     final jsonBytes = utf8.encode(
@@ -148,6 +167,8 @@ class BackupService {
     final budgets = await _budgetRepository.getAll();
     final debts = _debtRepository.getAll();
     final recurring = _recurringRepository.getAll();
+    final accounts = _accountRepository.getAll();
+    final goals = _goalRepository.getAll();
     final settings = _settingsRepository.getSettingsSync();
 
     final transactionMaps = transactions.map((t) {
@@ -158,6 +179,8 @@ class BackupService {
         'amount': t.amount,
         'dateTime': t.dateTime.toUtc().toIso8601String(),
         'note': t.note,
+        'accountId': t.accountId,
+        'toAccountId': t.toAccountId,
       };
     }).toList();
 
@@ -170,6 +193,8 @@ class BackupService {
       'transactions': transactionMaps,
       'debts': debts.map(_debtToJson).toList(),
       'recurring': recurring.map(_recurringToJson).toList(),
+      'accounts': accounts.map(_accountToJson).toList(),
+      'goals': goals.map(_goalToJson).toList(),
     };
 
     final jsonString = const JsonEncoder.withIndent('  ').convert(payload);
@@ -301,6 +326,11 @@ class BackupService {
         throw BackupException('Backup v3 file is missing debts or recurring data');
       }
     }
+    if (version >= 4) {
+      if (decoded['accounts'] is! List || decoded['goals'] is! List) {
+        throw BackupException('Backup v4 file is missing accounts or goals data');
+      }
+    }
   }
 
   Future<void> _applyRestore(
@@ -325,6 +355,8 @@ class BackupService {
     final prevTransactions = await _transactionRepository.getAll();
     final prevDebts = _debtRepository.getAll();
     final prevRecurring = _recurringRepository.getAll();
+    final prevAccounts = _accountRepository.getAll();
+    final prevGoals = _goalRepository.getAll();
     final prevSettings = _settingsRepository.getSettingsSync();
     final prevReceipts = <String, ({List<int> bytes, String ext})>{};
     for (final tx in prevTransactions) {
@@ -349,6 +381,12 @@ class BackupService {
       if (parsed.recurring != null) {
         await _recurringRepository.clearAll();
       }
+      if (parsed.accounts != null) {
+        await _accountRepository.clearAll();
+      }
+      if (parsed.goals != null) {
+        await _goalRepository.clearAll();
+      }
 
       for (final category in parsed.categories) {
         await _categoryRepository.add(category);
@@ -365,15 +403,7 @@ class BackupService {
             extension: entry.receiptExtension ?? '.jpg',
           );
           if (savedPath != null) {
-            tx = TransactionModel(
-              tId: tx.tId,
-              category: tx.category,
-              type: tx.type,
-              amount: tx.amount,
-              dateTime: tx.dateTime,
-              note: tx.note,
-              receiptPath: savedPath,
-            );
+            tx = tx.copyWith(receiptPath: savedPath);
           }
         }
         await _transactionRepository.add(tx);
@@ -388,6 +418,16 @@ class BackupService {
           await _recurringRepository.addRecurring(item);
         }
       }
+      if (parsed.accounts != null) {
+        for (final account in parsed.accounts!) {
+          await _accountRepository.add(account);
+        }
+      }
+      if (parsed.goals != null) {
+        for (final goal in parsed.goals!) {
+          await _goalRepository.add(goal);
+        }
+      }
       await _settingsRepository.restoreSettings(parsed.settings);
     } catch (_) {
       // Roll back to previous snapshot so partial restore never leaves broken state.
@@ -397,6 +437,8 @@ class BackupService {
       await _budgetRepository.clearAll();
       await _debtRepository.clearAll();
       await _recurringRepository.clearAll();
+      await _accountRepository.clearAll();
+      await _goalRepository.clearAll();
 
       for (final c in prevCategories) {
         await _categoryRepository.add(c);
@@ -414,15 +456,7 @@ class BackupService {
             extension: receipt.ext,
           );
           if (path != null) {
-            restoredTx = TransactionModel(
-              tId: tx.tId,
-              category: tx.category,
-              type: tx.type,
-              amount: tx.amount,
-              dateTime: tx.dateTime,
-              note: tx.note,
-              receiptPath: path,
-            );
+            restoredTx = tx.copyWith(receiptPath: path);
           }
         }
         await _transactionRepository.add(restoredTx);
@@ -432,6 +466,12 @@ class BackupService {
       }
       for (final r in prevRecurring) {
         await _recurringRepository.addRecurring(r);
+      }
+      for (final a in prevAccounts) {
+        await _accountRepository.add(a);
+      }
+      for (final g in prevGoals) {
+        await _goalRepository.add(g);
       }
       await _settingsRepository.restoreSettings(prevSettings);
 
@@ -480,6 +520,20 @@ class BackupService {
             .toList()
         : null;
 
+    final accountsJson = decoded['accounts'];
+    final accounts = accountsJson is List
+        ? accountsJson
+            .map((e) => _accountFromJson(Map<String, dynamic>.from(e as Map)))
+            .toList()
+        : null;
+
+    final goalsJson = decoded['goals'];
+    final goals = goalsJson is List
+        ? goalsJson
+            .map((e) => _goalFromJson(Map<String, dynamic>.from(e as Map)))
+            .toList()
+        : null;
+
     return _ParsedBackup(
       settings: settings,
       categories: categories,
@@ -487,6 +541,8 @@ class BackupService {
       transactions: transactions,
       debts: debts,
       recurring: recurring,
+      accounts: accounts,
+      goals: goals,
     );
   }
 
@@ -576,6 +632,8 @@ class BackupService {
       amount: (json['amount'] as num).toDouble(),
       dateTime: DateTime.parse(json['dateTime'] as String).toLocal(),
       note: json['note'] as String? ?? '',
+      accountId: json['accountId'] as String?,
+      toAccountId: json['toAccountId'] as String?,
     );
 
     return _ParsedTransaction(
@@ -673,6 +731,81 @@ class BackupService {
         isActive: json['isActive'] as bool? ?? true,
         note: json['note'] as String? ?? '',
       );
+
+  Map<String, dynamic> _accountToJson(AccountModel a) => {
+        'id': a.id,
+        'name': a.name,
+        'type': a.type.name,
+        'initialBalance': a.initialBalance,
+        'color': a.color,
+        'iconIndex': a.iconIndex,
+        'isDefault': a.isDefault,
+        'creditLimit': a.creditLimit,
+      };
+
+  AccountModel _accountFromJson(Map<String, dynamic> json) => AccountModel(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        type: AccountType.values.byName(json['type'] as String),
+        initialBalance: (json['initialBalance'] as num?)?.toDouble() ?? 0.0,
+        color: json['color'] as int,
+        iconIndex: json['iconIndex'] as int,
+        isDefault: json['isDefault'] as bool? ?? false,
+        creditLimit: (json['creditLimit'] as num?)?.toDouble(),
+      );
+
+  Map<String, dynamic> _goalToJson(SavingsGoalModel g) => {
+        'id': g.id,
+        'title': g.title,
+        'targetAmount': g.targetAmount,
+        'targetDate': g.targetDate?.toUtc().toIso8601String(),
+        'iconIndex': g.iconIndex,
+        'color': g.color,
+        'linkedAccountId': g.linkedAccountId,
+        'contributions': g.contributions.map(_contributionToJson).toList(),
+        'createdAt': g.createdAt.toUtc().toIso8601String(),
+        'isCompleted': g.isCompleted,
+      };
+
+  SavingsGoalModel _goalFromJson(Map<String, dynamic> json) => SavingsGoalModel(
+        id: json['id'] as String,
+        title: json['title'] as String,
+        targetAmount: (json['targetAmount'] as num).toDouble(),
+        targetDate: json['targetDate'] != null
+            ? DateTime.parse(json['targetDate'] as String).toLocal()
+            : null,
+        iconIndex: json['iconIndex'] as int,
+        color: json['color'] as int,
+        linkedAccountId: json['linkedAccountId'] as String?,
+        contributions: (json['contributions'] as List? ?? [])
+            .map(
+              (c) => _contributionFromJson(
+                Map<String, dynamic>.from(c as Map),
+              ),
+            )
+            .toList(),
+        createdAt: DateTime.parse(json['createdAt'] as String).toLocal(),
+        isCompleted: json['isCompleted'] as bool? ?? false,
+      );
+
+  Map<String, dynamic> _contributionToJson(GoalContributionModel c) => {
+        'id': c.id,
+        'amount': c.amount,
+        'date': c.date.toUtc().toIso8601String(),
+        'note': c.note,
+        'accountId': c.accountId,
+        'transactionId': c.transactionId,
+      };
+
+  GoalContributionModel _contributionFromJson(Map<String, dynamic> json) =>
+      GoalContributionModel(
+        id: json['id'] as String,
+        amount: (json['amount'] as num).toDouble(),
+        date: DateTime.parse(json['date'] as String).toLocal(),
+        note: json['note'] as String? ?? '',
+        accountId: json['accountId'] as String?,
+        transactionId: json['transactionId'] as String?,
+      );
 }
 
 class _ParsedBackup {
@@ -683,6 +816,8 @@ class _ParsedBackup {
     required this.transactions,
     required this.debts,
     required this.recurring,
+    required this.accounts,
+    required this.goals,
   });
 
   final AppSettings settings;
@@ -691,6 +826,8 @@ class _ParsedBackup {
   final List<_ParsedTransaction> transactions;
   final List<DebtModel>? debts;
   final List<RecurringTransactionModel>? recurring;
+  final List<AccountModel>? accounts;
+  final List<SavingsGoalModel>? goals;
 }
 
 class _ParsedTransaction {

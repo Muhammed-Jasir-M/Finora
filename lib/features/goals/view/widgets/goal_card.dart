@@ -1,0 +1,176 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:intl/intl.dart';
+import 'package:finora/core/constants/account_goal_icons.dart';
+import 'package:finora/core/constants/colors.dart';
+import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/core/utils/money_format.dart';
+import 'package:finora/core/currency/currency_scope.dart';
+import 'package:finora/data/models/goal/savings_goal_model.dart';
+
+class GoalCard extends StatelessWidget {
+  const GoalCard({
+    super.key,
+    required this.goal,
+    this.onTap,
+    this.onDeposit,
+    this.compact = false,
+  });
+
+  final SavingsGoalModel goal;
+  final VoidCallback? onTap;
+  final VoidCallback? onDeposit;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final symbol = CurrencyScope.of(context);
+    final accent = Color(goal.color);
+    final borderColor = isDark ? MColors.darkBorder : MColors.lightBorder;
+    final surfaceColor = isDark ? MColors.cardDark : MColors.cardLight;
+    final inkPrimary =
+        isDark ? MColors.darkInkPrimary : MColors.lightInkPrimary;
+    final inkSecondary =
+        isDark ? MColors.darkInkSecondary : MColors.lightInkSecondary;
+
+    final percent = (goal.progress * 100).round();
+    final isComplete = goal.isCompleted || goal.savedAmount >= goal.targetAmount;
+
+    return Material(
+      color: surfaceColor,
+      borderRadius: BorderRadius.circular(MSizes.borderRadiusXl),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(MSizes.borderRadiusXl),
+        child: Container(
+          padding: EdgeInsets.all(compact ? 12 : MSizes.md),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(MSizes.borderRadiusXl),
+            border: Border.all(color: borderColor),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: compact ? 36 : 42,
+                    height: compact ? 36 : 42,
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: 0.14),
+                      borderRadius:
+                          BorderRadius.circular(MSizes.borderRadiusLg),
+                    ),
+                    child: Icon(
+                      AccountGoalIcons.goalIcon(goal.iconIndex),
+                      color: accent,
+                      size: compact ? 18 : 22,
+                    ),
+                  ),
+                  const SizedBox(width: MSizes.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          goal.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style:
+                              Theme.of(context).textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: inkPrimary,
+                                  ),
+                        ),
+                        if (goal.targetDate != null && !compact)
+                          Text(
+                            'Target ${DateFormat.yMMMd().format(goal.targetDate!)}',
+                            style:
+                                Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      color: inkSecondary,
+                                      fontSize: 11,
+                                    ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (onDeposit != null && !isComplete)
+                    TextButton.icon(
+                      onPressed: onDeposit,
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        backgroundColor: MColors.primary.withValues(alpha: 0.12),
+                      ),
+                      icon: const Icon(
+                        Icons.add,
+                        size: 16,
+                        color: MColors.primary,
+                      ),
+                      label: Text(
+                        'Deposit',
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color: MColors.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                    )
+                  else
+                    Text(
+                      '$percent%',
+                      style: MoneyFormat.tabularStyle(
+                        Theme.of(context).textTheme.labelLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: isComplete ? MColors.incomeGreen : accent,
+                            ),
+                      ),
+                    ),
+                ],
+              ),
+              SizedBox(height: compact ? MSizes.sm : MSizes.md),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(999),
+                child: LinearProgressIndicator(
+                  value: goal.progress,
+                  minHeight: compact ? 6 : 8,
+                  backgroundColor:
+                      isDark ? MColors.darkDivider : MColors.lightDivider,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    isComplete ? MColors.incomeGreen : accent,
+                  ),
+                ),
+              ),
+              const SizedBox(height: MSizes.xs),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '${MoneyFormat.amount(goal.savedAmount, symbol)} saved',
+                    style: MoneyFormat.tabularStyle(
+                      Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: inkPrimary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                  ),
+                  Text(
+                    'of ${MoneyFormat.amount(goal.targetAmount, symbol)}',
+                    style: MoneyFormat.tabularStyle(
+                      Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: inkSecondary,
+                          ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
