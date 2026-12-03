@@ -75,6 +75,7 @@ class SettingsTile extends StatelessWidget {
     this.onTap,
     this.iconColor,
     this.destructive = false,
+    this.trailing,
   });
 
   final IconData icon;
@@ -83,6 +84,7 @@ class SettingsTile extends StatelessWidget {
   final VoidCallback? onTap;
   final Color? iconColor;
   final bool destructive;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -144,7 +146,9 @@ class SettingsTile extends StatelessWidget {
                   ],
                 ),
               ),
-              if (onTap != null)
+              if (trailing != null)
+                trailing!
+              else if (onTap != null)
                 Icon(
                   Icons.chevron_right_rounded,
                   size: 20,

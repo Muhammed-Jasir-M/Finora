@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:finora/core/constants/app_branding.dart';
+import 'package:finora/core/update/app_update_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:finora/core/backup/backup_service.dart';
 import 'package:finora/core/constants/currencies.dart';
@@ -25,6 +26,7 @@ import 'package:finora/features/goals/bloc/goal_bloc.dart';
 import 'package:finora/features/recurring/bloc/recurring_bloc.dart';
 import 'package:finora/features/security/view/pin_entry_sheet.dart';
 import 'package:finora/features/settings/bloc/settings_bloc.dart';
+import 'package:finora/features/settings/widgets/app_update_dialog.dart';
 import 'package:finora/features/settings/widgets/settings_profile_section.dart';
 import 'package:finora/features/settings/widgets/settings_sheets.dart';
 import 'package:finora/features/settings/widgets/settings_tiles.dart';
@@ -50,6 +52,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _isBackupBusy = false;
   bool _isExportBusy = false;
   bool _isReportBusy = false;
+  bool _isCheckingUpdate = false;
+  AppUpdateInfo? _lastUpdateInfo;
   bool? _biometricAvailable;
 
   @override
@@ -197,6 +201,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return MonthlyReportService(
       transactionRepository: context.read<TransactionBloc>().repository,
     );
+  }
+
+  Future<void> _checkForUpdates() async {
+    if (_isCheckingUpdate) return;
+    setState(() => _isCheckingUpdate = true);
+    final service = AppUpdateService();
+    try {
+      final info = await service.checkForUpdate();
+      if (!mounted) return;
+      setState(() => _lastUpdateInfo = info);
+
+      if (info.hasUpdate) {
+        await AppUpdateDialog.show(
+          context,
+          info: info,
+          onDownload: () => service.openDownload(info),
+        );
+      } else {
+        MHelperFunctions.showSuccessSnackBar(
+          context,
+          title: 'Up to Date',
+          message: 'Finora v${info.currentVersion} is the latest version.',
+        );
+      }
+    } on AppUpdateException catch (e) {
+      if (!mounted) return;
+      MHelperFunctions.showErrorSnackBar(
+        context,
+        title: 'Update Check Failed',
+        message: e.message,
+      );
+    } finally {
+      if (mounted) setState(() => _isCheckingUpdate = false);
+    }
   }
 
   Future<void> _exportCsv(AppSettings settings) async {
@@ -1046,6 +1084,57 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       subtitle: 'Delete everything and restore app defaults',
                       onTap: _resetAllData,
                       destructive: true,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: MSizes.md),
+              SettingsSectionCard(
+                isDark: isDark,
+                title: 'App Updates',
+                child: Column(
+                  children: [
+                    SettingsTile(
+                      icon: Icons.sync_rounded,
+                      title: 'Check for Updates',
+                      iconColor: MColors.primary,
+                      subtitle: _isCheckingUpdate
+                          ? 'Checking GitHub for new releases...'
+                          : (_lastUpdateInfo?.hasUpdate == true
+                              ? 'Update available: v${_lastUpdateInfo!.latestVersion}'
+                              : 'App is up to date (v${AppBranding.version})'),
+                      trailing: _isCheckingUpdate
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: (_lastUpdateInfo?.hasUpdate == true
+                                        ? MColors.primary
+                                        : MColors.incomeGreen)
+                                    .withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                _lastUpdateInfo?.hasUpdate == true
+                                    ? 'UPDATE'
+                                    : 'LATEST',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w800,
+                                  color: _lastUpdateInfo?.hasUpdate == true
+                                      ? MColors.primary
+                                      : MColors.incomeGreen,
+                                ),
+                              ),
+                            ),
+                      onTap: _checkForUpdates,
                     ),
                   ],
                 ),

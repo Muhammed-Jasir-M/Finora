@@ -10,4 +10,7 @@ class AppBranding {
   static const version = '1.5.0';
 
   static const primaryColorHex = '#00B2E7';
+
+  static const githubOwner = 'Muhammed-Jasir-M';
+  static const githubRepo = 'Finora';
 }
