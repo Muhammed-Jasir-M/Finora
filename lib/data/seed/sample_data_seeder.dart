@@ -489,6 +489,19 @@ class SampleDataSeeder {
     int idCounter = 1;
     for (final item in txData) {
       final category = categories.firstWhere((c) => c.cId == item.categoryId);
+      String? accountId;
+      if (accountRepository != null) {
+        if (item.type == TransactionType.income) {
+          accountId = 'acc_bank';
+        } else {
+          accountId = switch (item.categoryId) {
+            'cat_bills' || 'cat_rent' || 'cat_health' => 'acc_bank',
+            'cat_shopping' || 'cat_entertainment' => 'acc_card',
+            'cat_food' || 'cat_groceries' || 'cat_fuel' => 'acc_upi',
+            _ => 'acc_cash',
+          };
+        }
+      }
       final transaction = TransactionModel(
         tId: 't_sample_${idCounter++}',
         category: category,
@@ -496,6 +509,7 @@ class SampleDataSeeder {
         dateTime: now.subtract(Duration(days: item.daysAgo)),
         type: item.type,
         note: item.note,
+        accountId: accountId,
       );
       await transactionRepository.add(transaction);
     }

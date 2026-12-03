@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
+import 'package:finora/core/constants/account_goal_icons.dart';
 import 'package:finora/core/constants/category_icons.dart';
 import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/constants/sizes.dart';
@@ -20,6 +21,7 @@ import 'package:finora/data/models/recurring/recurring_transaction_model.dart';
 import 'package:finora/data/models/transaction/transaction_model.dart';
 import 'package:finora/core/storage/receipt_storage.dart';
 import 'package:finora/features/accounts/bloc/account_bloc.dart';
+import 'package:finora/features/accounts/view/widgets/account_picker_sheet.dart';
 import 'package:finora/features/budgets/bloc/budget_bloc.dart';
 import 'package:finora/features/categories/bloc/category_bloc.dart';
 import 'package:finora/features/recurring/bloc/recurring_bloc.dart';
@@ -53,6 +55,8 @@ class _MTransactionFormState extends State<MTransactionForm> {
   final _amountController = TextEditingController();
   final _categoryController = TextEditingController();
   final _noteController = TextEditingController();
+  final _fromAccountController = TextEditingController();
+  final _toAccountController = TextEditingController();
 
   TransactionType _transactionType = TransactionType.income;
   CategoryModel _selectedCategory = CategoryModel.empty();
@@ -109,6 +113,17 @@ class _MTransactionFormState extends State<MTransactionForm> {
       _existingReceiptPath =
           transaction.receiptPath.isNotEmpty ? transaction.receiptPath : null;
     }
+
+    if (accountState is AccountLoaded) {
+      _syncAccountTexts(accountState.accounts);
+    }
+  }
+
+  void _syncAccountTexts(List<AccountModel> accounts) {
+    final from = accounts.where((a) => a.id == _selectedAccountId).firstOrNull;
+    _fromAccountController.text = from?.name ?? '';
+    final to = accounts.where((a) => a.id == _selectedToAccountId).firstOrNull;
+    _toAccountController.text = to?.name ?? '';
   }
 
   @override
@@ -117,6 +132,8 @@ class _MTransactionFormState extends State<MTransactionForm> {
     _amountController.dispose();
     _categoryController.dispose();
     _noteController.dispose();
+    _fromAccountController.dispose();
+    _toAccountController.dispose();
     super.dispose();
   }
 
@@ -514,65 +531,102 @@ class _MTransactionFormState extends State<MTransactionForm> {
                     return const SizedBox.shrink();
                   }
                   final accounts = accountState.accounts;
-                  final effectiveFrom = accounts.any((a) => a.id == _selectedAccountId)
-                      ? _selectedAccountId
-                      : accountState.defaultAccountId ?? accounts.first.id;
+                  final effectiveFrom =
+                      accounts.any((a) => a.id == _selectedAccountId)
+                          ? _selectedAccountId
+                          : accountState.defaultAccountId ?? accounts.first.id;
+                  final fromAccount = accounts
+                      .where((a) => a.id == effectiveFrom)
+                      .firstOrNull;
+                  final toAccount = accounts
+                      .where((a) => a.id == _selectedToAccountId)
+                      .firstOrNull;
+                  if (_fromAccountController.text.isEmpty &&
+                      fromAccount != null) {
+                    _fromAccountController.text = fromAccount.name;
+                  }
+                  if (_toAccountController.text.isEmpty && toAccount != null) {
+                    _toAccountController.text = toAccount.name;
+                  }
                   final isTransfer =
                       _transactionType == TransactionType.transfer;
 
                   return Column(
                     children: [
                       const SizedBox(height: MSizes.spaceBtwItems),
-                      DropdownButtonFormField<String>(
-                        initialValue: effectiveFrom,
-                        decoration: InputDecoration(
-                          labelText: isTransfer ? 'From Account *' : 'Account',
-                          prefixIcon: const Icon(
-                            Icons.account_balance_wallet_outlined,
-                          ),
-                        ),
-                        items: accounts
-                            .map(
-                              (AccountModel a) => DropdownMenuItem<String>(
-                                value: a.id,
-                                child: Text('${a.name} (${a.type.label})'),
-                              ),
-                            )
-                            .toList(),
-                        onChanged: (val) {
-                          setState(() => _selectedAccountId = val);
+                      MTextFormField(
+                        controller: _fromAccountController,
+                        label: isTransfer ? 'From Account' : 'Account',
+                        isRequired: isTransfer,
+                        hintText: 'Tap to select',
+                        readOnly: true,
+                        prefixIcon: fromAccount != null
+                            ? AccountGoalIcons.accountIcon(
+                                fromAccount.iconIndex,
+                                fromAccount.type,
+                              )
+                            : Icons.account_balance_wallet_outlined,
+                        suffixIcon: Icons.chevron_right,
+                        onTap: () async {
+                          final picked = await showAccountPickerSheet(
+                            context: context,
+                            accounts: accounts,
+                            balances: accountState.balances,
+                            selectedAccountId: effectiveFrom,
+                            title: isTransfer
+                                ? 'From Account'
+                                : 'Select Account',
+                          );
+                          if (!mounted || picked is! AccountModel) return;
+                          HapticFeedback.selectionClick();
+                          setState(() {
+                            _selectedAccountId = picked.id;
+                            _fromAccountController.text = picked.name;
+                          });
                         },
                       ),
                       if (isTransfer) ...[
                         const SizedBox(height: MSizes.spaceBtwItems),
-                        DropdownButtonFormField<String>(
-                          initialValue: accounts
-                                  .any((a) => a.id == _selectedToAccountId)
-                              ? _selectedToAccountId
-                              : null,
-                          decoration: const InputDecoration(
-                            labelText: 'To Account *',
-                            prefixIcon: Icon(Icons.swap_horiz_rounded),
-                          ),
-                          items: accounts
-                              .map(
-                                (AccountModel a) => DropdownMenuItem<String>(
-                                  value: a.id,
-                                  child: Text('${a.name} (${a.type.label})'),
-                                ),
-                              )
-                              .toList(),
-                          validator: (val) {
-                            if (val == null || val.isEmpty) {
+                        MTextFormField(
+                          controller: _toAccountController,
+                          label: 'To Account',
+                          isRequired: true,
+                          hintText: 'Tap to select',
+                          readOnly: true,
+                          autovalidateMode: AutovalidateMode.onUserInteraction,
+                          prefixIcon: toAccount != null
+                              ? AccountGoalIcons.accountIcon(
+                                  toAccount.iconIndex,
+                                  toAccount.type,
+                                )
+                              : Icons.swap_horiz_rounded,
+                          suffixIcon: Icons.chevron_right,
+                          validator: (_) {
+                            if (_selectedToAccountId == null ||
+                                _selectedToAccountId!.isEmpty) {
                               return 'Please select destination account';
                             }
-                            if (val == effectiveFrom) {
+                            if (_selectedToAccountId == effectiveFrom) {
                               return 'Source and destination must differ';
                             }
                             return null;
                           },
-                          onChanged: (val) {
-                            setState(() => _selectedToAccountId = val);
+                          onTap: () async {
+                            final picked = await showAccountPickerSheet(
+                              context: context,
+                              accounts: accounts,
+                              balances: accountState.balances,
+                              selectedAccountId: _selectedToAccountId,
+                              excludeAccountId: effectiveFrom,
+                              title: 'To Account',
+                            );
+                            if (!mounted || picked is! AccountModel) return;
+                            HapticFeedback.selectionClick();
+                            setState(() {
+                              _selectedToAccountId = picked.id;
+                              _toAccountController.text = picked.name;
+                            });
+                            _formKey.currentState?.validate();
                           },
                         ),
                       ],

@@ -3,8 +3,9 @@ import 'package:intl/intl.dart';
 import 'package:finora/core/constants/account_goal_icons.dart';
 import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/constants/sizes.dart';
-import 'package:finora/core/utils/money_format.dart';
 import 'package:finora/core/currency/currency_scope.dart';
+import 'package:finora/core/utils/helper_functions.dart';
+import 'package:finora/core/utils/money_format.dart';
 import 'package:finora/data/models/goal/savings_goal_model.dart';
 
 class GoalCard extends StatelessWidget {
@@ -23,10 +24,12 @@ class GoalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isDark = MHelperFunctions.isDarkMode(context);
     final symbol = CurrencyScope.of(context);
     final accent = Color(goal.color);
-    final borderColor = isDark ? MColors.darkBorder : MColors.lightBorder;
+    final borderColor = isDark
+        ? MColors.outline.withValues(alpha: 0.18)
+        : MColors.outline.withValues(alpha: 0.35);
     final surfaceColor = isDark ? MColors.cardDark : MColors.cardLight;
     final inkPrimary =
         isDark ? MColors.darkInkPrimary : MColors.lightInkPrimary;
@@ -34,20 +37,20 @@ class GoalCard extends StatelessWidget {
         isDark ? MColors.darkInkSecondary : MColors.lightInkSecondary;
 
     final percent = (goal.progress * 100).round();
-    final isComplete = goal.isCompleted || goal.savedAmount >= goal.targetAmount;
+    final isComplete =
+        goal.isCompleted || goal.savedAmount >= goal.targetAmount;
 
     return Material(
       color: surfaceColor,
-      borderRadius: BorderRadius.circular(MSizes.borderRadiusXl),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: borderColor),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(MSizes.borderRadiusXl),
-        child: Container(
+        child: Padding(
           padding: EdgeInsets.all(compact ? 12 : MSizes.md),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(MSizes.borderRadiusXl),
-            border: Border.all(color: borderColor),
-          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -57,9 +60,8 @@ class GoalCard extends StatelessWidget {
                     width: compact ? 36 : 42,
                     height: compact ? 36 : 42,
                     decoration: BoxDecoration(
-                      color: accent.withValues(alpha: 0.14),
-                      borderRadius:
-                          BorderRadius.circular(MSizes.borderRadiusLg),
+                      color: accent.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
                       AccountGoalIcons.goalIcon(goal.iconIndex),
@@ -67,7 +69,7 @@ class GoalCard extends StatelessWidget {
                       size: compact ? 18 : 22,
                     ),
                   ),
-                  const SizedBox(width: MSizes.sm),
+                  const SizedBox(width: MSizes.sm + 2),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -88,35 +90,46 @@ class GoalCard extends StatelessWidget {
                             style:
                                 Theme.of(context).textTheme.bodySmall?.copyWith(
                                       color: inkSecondary,
-                                      fontSize: 11,
+                                      fontSize: 11.5,
                                     ),
                           ),
                       ],
                     ),
                   ),
                   if (onDeposit != null && !isComplete)
-                    TextButton.icon(
-                      onPressed: onDeposit,
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
+                    Material(
+                      color: MColors.primary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(8),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: onDeposit,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.add,
+                                size: 15,
+                                color: MColors.primary,
+                              ),
+                              const SizedBox(width: 3),
+                              Text(
+                                'Deposit',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .labelSmall
+                                    ?.copyWith(
+                                      color: MColors.primary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                              ),
+                            ],
+                          ),
                         ),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        backgroundColor: MColors.primary.withValues(alpha: 0.12),
-                      ),
-                      icon: const Icon(
-                        Icons.add,
-                        size: 16,
-                        color: MColors.primary,
-                      ),
-                      label: Text(
-                        'Deposit',
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: MColors.primary,
-                              fontWeight: FontWeight.w700,
-                            ),
                       ),
                     )
                   else
@@ -144,7 +157,7 @@ class GoalCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: MSizes.xs),
+              const SizedBox(height: MSizes.xs + 2),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [

@@ -159,5 +159,15 @@ void main() {
     expect(updated.savedAmount, 1000);
     expect(updated.remainingAmount, 0);
     expect(updated.isCompleted, isTrue);
+
+    // Editing a deposit recalculates savedAmount & isCompleted
+    await goalRepository.updateContribution(
+      'g1',
+      GoalContributionModel(id: 'c3', amount: 200, date: DateTime.now()),
+    );
+    final afterEdit = goalRepository.getById('g1')!;
+    expect(afterEdit.savedAmount, 750);
+    expect(afterEdit.remainingAmount, 250);
+    expect(afterEdit.isCompleted, isFalse);
   });
 }

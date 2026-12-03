@@ -47,6 +47,19 @@ class AddContribution extends GoalEvent {
   List<Object?> get props => [goalId, contribution];
 }
 
+class UpdateContribution extends GoalEvent {
+  UpdateContribution({
+    required this.goalId,
+    required this.contribution,
+  });
+
+  final String goalId;
+  final GoalContributionModel contribution;
+
+  @override
+  List<Object?> get props => [goalId, contribution];
+}
+
 class DeleteContribution extends GoalEvent {
   DeleteContribution({
     required this.goalId,

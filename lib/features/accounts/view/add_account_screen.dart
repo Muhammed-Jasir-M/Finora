@@ -1,15 +1,20 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:finora/core/constants/account_goal_icons.dart';
 import 'package:finora/core/constants/category_colors.dart';
 import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/core/currency/currency_scope.dart';
 import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/data/models/account/account_model.dart';
 import 'package:finora/data/models/account/account_type.dart';
 import 'package:finora/features/accounts/bloc/account_bloc.dart';
-import 'package:finora/core/currency/currency_scope.dart';
+import 'package:finora/features/accounts/view/widgets/account_card.dart';
 import 'package:finora/shared/widgets/appbar.dart';
+import 'package:finora/shared/widgets/button.dart';
+import 'package:finora/shared/widgets/text_form_field.dart';
 
 class AddAccountScreen extends StatefulWidget {
   const AddAccountScreen({super.key, this.existingAccount});
@@ -28,7 +33,7 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
 
   late AccountType _selectedType;
   late int _selectedIconIndex;
-  late int _selectedColor;
+  late Color _selectedColor;
   late bool _isDefault;
 
   bool get _isEditing => widget.existingAccount != null;
@@ -49,29 +54,114 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
     _selectedType = existing?.type ?? AccountType.bank;
     _selectedIconIndex = existing?.iconIndex ?? 1;
     _selectedColor =
-        existing?.color ?? categoryColorSwatches.first.toARGB32();
+        existing != null ? Color(existing.color) : categoryColorSwatches.first;
     _isDefault = existing?.isDefault ?? false;
+
+    _nameController.addListener(_refresh);
+    _initialBalanceController.addListener(_refresh);
+    _creditLimitController.addListener(_refresh);
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
+    _nameController.removeListener(_refresh);
+    _initialBalanceController.removeListener(_refresh);
+    _creditLimitController.removeListener(_refresh);
     _nameController.dispose();
     _initialBalanceController.dispose();
     _creditLimitController.dispose();
     super.dispose();
   }
 
+  Future<void> _openCustomColorPicker() async {
+    final isDark = MHelperFunctions.isDarkMode(context);
+    final sheetBg = isDark ? MColors.cardDark : MColors.cardLight;
+    final borderColor = isDark ? MColors.darkBorder : MColors.lightBorder;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        Color tempColor = _selectedColor;
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            return Material(
+              color: sheetBg,
+              shape: RoundedRectangleBorder(
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(16)),
+                side: BorderSide(color: borderColor),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  12,
+                  20,
+                  MediaQuery.of(ctx).viewInsets.bottom + 24,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 38,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: borderColor,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Custom Color',
+                      style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                    const SizedBox(height: 16),
+                    ColorPicker(
+                      pickerColor: tempColor,
+                      onColorChanged: (value) {
+                        setSheetState(() => tempColor = value);
+                        setState(() => _selectedColor = value);
+                      },
+                      enableAlpha: false,
+                      displayThumbColor: true,
+                      paletteType: PaletteType.hsvWithHue,
+                    ),
+                    const SizedBox(height: 20),
+                    MButton(
+                      btnTitle: 'Select Color',
+                      width: double.infinity,
+                      onTap: () => Navigator.pop(ctx),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   void _submit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    HapticFeedback.lightImpact();
 
     final name = _nameController.text.trim();
     final initialBalance =
         double.tryParse(_initialBalanceController.text.trim()) ?? 0.0;
     final creditLimitText = _creditLimitController.text.trim();
-    final creditLimit = _selectedType == AccountType.creditCard &&
-            creditLimitText.isNotEmpty
-        ? double.tryParse(creditLimitText)
-        : null;
+    final creditLimit =
+        _selectedType == AccountType.creditCard && creditLimitText.isNotEmpty
+            ? double.tryParse(creditLimitText)
+            : null;
 
     final account = AccountModel(
       id: widget.existingAccount?.id ??
@@ -79,7 +169,7 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
       name: name,
       type: _selectedType,
       initialBalance: initialBalance,
-      color: _selectedColor,
+      color: _selectedColor.toARGB32(),
       iconIndex: _selectedIconIndex,
       isDefault: _isDefault,
       creditLimit: creditLimit,
@@ -95,10 +185,33 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isDark = MHelperFunctions.isDarkMode(context);
     final symbol = CurrencyScope.of(context);
     final borderColor = isDark ? MColors.darkBorder : MColors.lightBorder;
     final surfaceColor = isDark ? MColors.cardDark : MColors.cardLight;
+
+    final previewBalance =
+        double.tryParse(_initialBalanceController.text.trim()) ?? 0.0;
+    final previewLimit = _selectedType == AccountType.creditCard
+        ? double.tryParse(_creditLimitController.text.trim())
+        : null;
+    final previewAccount = AccountModel(
+      id: 'preview',
+      name: _nameController.text.trim().isEmpty
+          ? 'Account Name'
+          : _nameController.text.trim(),
+      type: _selectedType,
+      initialBalance: previewBalance,
+      color: _selectedColor.toARGB32(),
+      iconIndex: _selectedIconIndex,
+      isDefault: _isDefault,
+      creditLimit: previewLimit,
+    );
+
+    final labelStyle = Theme.of(context).textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w600,
+          fontSize: MSizes.formLabelSize,
+        );
 
     return Scaffold(
       appBar: MAppBar(
@@ -113,14 +226,14 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(MSizes.md),
+          padding: const EdgeInsets.all(MSizes.defaultSpace),
           children: [
-            Text(
-              'Account Type',
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+            AccountCard(
+              account: previewAccount,
+              balance: previewBalance,
             ),
+            const SizedBox(height: MSizes.lg),
+            Text('Account Type', style: labelStyle),
             const SizedBox(height: MSizes.sm),
             Wrap(
               spacing: MSizes.sm,
@@ -131,6 +244,7 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
                   label: Text(type.label),
                   selected: selected,
                   onSelected: (_) {
+                    HapticFeedback.selectionClick();
                     setState(() {
                       _selectedType = type;
                       if (!_isEditing) {
@@ -142,13 +256,12 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
               }).toList(),
             ),
             const SizedBox(height: MSizes.md),
-            TextFormField(
+            MTextFormField(
               controller: _nameController,
-              textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                labelText: 'Account Name',
-                hintText: 'e.g., HDFC Savings, Cash, GPay UPI',
-              ),
+              label: 'Account Name',
+              isRequired: true,
+              hintText: 'e.g., SBI Savings, Federal Bank, Cash',
+              prefixIcon: Icons.account_balance_wallet_outlined,
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
                   return 'Please enter an account name';
@@ -157,17 +270,14 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
               },
             ),
             const SizedBox(height: MSizes.md),
-            TextFormField(
+            MTextFormField(
               controller: _initialBalanceController,
+              label: 'Opening Balance ($symbol)',
+              hintText: '0',
+              prefixIcon: Icons.payments_outlined,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
                 signed: true,
-              ),
-              decoration: InputDecoration(
-                labelText: 'Opening Balance',
-                prefixText: '$symbol ',
-                helperText:
-                    'Starting balance before tracked transactions',
               ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) return null;
@@ -179,15 +289,13 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
             ),
             if (_selectedType == AccountType.creditCard) ...[
               const SizedBox(height: MSizes.md),
-              TextFormField(
+              MTextFormField(
                 controller: _creditLimitController,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                decoration: InputDecoration(
-                  labelText: 'Credit Limit (Optional)',
-                  prefixText: '$symbol ',
-                ),
+                label: 'Credit Limit ($symbol)',
+                hintText: 'Optional',
+                prefixIcon: Icons.credit_card_outlined,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) return null;
                   final parsed = double.tryParse(value.trim());
@@ -199,12 +307,7 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
               ),
             ],
             const SizedBox(height: MSizes.md),
-            Text(
-              'Icon',
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-            ),
+            Text('Icon', style: labelStyle),
             const SizedBox(height: MSizes.sm),
             Wrap(
               spacing: MSizes.sm,
@@ -213,27 +316,28 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
                 AccountGoalIcons.accountIcons.length,
                 (index) {
                   final isSelected = _selectedIconIndex == index;
-                  final accent = Color(_selectedColor);
-                  return InkWell(
-                    onTap: () => setState(() => _selectedIconIndex = index),
-                    borderRadius: BorderRadius.circular(MSizes.borderRadiusLg),
-                    child: Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? accent.withValues(alpha: 0.16)
-                            : surfaceColor,
-                        borderRadius:
-                            BorderRadius.circular(MSizes.borderRadiusLg),
-                        border: Border.all(
-                          color: isSelected ? accent : borderColor,
-                          width: isSelected ? 1.8 : 1,
-                        ),
+                  return Material(
+                    color: isSelected
+                        ? _selectedColor.withValues(alpha: 0.16)
+                        : surfaceColor,
+                    shape: RoundedRectangleBorder(
+                      borderRadius:
+                          BorderRadius.circular(MSizes.borderRadiusLg),
+                      side: BorderSide(
+                        color: isSelected ? _selectedColor : borderColor,
+                        width: isSelected ? 1.8 : 1,
                       ),
-                      child: Icon(
-                        AccountGoalIcons.accountIcons[index],
-                        color: isSelected ? accent : null,
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => setState(() => _selectedIconIndex = index),
+                      child: SizedBox(
+                        width: 48,
+                        height: 48,
+                        child: Icon(
+                          AccountGoalIcons.accountIcons[index],
+                          color: isSelected ? _selectedColor : null,
+                        ),
                       ),
                     ),
                   );
@@ -241,48 +345,60 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
               ),
             ),
             const SizedBox(height: MSizes.md),
-            Text(
-              'Accent Color',
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-            ),
+            Text('Accent Color', style: labelStyle),
             const SizedBox(height: MSizes.sm),
             Wrap(
               spacing: MSizes.sm,
               runSpacing: MSizes.sm,
-              children: categoryColorSwatches.take(12).map((swatch) {
-                final colorInt = swatch.toARGB32();
-                final isSelected = _selectedColor == colorInt;
-                return GestureDetector(
-                  onTap: () => setState(() => _selectedColor = colorInt),
+              children: [
+                ...categoryColorSwatches.take(11).map((swatch) {
+                  final isSelected =
+                      _selectedColor.toARGB32() == swatch.toARGB32();
+                  return GestureDetector(
+                    onTap: () => setState(() => _selectedColor = swatch),
+                    child: Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: swatch,
+                        shape: BoxShape.circle,
+                        border: isSelected
+                            ? Border.all(
+                                color: isDark ? Colors.white : Colors.black,
+                                width: 2.5,
+                              )
+                            : null,
+                      ),
+                      child: isSelected
+                          ? const Icon(Icons.check,
+                              size: 16, color: Colors.white)
+                          : null,
+                    ),
+                  );
+                }),
+                GestureDetector(
+                  onTap: _openCustomColorPicker,
                   child: Container(
                     width: 34,
                     height: 34,
                     decoration: BoxDecoration(
-                      color: swatch,
+                      color: surfaceColor,
                       shape: BoxShape.circle,
-                      border: isSelected
-                          ? Border.all(
-                              color: isDark ? Colors.white : Colors.black,
-                              width: 2.5,
-                            )
-                          : null,
+                      border: Border.all(color: borderColor, width: 1.5),
                     ),
-                    child: isSelected
-                        ? const Icon(Icons.check, size: 16, color: Colors.white)
-                        : null,
+                    child: const Icon(Icons.colorize_rounded, size: 17),
                   ),
-                );
-              }).toList(),
+                ),
+              ],
             ),
             const SizedBox(height: MSizes.md),
-            Container(
-              decoration: BoxDecoration(
-                color: surfaceColor,
+            Material(
+              color: surfaceColor,
+              shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(MSizes.borderRadiusLg),
-                border: Border.all(color: borderColor),
+                side: BorderSide(color: borderColor),
               ),
+              clipBehavior: Clip.antiAlias,
               child: SwitchListTile(
                 title: const Text('Default Account'),
                 subtitle: const Text(
@@ -290,7 +406,9 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
                 ),
                 value: _isDefault,
                 onChanged: (value) {
-                  if (_isEditing && widget.existingAccount!.isDefault && !value) {
+                  if (_isEditing &&
+                      widget.existingAccount!.isDefault &&
+                      !value) {
                     MHelperFunctions.showErrorSnackBar(
                       context,
                       title: 'Default Required',
@@ -304,13 +422,16 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
               ),
             ),
             const SizedBox(height: MSizes.lg),
-            SizedBox(
+            MButton(
+              icon: _isEditing
+                  ? Icons.check_circle_outline
+                  : Icons.add_circle_outline,
+              btnTitle: _isEditing ? 'Save Changes' : 'Create Account',
               width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _submit,
-                child: Text(_isEditing ? 'Save Changes' : 'Create Account'),
-              ),
+              height: 50,
+              onTap: _submit,
             ),
+            const SizedBox(height: MSizes.md),
           ],
         ),
       ),

@@ -13,6 +13,8 @@ import 'package:finora/features/accounts/view/widgets/account_card.dart';
 import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
 import 'package:finora/features/transactions/view/transaction_detail_screen.dart';
 import 'package:finora/shared/widgets/appbar.dart';
+import 'package:finora/shared/widgets/button.dart';
+import 'package:finora/shared/widgets/confirm_dialog.dart';
 import 'package:finora/shared/widgets/empty_state.dart';
 import 'package:finora/shared/widgets/transaction_tile.dart';
 
@@ -22,29 +24,16 @@ class AccountDetailScreen extends StatelessWidget {
   final String accountId;
 
   Future<void> _confirmDelete(BuildContext context, String name) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await MConfirmDialog.show(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Delete Account?'),
-        content: Text(
+      title: 'Delete Account?',
+      message:
           'Delete "$name"? Existing transactions will remain and fall back to your default account.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text(
-              'Delete',
-              style: TextStyle(color: MColors.expenseRed),
-            ),
-          ),
-        ],
-      ),
+      confirmLabel: 'Delete',
+      isDestructive: true,
+      icon: Icons.delete_outline_rounded,
     );
-    if (confirmed == true && context.mounted) {
+    if (confirmed && context.mounted) {
       context.read<AccountBloc>().add(DeleteAccount(accountId));
       Navigator.of(context).pop();
     }
@@ -120,17 +109,15 @@ class AccountDetailScreen extends StatelessWidget {
                   AccountCard(account: account, balance: balance),
                   if (!account.isDefault) ...[
                     const SizedBox(height: MSizes.sm),
-                    SizedBox(
+                    MButton(
+                      icon: Icons.star_outline_rounded,
+                      btnTitle: 'Set as Default Account',
                       width: double.infinity,
-                      child: OutlinedButton.icon(
-                        onPressed: () {
-                          context
-                              .read<AccountBloc>()
-                              .add(SetDefaultAccount(account.id));
-                        },
-                        icon: const Icon(Icons.star_outline_rounded),
-                        label: const Text('Set as Default Account'),
-                      ),
+                      onTap: () {
+                        context
+                            .read<AccountBloc>()
+                            .add(SetDefaultAccount(account.id));
+                      },
                     ),
                   ],
                   const SizedBox(height: MSizes.lg),
@@ -151,24 +138,53 @@ class AccountDetailScreen extends StatelessWidget {
                     ...filtered.map(
                       (tx) {
                         final isTransfer = tx.type == TransactionType.transfer;
-                        return MTransactionTile(
-                          icon: isTransfer
-                              ? Icons.swap_horiz_rounded
-                              : getCategoryIcon(tx.category.iconIndex),
-                          iconBgColor: isTransfer
-                              ? MColors.primary
-                              : Color(tx.category.color),
-                          title: isTransfer ? 'Transfer' : tx.category.title,
-                          note: tx.note,
-                          amount: tx.amount,
-                          type: tx.type,
-                          time: MHelperFunctions.formatDateHeader(tx.dateTime),
-                          onTap: () {
-                            MHelperFunctions.navigateToScreen(
-                              context,
-                              TransactionDetailScreen(transaction: tx),
+                        return Dismissible(
+                          key: ValueKey(tx.tId),
+                          direction: DismissDirection.endToStart,
+                          background: Container(
+                            alignment: Alignment.centerRight,
+                            margin: const EdgeInsets.only(bottom: 12.0),
+                            padding: const EdgeInsets.only(right: MSizes.lg),
+                            decoration: BoxDecoration(
+                              color: Colors.red.withValues(alpha: 0.9),
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                            child: const Icon(
+                              Icons.delete_outline,
+                              color: Colors.white,
+                            ),
+                          ),
+                          confirmDismiss: (_) async {
+                            final confirmed = await MConfirmDialog.show(
+                              context: context,
+                              title: 'Delete transaction?',
+                              message: 'This action cannot be undone.',
+                              confirmLabel: 'Delete',
+                              isDestructive: true,
                             );
+                            if (!confirmed || !context.mounted) return false;
+                            context
+                                .read<TransactionBloc>()
+                                .add(DeleteTransaction(tx));
+                            return true;
                           },
+                          child: MTransactionTile(
+                            icon: isTransfer
+                                ? Icons.swap_horiz_rounded
+                                : getCategoryIcon(tx.category.iconIndex),
+                            iconBgColor: isTransfer
+                                ? MColors.primary
+                                : Color(tx.category.color),
+                            title: isTransfer ? 'Transfer' : tx.category.title,
+                            note: tx.note,
+                            amount: tx.amount,
+                            type: tx.type,
+                            time:
+                                MHelperFunctions.formatDateHeader(tx.dateTime),
+                            onTap: () {
+                              showTransactionDetailSheet(context, tx);
+                            },
+                          ),
                         );
                       },
                     ),

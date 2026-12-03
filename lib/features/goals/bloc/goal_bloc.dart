@@ -16,6 +16,7 @@ class GoalBloc extends Bloc<GoalEvent, GoalState> {
     on<UpdateGoal>(_onUpdateGoal);
     on<DeleteGoal>(_onDeleteGoal);
     on<AddContribution>(_onAddContribution);
+    on<UpdateContribution>(_onUpdateContribution);
     on<DeleteContribution>(_onDeleteContribution);
 
     add(LoadGoals());
@@ -117,6 +118,27 @@ class GoalBloc extends Bloc<GoalEvent, GoalState> {
       ));
     } catch (_) {
       emit(GoalError('Unable to add deposit. Please try again.'));
+    }
+  }
+
+  Future<void> _onUpdateContribution(
+    UpdateContribution event,
+    Emitter<GoalState> emit,
+  ) async {
+    try {
+      final milestone = await _repository.updateContribution(
+        event.goalId,
+        event.contribution,
+      );
+      final updatedGoal = _repository.getById(event.goalId);
+      emit(GoalSuccess(
+        goals: _sortedGoals(),
+        message: 'Deposit updated.',
+        updatedGoal: updatedGoal,
+        milestoneReached: milestone,
+      ));
+    } catch (_) {
+      emit(GoalError('Unable to update deposit. Please try again.'));
     }
   }
 

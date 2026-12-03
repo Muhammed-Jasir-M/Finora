@@ -40,7 +40,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   TransactionFilters _filters = const TransactionFilters();
   late final TextEditingController _searchController;
   late final FocusNode _searchFocusNode;
-  bool _showSearchAndFilters = true;
+  bool _showSearchAndFilters = false;
 
   @override
   void initState() {
@@ -214,6 +214,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     final transferCount =
         transactions.where((t) => t.type == TransactionType.transfer).length;
 
+    String chipLabel(String title, int count) =>
+        count > 0 ? '$title ($count)' : title;
+
     return Padding(
       padding: const EdgeInsets.only(bottom: MSizes.sm),
       child: SingleChildScrollView(
@@ -223,7 +226,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         child: Row(
           children: [
             QuickFilterChip(
-              label: 'All ($allCount)',
+              label: chipLabel('All', allCount),
               isSelected: isAllSelected,
               isDark: isDark,
               onTap: () {
@@ -240,7 +243,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             ),
             const SizedBox(width: MSizes.xs + 2),
             QuickFilterChip(
-              label: 'Expense ($expenseCount)',
+              label: chipLabel('Expense', expenseCount),
               isSelected: isExpenseSelected,
               activeColor: MColors.expenseRed,
               isDark: isDark,
@@ -257,7 +260,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             ),
             const SizedBox(width: MSizes.xs + 2),
             QuickFilterChip(
-              label: 'Income ($incomeCount)',
+              label: chipLabel('Income', incomeCount),
               isSelected: isIncomeSelected,
               activeColor: MColors.incomeGreen,
               isDark: isDark,
@@ -274,7 +277,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             ),
             const SizedBox(width: MSizes.xs + 2),
             QuickFilterChip(
-              label: 'Transfer ($transferCount)',
+              label: chipLabel('Transfer', transferCount),
               isSelected: isTransferSelected,
               activeColor: MColors.primary,
               isDark: isDark,

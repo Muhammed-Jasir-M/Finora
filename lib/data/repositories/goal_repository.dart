@@ -55,6 +55,32 @@ class GoalRepository {
     return newMilestone > previousMilestone ? newMilestone : null;
   }
 
+  Future<int?> updateContribution(
+    String goalId,
+    GoalContributionModel updatedContribution,
+  ) async {
+    final goal = _datasource.getById(goalId);
+    if (goal == null) return null;
+
+    final previousMilestone = goal.milestoneReached;
+    final updatedContributions = goal.contributions
+        .map((c) => c.id == updatedContribution.id ? updatedContribution : c)
+        .toList();
+    final totalSaved = updatedContributions.fold<double>(
+      0.0,
+      (sum, item) => sum + item.amount,
+    );
+
+    final updated = goal.copyWith(
+      contributions: updatedContributions,
+      isCompleted: totalSaved >= goal.targetAmount,
+    );
+    await _datasource.update(updated);
+
+    final newMilestone = updated.milestoneReached;
+    return newMilestone > previousMilestone ? newMilestone : null;
+  }
+
   Future<void> deleteContribution(
     String goalId,
     String contributionId,

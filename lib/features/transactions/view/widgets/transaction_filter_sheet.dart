@@ -3,9 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:finora/core/constants/category_icons.dart';
 import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/constants/sizes.dart';
+import 'package:finora/data/models/account/account_model.dart';
 import 'package:finora/data/models/category/category_model.dart';
 import 'package:finora/data/models/enum/enum.dart';
 import 'package:finora/features/accounts/bloc/account_bloc.dart';
+import 'package:finora/features/accounts/view/widgets/account_picker_sheet.dart';
 import 'package:finora/features/categories/bloc/category_bloc.dart';
 import 'package:finora/core/utils/transaction_filters.dart';
 import 'package:finora/features/transactions/view/widgets/category_picker_sheet.dart';
@@ -35,6 +37,7 @@ class TransactionFiltersSortSheet extends StatefulWidget {
 class _TransactionFiltersSortSheetState
     extends State<TransactionFiltersSortSheet> {
   late final TextEditingController _categoryController;
+  late final TextEditingController _accountController;
 
   @override
   void initState() {
@@ -42,6 +45,7 @@ class _TransactionFiltersSortSheetState
     _categoryController = TextEditingController(
       text: widget.filters.category?.title ?? '',
     );
+    _accountController = TextEditingController();
   }
 
   @override
@@ -51,11 +55,31 @@ class _TransactionFiltersSortSheetState
     if (_categoryController.text != nextText) {
       _categoryController.text = nextText;
     }
+    _syncAccountText();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncAccountText();
+  }
+
+  void _syncAccountText() {
+    final accState = context.read<AccountBloc>().state;
+    if (accState is AccountLoaded && widget.filters.accountId != null) {
+      final matched = accState.accounts
+          .where((a) => a.id == widget.filters.accountId)
+          .firstOrNull;
+      _accountController.text = matched?.name ?? '';
+    } else {
+      _accountController.text = '';
+    }
   }
 
   @override
   void dispose() {
     _categoryController.dispose();
+    _accountController.dispose();
     super.dispose();
   }
 
@@ -208,38 +232,52 @@ class _TransactionFiltersSortSheetState
                   }
                   return Padding(
                     padding: const EdgeInsets.only(top: MSizes.md),
-                    child: DropdownButtonFormField<String?>(
-                      initialValue: accountState.accounts
-                              .any((a) => a.id == filters.accountId)
-                          ? filters.accountId
-                          : null,
-                      decoration: const InputDecoration(
-                        labelText: 'Account',
-                        prefixIcon:
-                            Icon(Icons.account_balance_wallet_outlined),
-                      ),
-                      items: [
-                        const DropdownMenuItem<String?>(
-                          value: null,
-                          child: Text('All accounts'),
-                        ),
-                        ...accountState.accounts.map(
-                          (a) => DropdownMenuItem<String?>(
-                            value: a.id,
-                            child: Text(a.name),
-                          ),
-                        ),
-                      ],
-                      onChanged: (val) {
-                        widget.onChanged(
-                          val == null
-                              ? filters.copyWith(clearAccountId: true)
-                              : filters.copyWith(
-                                  accountId: val,
-                                  defaultAccountId:
-                                      accountState.defaultAccountId,
-                                ),
+                    child: MTextFormField(
+                      controller: _accountController,
+                      label: 'Account',
+                      hintText: 'All accounts',
+                      prefixIcon: Icons.account_balance_wallet_outlined,
+                      readOnly: true,
+                      suffixWidget: filters.accountId != null
+                          ? IconButton(
+                              icon: const Icon(Icons.close, size: 18),
+                              tooltip: 'Clear account',
+                              onPressed: () {
+                                _accountController.clear();
+                                widget.onChanged(
+                                  filters.copyWith(clearAccountId: true),
+                                );
+                              },
+                            )
+                          : const Padding(
+                              padding: EdgeInsets.only(right: 12),
+                              child: Icon(Icons.chevron_right, size: 20),
+                            ),
+                      onTap: () async {
+                        final picked = await showAccountPickerSheet(
+                          context: context,
+                          accounts: accountState.accounts,
+                          balances: accountState.balances,
+                          selectedAccountId: filters.accountId,
+                          allowNoneOption: true,
+                          noneLabel: 'All accounts',
+                          title: 'Filter by account',
                         );
+                        if (!mounted || picked == null) return;
+                        if (picked == 'none') {
+                          _accountController.clear();
+                          widget.onChanged(
+                            filters.copyWith(clearAccountId: true),
+                          );
+                        } else if (picked is AccountModel) {
+                          _accountController.text = picked.name;
+                          widget.onChanged(
+                            filters.copyWith(
+                              accountId: picked.id,
+                              defaultAccountId: accountState.defaultAccountId,
+                            ),
+                          );
+                        }
                       },
                     ),
                   );
