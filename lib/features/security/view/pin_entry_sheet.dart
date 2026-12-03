@@ -273,6 +273,7 @@ class PinEntrySheet extends StatefulWidget {
     this.verifyPin,
     this.showBiometric = false,
     this.onBiometric,
+    this.onBiometricVerify,
   });
 
   final PinEntryMode mode;
@@ -280,6 +281,7 @@ class PinEntrySheet extends StatefulWidget {
   final Future<bool> Function(String pin)? verifyPin;
   final bool showBiometric;
   final VoidCallback? onBiometric;
+  final Future<bool> Function()? onBiometricVerify;
 
   static Future<bool?> show({
     required BuildContext context,
@@ -288,6 +290,7 @@ class PinEntrySheet extends StatefulWidget {
     Future<bool> Function(String pin)? verifyPin,
     bool showBiometric = false,
     VoidCallback? onBiometric,
+    Future<bool> Function()? onBiometricVerify,
   }) {
     return showModalBottomSheet<bool>(
       context: context,
@@ -301,6 +304,7 @@ class PinEntrySheet extends StatefulWidget {
         verifyPin: verifyPin,
         showBiometric: showBiometric,
         onBiometric: onBiometric,
+        onBiometricVerify: onBiometricVerify,
       ),
     );
   }
@@ -415,9 +419,12 @@ class _PinEntrySheetState extends State<PinEntrySheet> {
                 PinKeypad(
                   onDigit: _onDigit,
                   onBackspace: _onBackspace,
-                  showBiometric: widget.mode == PinEntryMode.unlock &&
+                  showBiometric: (widget.mode == PinEntryMode.unlock ||
+                          widget.mode == PinEntryMode.verifyCurrent) &&
                       widget.showBiometric,
-                  onBiometric: widget.onBiometric,
+                  onBiometric: widget.onBiometricVerify != null
+                      ? _handleBiometricVerify
+                      : widget.onBiometric,
                 ),
             ],
           ),
@@ -497,6 +504,25 @@ class _PinEntrySheetState extends State<PinEntrySheet> {
       }
     } catch (e) {
       _showPinError(e.toString());
+    } finally {
+      if (mounted) setState(() => _isBusy = false);
+    }
+  }
+
+  Future<void> _handleBiometricVerify() async {
+    final verifyBio = widget.onBiometricVerify;
+    if (_isBusy || verifyBio == null) return;
+    setState(() => _isBusy = true);
+    try {
+      final ok = await verifyBio();
+      if (!mounted) return;
+      if (ok) {
+        Navigator.of(context).pop(true);
+      }
+    } on LockException catch (e) {
+      if (mounted) _showPinError(e.message);
+    } catch (_) {
+      if (mounted) _showPinError('Biometric verification failed');
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }

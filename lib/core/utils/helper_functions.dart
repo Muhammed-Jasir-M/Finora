@@ -145,7 +145,7 @@ class MHelperFunctions {
   static void showSuccessSnackBar(
     BuildContext context, {
     required String title,
-    String message = '',
+    required String message,
   }) {
     showSnackBar(
       context: context,
@@ -159,7 +159,7 @@ class MHelperFunctions {
   static void showErrorSnackBar(
     BuildContext context, {
     required String title,
-    String message = '',
+    required String message,
   }) {
     showSnackBar(
       context: context,

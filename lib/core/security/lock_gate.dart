@@ -10,10 +10,12 @@ class LockGate extends StatefulWidget {
     super.key,
     required this.child,
     this.lockService,
+    this.onResetAllData,
   });
 
   final Widget child;
   final LockService? lockService;
+  final Future<void> Function()? onResetAllData;
 
   @override
   State<LockGate> createState() => LockGateState();
@@ -159,6 +161,7 @@ class LockGateState extends State<LockGate> with WidgetsBindingObserver {
                 lockService: _lockService,
                 onUnlocked: unlock,
                 onBiometricAuthStateChanged: setBiometricAuthInProgress,
+                onResetAllData: widget.onResetAllData,
               ),
             ),
         ],

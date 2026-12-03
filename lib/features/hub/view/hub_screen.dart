@@ -19,6 +19,11 @@ import 'package:finora/shared/widgets/launcher_tile.dart';
 class HubScreen extends StatelessWidget {
   const HubScreen({super.key});
 
+  void _open(BuildContext context, Widget screen) {
+    HapticFeedback.lightImpact();
+    MHelperFunctions.navigateToScreen(context, screen);
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = MHelperFunctions.isDarkMode(context);
@@ -76,7 +81,7 @@ class HubScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        'Manage your financial workflows, calculators, and system preferences.',
+                        'Quick access to all tools, trackers, and settings.',
                         style: TextStyle(
                           fontSize: 12,
                           color: isDark
@@ -92,175 +97,90 @@ class HubScreen extends StatelessWidget {
           ),
           const SizedBox(height: MSizes.spaceBtwSections),
 
-          // 2. Financial Management Section
+          // 2. Financial Management Grid
           const MSectionLabel(title: 'FINANCIAL MANAGEMENT'),
           const SizedBox(height: MSizes.sm),
-
-          MLauncherTile(
-            title: 'Debts & Borrowing',
-            subtitle:
-                'Track who owes you and whom you owe with partial settlement logs.',
-            icon: Icons.people_alt_outlined,
-            accentColor: const Color(0xFF0284C7),
-            onTap: () {
-              HapticFeedback.lightImpact();
-              MHelperFunctions.navigateToScreen(
-                context,
-                const ManageDebtsScreen(),
-              );
-            },
-          ),
-          const SizedBox(height: MSizes.spaceBtwItems),
-
-          MLauncherTile(
-            title: 'Subscriptions & Bills',
-            subtitle:
-                'Manage recurring bills, frequencies, and automated transaction logs.',
-            icon: Icons.event_repeat_rounded,
-            accentColor: const Color(0xFF8B5CF6),
-            onTap: () {
-              HapticFeedback.lightImpact();
-              MHelperFunctions.navigateToScreen(
-                context,
-                const ManageRecurringScreen(),
-              );
-            },
-          ),
-          const SizedBox(height: MSizes.spaceBtwItems),
-
-          MLauncherTile(
-            title: 'Budgets',
-            subtitle:
-                'Set monthly spending limits by category to keep expenses on target.',
-            icon: Icons.account_balance_wallet_outlined,
-            accentColor: MColors.secondary,
-            onTap: () {
-              HapticFeedback.lightImpact();
-              MHelperFunctions.navigateToScreen(
-                context,
-                const ManageBudgetsScreen(),
-              );
-            },
-          ),
-          const SizedBox(height: MSizes.spaceBtwItems),
-
-          MLauncherTile(
-            title: 'Categories',
-            subtitle:
-                'Customize expense and income categories, icons, and color badges.',
-            icon: Icons.category_outlined,
-            accentColor: const Color(0xFF10B981),
-            onTap: () {
-              HapticFeedback.lightImpact();
-              MHelperFunctions.navigateToScreen(
-                context,
-                const ManageCategoriesScreen(),
-              );
-            },
+          _LauncherGrid(
+            items: [
+              MLauncherAppItem(
+                title: 'Debts',
+                icon: Icons.people_alt_outlined,
+                accentColor: const Color(0xFF0284C7),
+                onTap: () => _open(context, const ManageDebtsScreen()),
+              ),
+              MLauncherAppItem(
+                title: 'Bills & Subs',
+                icon: Icons.event_repeat_rounded,
+                accentColor: const Color(0xFF8B5CF6),
+                onTap: () => _open(context, const ManageRecurringScreen()),
+              ),
+              MLauncherAppItem(
+                title: 'Budgets',
+                icon: Icons.account_balance_wallet_outlined,
+                accentColor: MColors.secondary,
+                onTap: () => _open(context, const ManageBudgetsScreen()),
+              ),
+              MLauncherAppItem(
+                title: 'Categories',
+                icon: Icons.category_outlined,
+                accentColor: const Color(0xFF10B981),
+                onTap: () => _open(context, const ManageCategoriesScreen()),
+              ),
+            ],
           ),
           const SizedBox(height: MSizes.spaceBtwSections),
 
-          // 3. Calculators & Planning Tools Section
+          // 3. Calculators & Planners Grid
           const MSectionLabel(title: 'CALCULATORS & PLANNERS'),
           const SizedBox(height: MSizes.sm),
-
-          MLauncherTile(
-            title: 'Standard & Scientific Calculator',
-            subtitle:
-                'Arithmetic keypad with expandable scientific functions, power, and root.',
-            icon: Icons.calculate_outlined,
-            accentColor: const Color(0xFF6366F1),
-            onTap: () {
-              HapticFeedback.lightImpact();
-              MHelperFunctions.navigateToScreen(
-                context,
-                const GeneralCalculatorScreen(),
-              );
-            },
-          ),
-          const SizedBox(height: MSizes.spaceBtwItems),
-
-          MLauncherTile(
-            title: 'EMI / Loan Calculator',
-            subtitle:
-                'Calculate monthly installments, total interest, and amortization.',
-            icon: Icons.account_balance_outlined,
-            accentColor: MColors.primary,
-            onTap: () {
-              HapticFeedback.lightImpact();
-              MHelperFunctions.navigateToScreen(
-                context,
-                const EmiCalculatorScreen(),
-              );
-            },
-          ),
-          const SizedBox(height: MSizes.spaceBtwItems),
-
-          MLauncherTile(
-            title: 'SIP Investment Calculator',
-            subtitle:
-                'Project wealth growth from regular monthly mutual fund investments.',
-            icon: Icons.trending_up_rounded,
-            accentColor: MColors.incomeGreen,
-            onTap: () {
-              HapticFeedback.lightImpact();
-              MHelperFunctions.navigateToScreen(
-                context,
-                const SipCalculatorScreen(),
-              );
-            },
-          ),
-          const SizedBox(height: MSizes.spaceBtwItems),
-
-          MLauncherTile(
-            title: 'Savings Goal Planner',
-            subtitle:
-                'Target savings amount, timeline, and required monthly contributions.',
-            icon: Icons.flag_outlined,
-            accentColor: MColors.secondary,
-            onTap: () {
-              HapticFeedback.lightImpact();
-              MHelperFunctions.navigateToScreen(
-                context,
-                const SavingsGoalScreen(),
-              );
-            },
-          ),
-          const SizedBox(height: MSizes.spaceBtwItems),
-
-          MLauncherTile(
-            title: 'Compound Interest Calculator',
-            subtitle:
-                'Model compound interest across annual, semi-annual, or monthly rates.',
-            icon: Icons.auto_graph_rounded,
-            accentColor: const Color(0xFF3B82F6),
-            onTap: () {
-              HapticFeedback.lightImpact();
-              MHelperFunctions.navigateToScreen(
-                context,
-                const CompoundInterestScreen(),
-              );
-            },
+          _LauncherGrid(
+            items: [
+              MLauncherAppItem(
+                title: 'Calculator',
+                icon: Icons.calculate_outlined,
+                accentColor: const Color(0xFF6366F1),
+                onTap: () => _open(context, const GeneralCalculatorScreen()),
+              ),
+              MLauncherAppItem(
+                title: 'EMI / Loan',
+                icon: Icons.account_balance_outlined,
+                accentColor: MColors.primary,
+                onTap: () => _open(context, const EmiCalculatorScreen()),
+              ),
+              MLauncherAppItem(
+                title: 'SIP Planner',
+                icon: Icons.trending_up_rounded,
+                accentColor: MColors.incomeGreen,
+                onTap: () => _open(context, const SipCalculatorScreen()),
+              ),
+              MLauncherAppItem(
+                title: 'Savings Goal',
+                icon: Icons.flag_outlined,
+                accentColor: MColors.secondary,
+                onTap: () => _open(context, const SavingsGoalScreen()),
+              ),
+              MLauncherAppItem(
+                title: 'Compound',
+                icon: Icons.auto_graph_rounded,
+                accentColor: const Color(0xFF3B82F6),
+                onTap: () => _open(context, const CompoundInterestScreen()),
+              ),
+            ],
           ),
           const SizedBox(height: MSizes.spaceBtwSections),
 
-          // 4. Preferences & Data Section
+          // 4. Preferences Grid
           const MSectionLabel(title: 'PREFERENCES & DATA'),
           const SizedBox(height: MSizes.sm),
-
-          MLauncherTile(
-            title: 'Settings & Security',
-            subtitle:
-                'Biometrics, PIN lock, currency symbol, theme, and data management.',
-            icon: Icons.settings_outlined,
-            accentColor: const Color(0xFF64748B),
-            onTap: () {
-              HapticFeedback.lightImpact();
-              MHelperFunctions.navigateToScreen(
-                context,
-                const SettingsScreen(),
-              );
-            },
+          _LauncherGrid(
+            items: [
+              MLauncherAppItem(
+                title: 'Settings',
+                icon: Icons.settings_outlined,
+                accentColor: const Color(0xFF64748B),
+                onTap: () => _open(context, const SettingsScreen()),
+              ),
+            ],
           ),
         ],
       ),
@@ -268,3 +188,31 @@ class HubScreen extends StatelessWidget {
   }
 }
 
+class _LauncherGrid extends StatelessWidget {
+  const _LauncherGrid({required this.items});
+
+  final List<MLauncherAppItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final crossAxisCount = width >= 560 ? 6 : (width < 290 ? 3 : 4);
+
+        return GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: items.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: crossAxisCount,
+            crossAxisSpacing: MSizes.sm,
+            mainAxisSpacing: MSizes.sm,
+            childAspectRatio: 0.82,
+          ),
+          itemBuilder: (context, index) => items[index],
+        );
+      },
+    );
+  }
+}

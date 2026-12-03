@@ -4,11 +4,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:finora/core/constants/app_branding.dart';
 import 'package:finora/core/currency/currency_scope.dart';
 import 'package:finora/core/security/lock_gate.dart';
+import 'package:finora/core/storage/receipt_storage.dart';
 import 'package:finora/core/theme/theme.dart';
 import 'package:finora/data/models/enum/enum.dart';
+import 'package:finora/features/budgets/bloc/budget_bloc.dart';
+import 'package:finora/features/categories/bloc/category_bloc.dart';
+import 'package:finora/features/debts/bloc/debt_bloc.dart';
 import 'package:finora/features/onboarding/view/onboarding_screen.dart';
+import 'package:finora/features/recurring/bloc/recurring_bloc.dart';
 import 'package:finora/features/settings/bloc/settings_bloc.dart';
 import 'package:finora/features/shell/view/main_screen.dart';
+import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
 import 'package:finora/features/transactions/view/add_transaction_screen.dart';
 import 'package:flutter/foundation.dart';
 
@@ -68,6 +74,30 @@ class _MyAppState extends State<MyApp> {
     }
   }
 
+  Future<void> _resetAllAppData(BuildContext context) async {
+    final transactionBloc = context.read<TransactionBloc>();
+    final categoryBloc = context.read<CategoryBloc>();
+    final budgetBloc = context.read<BudgetBloc>();
+    final recurringBloc = context.read<RecurringBloc>();
+    final debtBloc = context.read<DebtBloc>();
+    final settingsBloc = context.read<SettingsBloc>();
+
+    await ReceiptStorage().clearAll();
+    await transactionBloc.repository.clearAll();
+    await categoryBloc.repository.clearAll();
+    await budgetBloc.repository.clearAll();
+    await recurringBloc.repository.clearAll();
+    await debtBloc.repository.clearAll();
+    await settingsBloc.repository.resetToDefaults();
+
+    transactionBloc.add(LoadTransaction());
+    categoryBloc.add(LoadCategories());
+    budgetBloc.add(LoadBudgets());
+    recurringBloc.add(LoadRecurring());
+    debtBloc.add(LoadDebts());
+    settingsBloc.add(LoadSettings());
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<SettingsBloc, SettingsState>(
@@ -89,6 +119,7 @@ class _MyAppState extends State<MyApp> {
             return CurrencyScope(
               symbol: currencySymbol,
               child: LockGate(
+                onResetAllData: () => _resetAllAppData(context),
                 child: child ?? const SizedBox.shrink(),
               ),
             );

@@ -311,6 +311,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       MHelperFunctions.showSuccessSnackBar(
         context,
         title: 'App lock disabled',
+        message: 'PIN protection has been turned off',
       );
     } on LockException catch (e) {
       if (!mounted) return;
@@ -359,6 +360,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         MHelperFunctions.showSuccessSnackBar(
           context,
           title: 'Biometric unlock enabled',
+          message: 'You can now unlock Finora with biometrics',
         );
         return;
       }
@@ -368,6 +370,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       MHelperFunctions.showSuccessSnackBar(
         context,
         title: 'Biometric unlock disabled',
+        message: 'PIN will still be required to unlock the app',
       );
     } on LockException catch (e) {
       if (!mounted) return;
@@ -396,10 +399,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (!settings.lockEnabled) return;
 
     final repository = context.read<SettingsBloc>().repository;
+    final canUseBiometrics =
+        settings.useBiometric && _biometricAvailable == true;
+
     final verified = await PinEntrySheet.show(
       context: context,
       mode: PinEntryMode.verifyCurrent,
       verifyPin: repository.verifyPin,
+      showBiometric: canUseBiometrics,
+      onBiometricVerify: canUseBiometrics
+          ? () => repository.lockService.authenticateWithBiometrics(
+                reason: 'Verify identity to change your PIN',
+              )
+          : null,
       onCompleted: (_) async {},
     );
     if (verified != true || !mounted) return;
@@ -416,6 +428,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     MHelperFunctions.showSuccessSnackBar(
       context,
       title: 'PIN updated',
+      message: 'Your new 4-digit PIN is active',
     );
   }
 
@@ -579,7 +592,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final confirmed = await _confirmAction(
       title: 'Reset all data?',
       message:
-          'This will delete all transactions, categories, budgets, photos, and reset your profile, theme, and currency. This cannot be undone.',
+          'This will delete all transactions, categories, budgets, subscriptions, debts, photos, clear your PIN/app lock, and reset your profile, theme, and currency. This cannot be undone.',
       confirmLabel: 'Reset',
       isDestructive: true,
       icon: Icons.delete_forever_outlined,
@@ -741,7 +754,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: tabScreenAppBar(context, title: 'Settings'),
+      appBar: tabScreenAppBar(
+        context,
+        title: 'Settings',
+        showBackArrow: true,
+      ),
       body: BlocBuilder<SettingsBloc, SettingsState>(
         builder: (context, state) {
           if (state is SettingsLoading || state is SettingsInitial) {

@@ -57,12 +57,10 @@ class CalculatorResultCard extends StatelessWidget {
     }
 
     Clipboard.setData(ClipboardData(text: buffer.toString()));
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Calculation summary copied to clipboard'),
-        duration: Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-      ),
+    MHelperFunctions.showSuccessSnackBar(
+      context,
+      title: 'Copied',
+      message: 'Calculation summary copied to clipboard',
     );
   }
 

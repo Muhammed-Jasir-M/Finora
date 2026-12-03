@@ -245,12 +245,10 @@ class _GeneralCalculatorScreenState extends State<GeneralCalculatorScreen> {
 
     HapticFeedback.mediumImpact();
     Clipboard.setData(ClipboardData(text: toCopy));
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Copied "$toCopy" to clipboard'),
-        duration: const Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-      ),
+    MHelperFunctions.showSuccessSnackBar(
+      context,
+      title: 'Copied',
+      message: 'Copied "$toCopy" to clipboard',
     );
   }
 

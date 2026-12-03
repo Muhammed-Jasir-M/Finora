@@ -111,3 +111,64 @@ class MLauncherTile extends StatelessWidget {
     );
   }
 }
+
+/// Compact app-launcher icon + label item used in grid layouts such as Hub.
+class MLauncherAppItem extends StatelessWidget {
+  const MLauncherAppItem({
+    super.key,
+    required this.title,
+    required this.icon,
+    required this.accentColor,
+    required this.onTap,
+  });
+
+  final String title;
+  final IconData icon;
+  final Color accentColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 54,
+              height: 54,
+              decoration: BoxDecoration(
+                color: accentColor.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: accentColor.withValues(alpha: 0.28),
+                  width: 0.8,
+                ),
+              ),
+              child: Icon(icon, color: accentColor, size: 26),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                height: 1.2,
+                color:
+                    isDark ? MColors.darkInkPrimary : MColors.lightInkPrimary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
