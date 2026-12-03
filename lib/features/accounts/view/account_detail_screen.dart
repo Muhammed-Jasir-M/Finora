@@ -11,6 +11,7 @@ import 'package:finora/features/accounts/bloc/account_bloc.dart';
 import 'package:finora/features/accounts/view/add_account_screen.dart';
 import 'package:finora/features/accounts/view/widgets/account_card.dart';
 import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
+import 'package:finora/features/transactions/view/edit_transaction_screen.dart';
 import 'package:finora/features/transactions/view/transaction_detail_screen.dart';
 import 'package:finora/shared/widgets/appbar.dart';
 import 'package:finora/shared/widgets/button.dart';
@@ -122,7 +123,9 @@ class AccountDetailScreen extends StatelessWidget {
                   ],
                   const SizedBox(height: MSizes.lg),
                   Text(
-                    'Transactions (${filtered.length})',
+                    filtered.isEmpty
+                        ? 'Transactions'
+                        : 'Transactions (${filtered.length})',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
@@ -140,8 +143,21 @@ class AccountDetailScreen extends StatelessWidget {
                         final isTransfer = tx.type == TransactionType.transfer;
                         return Dismissible(
                           key: ValueKey(tx.tId),
-                          direction: DismissDirection.endToStart,
+                          direction: DismissDirection.horizontal,
                           background: Container(
+                            alignment: Alignment.centerLeft,
+                            margin: const EdgeInsets.only(bottom: 12.0),
+                            padding: const EdgeInsets.only(left: MSizes.lg),
+                            decoration: BoxDecoration(
+                              color: MColors.primary.withValues(alpha: 0.9),
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                            child: const Icon(
+                              Icons.edit_outlined,
+                              color: Colors.white,
+                            ),
+                          ),
+                          secondaryBackground: Container(
                             alignment: Alignment.centerRight,
                             margin: const EdgeInsets.only(bottom: 12.0),
                             padding: const EdgeInsets.only(right: MSizes.lg),
@@ -154,7 +170,14 @@ class AccountDetailScreen extends StatelessWidget {
                               color: Colors.white,
                             ),
                           ),
-                          confirmDismiss: (_) async {
+                          confirmDismiss: (direction) async {
+                            if (direction == DismissDirection.startToEnd) {
+                              MHelperFunctions.navigateToScreen(
+                                context,
+                                EditTransactionScreen(transaction: tx),
+                              );
+                              return false;
+                            }
                             final confirmed = await MConfirmDialog.show(
                               context: context,
                               title: 'Delete transaction?',

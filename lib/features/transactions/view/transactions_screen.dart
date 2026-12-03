@@ -11,6 +11,7 @@ import 'package:finora/features/accounts/bloc/account_bloc.dart';
 import 'package:finora/features/shell/models/transactions_navigation_request.dart';
 import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
 import 'package:finora/core/utils/transaction_filters.dart';
+import 'package:finora/features/transactions/view/edit_transaction_screen.dart';
 import 'package:finora/features/transactions/view/transaction_detail_screen.dart';
 import 'package:finora/features/transactions/view/widgets/transaction_filter_chips.dart';
 import 'package:finora/features/transactions/view/widgets/transaction_filter_sheet.dart';
@@ -492,8 +493,24 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                   ),
                                 Dismissible(
                                   key: ValueKey(transaction.tId),
-                                  direction: DismissDirection.endToStart,
+                                  direction: DismissDirection.horizontal,
                                   background: Container(
+                                    alignment: Alignment.centerLeft,
+                                    margin: const EdgeInsets.only(
+                                        bottom: MSizes.sm),
+                                    padding:
+                                        const EdgeInsets.only(left: MSizes.lg),
+                                    decoration: BoxDecoration(
+                                      color:
+                                          MColors.primary.withValues(alpha: 0.9),
+                                      borderRadius: BorderRadius.circular(15),
+                                    ),
+                                    child: const Icon(
+                                      Icons.edit_outlined,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  secondaryBackground: Container(
                                     alignment: Alignment.centerRight,
                                     margin: const EdgeInsets.only(
                                         bottom: MSizes.sm),
@@ -508,8 +525,20 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                       color: Colors.white,
                                     ),
                                   ),
-                                  confirmDismiss: (_) =>
-                                      _confirmDeleteTransaction(transaction),
+                                  confirmDismiss: (direction) async {
+                                    if (direction ==
+                                        DismissDirection.startToEnd) {
+                                      MHelperFunctions.navigateToScreen(
+                                        context,
+                                        EditTransactionScreen(
+                                          transaction: transaction,
+                                        ),
+                                      );
+                                      return false;
+                                    }
+                                    return _confirmDeleteTransaction(
+                                        transaction);
+                                  },
                                   onDismissed: (_) {},
                                   child: Builder(
                                     builder: (context) {

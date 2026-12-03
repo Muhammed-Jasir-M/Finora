@@ -169,13 +169,21 @@ class _ManageGoalsScreenState extends State<ManageGoalsScreen> {
               Row(
                 children: [
                   ChoiceChip(
-                    label: Text('Active (${state.activeGoals.length})'),
+                    label: Text(
+                      state.activeGoals.isEmpty
+                          ? 'Active'
+                          : 'Active (${state.activeGoals.length})',
+                    ),
                     selected: !_showCompleted,
                     onSelected: (_) => setState(() => _showCompleted = false),
                   ),
                   const SizedBox(width: MSizes.sm),
                   ChoiceChip(
-                    label: Text('Completed (${state.completedGoals.length})'),
+                    label: Text(
+                      state.completedGoals.isEmpty
+                          ? 'Completed'
+                          : 'Completed (${state.completedGoals.length})',
+                    ),
                     selected: _showCompleted,
                     onSelected: (_) => setState(() => _showCompleted = true),
                   ),

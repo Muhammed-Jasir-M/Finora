@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:finora/core/constants/account_goal_icons.dart';
 import 'package:finora/core/constants/colors.dart';
@@ -11,8 +12,16 @@ import 'package:finora/features/goals/view/add_goal_screen.dart';
 import 'package:finora/features/goals/view/goal_detail_screen.dart';
 import 'package:finora/features/goals/view/manage_goals_screen.dart';
 
-class GoalsDashboardCard extends StatelessWidget {
+class GoalsDashboardCard extends StatefulWidget {
   const GoalsDashboardCard({super.key});
+
+  @override
+  State<GoalsDashboardCard> createState() => _GoalsDashboardCardState();
+}
+
+class _GoalsDashboardCardState extends State<GoalsDashboardCard> {
+  bool _isExpanded = false;
+  static const int _collapsedLimit = 2;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +37,10 @@ class GoalsDashboardCard extends StatelessWidget {
         }
 
         final active = state.activeGoals;
+        final hasMore = active.length > _collapsedLimit;
+        final displayGoals = (hasMore && !_isExpanded)
+            ? active.take(_collapsedLimit).toList()
+            : active;
 
         return Material(
           color: isDark ? MColors.cardDark : MColors.cardLight,
@@ -133,7 +146,7 @@ class GoalsDashboardCard extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: MSizes.sm + 2),
-                    ...active.take(2).map((goal) {
+                    ...displayGoals.map((goal) {
                       final accent = Color(goal.color);
                       final pct = (goal.progress * 100).round();
                       return Padding(
@@ -221,6 +234,41 @@ class GoalsDashboardCard extends StatelessWidget {
                         ),
                       );
                     }),
+                    if (hasMore)
+                      GestureDetector(
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          setState(() => _isExpanded = !_isExpanded);
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                _isExpanded
+                                    ? 'Show less'
+                                    : 'Show ${active.length - _collapsedLimit} more',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(
+                                      color: MColors.primary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              ),
+                              const SizedBox(width: 4),
+                              Icon(
+                                _isExpanded
+                                    ? Icons.keyboard_arrow_up_rounded
+                                    : Icons.keyboard_arrow_down_rounded,
+                                size: 18,
+                                color: MColors.primary,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                   ],
                 ],
               ),

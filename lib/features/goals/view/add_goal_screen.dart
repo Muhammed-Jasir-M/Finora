@@ -273,7 +273,7 @@ class _AddGoalScreenState extends State<AddGoalScreen> {
           padding: const EdgeInsets.all(MSizes.defaultSpace),
           children: [
             GoalCard(goal: previewGoal),
-            const SizedBox(height: MSizes.lg),
+            const SizedBox(height: MSizes.md),
             MTextFormField(
               controller: _titleController,
               label: 'Goal Name',
@@ -287,7 +287,7 @@ class _AddGoalScreenState extends State<AddGoalScreen> {
                 return null;
               },
             ),
-            const SizedBox(height: MSizes.md),
+            const SizedBox(height: MSizes.sm + 4),
             MTextFormField(
               controller: _targetAmountController,
               label: 'Target Amount ($symbol)',
@@ -304,7 +304,7 @@ class _AddGoalScreenState extends State<AddGoalScreen> {
                 return null;
               },
             ),
-            const SizedBox(height: MSizes.md),
+            const SizedBox(height: MSizes.sm + 4),
             Material(
               color: surfaceColor,
               shape: RoundedRectangleBorder(
@@ -335,7 +335,7 @@ class _AddGoalScreenState extends State<AddGoalScreen> {
                   return const SizedBox.shrink();
                 }
                 return Padding(
-                  padding: const EdgeInsets.only(top: MSizes.md),
+                  padding: const EdgeInsets.only(top: MSizes.sm + 4),
                   child: MTextFormField(
                     controller: _accountController,
                     label: 'Preferred Account',

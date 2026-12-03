@@ -9,6 +9,7 @@ import 'package:finora/data/models/enum/enum.dart';
 import 'package:finora/data/models/transaction/transaction_model.dart';
 import 'package:finora/features/stats/utils/stats_helpers.dart';
 import 'package:finora/features/stats/widgets/category_breakdown_section.dart';
+import 'package:finora/features/stats/widgets/stats_insights_card.dart';
 import 'package:finora/features/stats/widgets/stats_summary_row.dart';
 import 'package:finora/features/stats/widgets/stats_trend_chart.dart';
 import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
@@ -173,6 +174,20 @@ class _StatsScreenState extends State<StatsScreen> {
                     totalExpense: totalExpense,
                     net: totalIncome - totalExpense,
                   ),
+                  if (expenseTransactions.isNotEmpty) ...[
+                    const SizedBox(height: MSizes.md),
+                    StatsInsightsCard(
+                      expenseTransactions: expenseTransactions,
+                      previousExpenseTransactions: prevExpenseTransactions,
+                      previousPeriodLabel: prevPeriodLabel,
+                      onCategoryTap: widget.onOpenTransactions == null
+                          ? null
+                          : (item) => _openCategoryTransactions(
+                                item,
+                                TransactionType.expense,
+                              ),
+                    ),
+                  ],
                   const SizedBox(height: MSizes.md),
                   CategoryBreakdownSection(
                     title: 'Expense by category',

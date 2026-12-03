@@ -142,7 +142,7 @@ class HubScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: MSizes.md + 4),
+          const SizedBox(height: MSizes.sm + 2),
 
           // 3. Calculators & Planners Grid
           const MSectionLabel(title: 'CALCULATORS & PLANNERS'),
@@ -181,7 +181,7 @@ class HubScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: MSizes.md + 4),
+          const SizedBox(height: MSizes.sm + 2),
 
           // 4. Preferences Grid
           const MSectionLabel(title: 'PREFERENCES & DATA'),

@@ -14,6 +14,7 @@ import 'package:finora/data/models/transaction/transaction_model.dart';
 import 'package:finora/data/repositories/account_repository.dart';
 import 'package:finora/data/repositories/goal_repository.dart';
 import 'package:finora/features/stats/utils/stats_helpers.dart';
+import 'package:finora/features/stats/widgets/stats_insights_card.dart';
 
 void main() {
   late Directory tempDir;
@@ -169,5 +170,64 @@ void main() {
     expect(afterEdit.savedAmount, 750);
     expect(afterEdit.remainingAmount, 250);
     expect(afterEdit.isCompleted, isFalse);
+  });
+
+  test('StatsInsightsCard computes category comparison and top 3 categories', () {
+    final food = CategoryModel(
+      cId: 'c_food',
+      title: 'Food',
+      iconIndex: 0,
+      color: 0xFF00B2E7,
+      type: TransactionType.expense,
+    );
+    final travel = CategoryModel(
+      cId: 'c_travel',
+      title: 'Travel',
+      iconIndex: 1,
+      color: 0xFF10B981,
+      type: TransactionType.expense,
+    );
+    final now = DateTime.now();
+    final prev = [
+      TransactionModel(
+        tId: 'p1',
+        category: food,
+        type: TransactionType.expense,
+        amount: 1000,
+        dateTime: now.subtract(const Duration(days: 32)),
+        note: '',
+      ),
+    ];
+    final curr = [
+      TransactionModel(
+        tId: 'c1',
+        category: food,
+        type: TransactionType.expense,
+        amount: 820,
+        dateTime: now,
+        note: '',
+      ),
+      TransactionModel(
+        tId: 'c2',
+        category: travel,
+        type: TransactionType.expense,
+        amount: 500,
+        dateTime: now,
+        note: '',
+      ),
+    ];
+
+    final insights = StatsInsightsCard.computeInsights(
+      expenseTransactions: curr,
+      previousExpenseTransactions: prev,
+      previousPeriodLabel: 'last month',
+    );
+    expect(
+      insights.categoryComparisonText,
+      'You spent 18% less on Food than last month.',
+    );
+    expect(insights.isCategoryPositive, isTrue);
+    expect(insights.topCategories.length, 2);
+    expect(insights.topCategories.first.title, 'Food');
   });
 }

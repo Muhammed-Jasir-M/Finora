@@ -418,7 +418,9 @@ class GoalDetailScreen extends StatelessWidget {
               ),
               const SizedBox(height: MSizes.lg),
               Text(
-                'Deposit History (${contributions.length})',
+                contributions.isEmpty
+                    ? 'Deposit History'
+                    : 'Deposit History (${contributions.length})',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -441,8 +443,22 @@ class GoalDetailScreen extends StatelessWidget {
                       padding: const EdgeInsets.only(bottom: MSizes.xs + 2),
                       child: Dismissible(
                         key: ValueKey(c.id),
-                        direction: DismissDirection.endToStart,
+                        direction: DismissDirection.horizontal,
                         background: Container(
+                          alignment: Alignment.centerLeft,
+                          padding: const EdgeInsets.only(left: MSizes.lg),
+                          decoration: BoxDecoration(
+                            color: MColors.primary.withValues(alpha: 0.9),
+                            borderRadius: BorderRadius.circular(
+                              MSizes.borderRadiusLg,
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.edit_outlined,
+                            color: Colors.white,
+                          ),
+                        ),
+                        secondaryBackground: Container(
                           alignment: Alignment.centerRight,
                           padding: const EdgeInsets.only(right: MSizes.lg),
                           decoration: BoxDecoration(
@@ -456,11 +472,21 @@ class GoalDetailScreen extends StatelessWidget {
                             color: Colors.white,
                           ),
                         ),
-                        confirmDismiss: (_) => _confirmDeleteDeposit(
-                          context,
-                          contributionId: c.id,
-                          formattedAmount: formattedAmount,
-                        ),
+                        confirmDismiss: (direction) async {
+                          if (direction == DismissDirection.startToEnd) {
+                            await AddContributionSheet.show(
+                              context,
+                              goal,
+                              existingContribution: c,
+                            );
+                            return false;
+                          }
+                          return _confirmDeleteDeposit(
+                            context,
+                            contributionId: c.id,
+                            formattedAmount: formattedAmount,
+                          );
+                        },
                         child: Material(
                           color: surfaceColor,
                           shape: RoundedRectangleBorder(
