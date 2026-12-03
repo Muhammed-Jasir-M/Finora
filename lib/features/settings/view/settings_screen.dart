@@ -15,6 +15,7 @@ import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/constants/sizes.dart';
 import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/data/models/settings/app_settings.dart';
+import 'package:finora/data/seed/default_categories.dart';
 import 'package:finora/features/budgets/bloc/budget_bloc.dart';
 import 'package:finora/features/categories/bloc/category_bloc.dart';
 import 'package:finora/features/debts/bloc/debt_bloc.dart';
@@ -612,18 +613,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await recurringBloc.repository.clearAll();
     await debtBloc.repository.clearAll();
     await settingsBloc.repository.resetToDefaults();
+    await DefaultCategoriesSeeder.seedIfEmpty(
+      categoryRepository: categoryBloc.repository,
+    );
     transactionBloc.add(LoadTransaction());
     categoryBloc.add(LoadCategories());
     budgetBloc.add(LoadBudgets());
     recurringBloc.add(LoadRecurring());
     debtBloc.add(LoadDebts());
     settingsBloc.add(LoadSettings());
-    setState(() {
-      _isEditingName = false;
-      _loadedName = null;
-    });
 
     if (!mounted) return;
+    Navigator.of(context).popUntil((route) => route.isFirst);
     MHelperFunctions.showSnackBar(
       context: context,
       title: 'Reset complete',

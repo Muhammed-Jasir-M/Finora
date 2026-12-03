@@ -292,8 +292,9 @@ class _LockScreenState extends State<LockScreen> {
         : false;
     final showBiometricButton = useBiometric && _biometricAvailable;
 
-    return Navigator(
-      onGenerateRoute: (_) => MaterialPageRoute<void>(
+    return HeroControllerScope.none(
+      child: Navigator(
+        onGenerateRoute: (_) => MaterialPageRoute<void>(
         builder: (navContext) => Material(
           color: isDark ? MColors.dark : MColors.light,
           child: SafeArea(
@@ -393,6 +394,7 @@ class _LockScreenState extends State<LockScreen> {
             ),
           ),
         ),
+      ),
       ),
     );
   }

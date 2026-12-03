@@ -95,7 +95,7 @@ class HubScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: MSizes.spaceBtwSections),
+          const SizedBox(height: MSizes.md + 4),
 
           // 2. Financial Management Grid
           const MSectionLabel(title: 'FINANCIAL MANAGEMENT'),
@@ -128,7 +128,7 @@ class HubScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: MSizes.spaceBtwSections),
+          const SizedBox(height: MSizes.md + 4),
 
           // 3. Calculators & Planners Grid
           const MSectionLabel(title: 'CALCULATORS & PLANNERS'),
@@ -167,7 +167,7 @@ class HubScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: MSizes.spaceBtwSections),
+          const SizedBox(height: MSizes.md + 4),
 
           // 4. Preferences Grid
           const MSectionLabel(title: 'PREFERENCES & DATA'),
@@ -207,8 +207,8 @@ class _LauncherGrid extends StatelessWidget {
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: crossAxisCount,
             crossAxisSpacing: MSizes.sm,
-            mainAxisSpacing: MSizes.sm,
-            childAspectRatio: 0.82,
+            mainAxisSpacing: MSizes.xs,
+            mainAxisExtent: 92,
           ),
           itemBuilder: (context, index) => items[index],
         );

@@ -7,6 +7,7 @@ import 'package:finora/core/security/lock_gate.dart';
 import 'package:finora/core/storage/receipt_storage.dart';
 import 'package:finora/core/theme/theme.dart';
 import 'package:finora/data/models/enum/enum.dart';
+import 'package:finora/data/seed/default_categories.dart';
 import 'package:finora/features/budgets/bloc/budget_bloc.dart';
 import 'package:finora/features/categories/bloc/category_bloc.dart';
 import 'package:finora/features/debts/bloc/debt_bloc.dart';
@@ -89,6 +90,9 @@ class _MyAppState extends State<MyApp> {
     await recurringBloc.repository.clearAll();
     await debtBloc.repository.clearAll();
     await settingsBloc.repository.resetToDefaults();
+    await DefaultCategoriesSeeder.seedIfEmpty(
+      categoryRepository: categoryBloc.repository,
+    );
 
     transactionBloc.add(LoadTransaction());
     categoryBloc.add(LoadCategories());

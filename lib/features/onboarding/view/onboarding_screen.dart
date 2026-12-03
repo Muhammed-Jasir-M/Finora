@@ -21,6 +21,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   final _pageController = PageController();
   final _nameController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
 
   int _pageIndex = 0;
   String _currencySymbol = CurrencyOptions.defaultSymbol;
@@ -55,6 +56,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Future<void> _complete() async {
     if (_isSubmitting) return;
+    final isValid = _formKey.currentState?.validate() ?? false;
+    if (!isValid || _nameController.text.trim().isEmpty) return;
+
     setState(() => _isSubmitting = true);
 
     context.read<SettingsBloc>().add(
@@ -138,6 +142,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           'Set monthly limits and see where your money goes with clear charts.',
                     ),
                     _SetupPage(
+                      formKey: _formKey,
                       nameController: _nameController,
                       currencySymbol: _currencySymbol,
                       onCurrencySelected: (symbol) {
@@ -289,12 +294,14 @@ class _IntroPage extends StatelessWidget {
 
 class _SetupPage extends StatelessWidget {
   const _SetupPage({
+    required this.formKey,
     required this.nameController,
     required this.currencySymbol,
     required this.onCurrencySelected,
     required this.isDark,
   });
 
+  final GlobalKey<FormState> formKey;
   final TextEditingController nameController;
   final String currencySymbol;
   final ValueChanged<String> onCurrencySelected;
@@ -311,27 +318,38 @@ class _SetupPage extends StatelessWidget {
         MSizes.lg,
         MSizes.md,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Make it yours',
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w700,
+      child: Form(
+        key: formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Make it yours',
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
             ),
-          ),
-          const SizedBox(height: MSizes.sm),
-          Text(
-            'Choose how we greet you and which currency to show. You can change these anytime in Settings.',
-            style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
-          ),
-          const SizedBox(height: MSizes.xl),
-          MTextFormField(
-            controller: nameController,
-            label: 'Your name',
-            hintText: 'Optional',
-            prefixIcon: CupertinoIcons.person,
-          ),
+            const SizedBox(height: MSizes.sm),
+            Text(
+              'Enter your name and choose your preferred currency. You can update these anytime in Settings.',
+              style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
+            ),
+            const SizedBox(height: MSizes.xl),
+            MTextFormField(
+              controller: nameController,
+              label: 'Your name',
+              isRequired: true,
+              hintText: 'Enter your name',
+              prefixIcon: CupertinoIcons.person,
+              textCapitalization: TextCapitalization.words,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Please enter your name';
+                }
+                return null;
+              },
+            ),
           const SizedBox(height: MSizes.lg),
           Text(
             'Currency',
@@ -367,6 +385,7 @@ class _SetupPage extends StatelessWidget {
             }).toList(),
           ),
         ],
+      ),
       ),
     );
   }
