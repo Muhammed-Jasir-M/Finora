@@ -33,10 +33,21 @@ jobs:
       - name: Install Dependencies
         run: flutter pub get
 
+      - name: Analyze & Run Tests
+        run: |
+          flutter analyze
+          flutter test
+
+      - name: Configure Release Keystore (if secrets provided)
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEY_PROPERTIES != '' }}
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > android/app/release.jks
+          printf "%s\n" "${{ secrets.ANDROID_KEY_PROPERTIES }}" > android/key.properties
+
       - name: Build Universal & Split Release APKs
         run: |
-          flutter build apk --release
-          flutter build apk --release --split-per-abi
+          flutter build apk --release --obfuscate --split-debug-info=build/app/outputs/symbols
+          flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/app/outputs/symbols
 
       - name: Rename APKs
         run: |

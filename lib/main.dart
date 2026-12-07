@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -109,14 +111,15 @@ Future<void> _bootstrapApp() async {
     );
     final initialSettings = settingsRepository.getSettingsSync();
 
-    try {
-      await GoogleFonts.pendingFonts([
+    unawaited(
+      GoogleFonts.pendingFonts([
         GoogleFonts.poppins(),
         GoogleFonts.lato(),
-      ]);
-    } catch (e) {
-      debugPrint('Failed to pre-cache Google Fonts: $e');
-    }
+      ]).catchError((Object e) {
+        debugPrint('Failed to pre-cache Google Fonts: $e');
+        return <void>[];
+      }),
+    );
 
     await DefaultCategoriesSeeder.seedIfEmpty(
       categoryRepository: categoryRepository,
