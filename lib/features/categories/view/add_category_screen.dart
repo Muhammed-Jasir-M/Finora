@@ -39,6 +39,7 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
   bool _linkedTransactionsChecked = false;
 
   final titleController = TextEditingController();
+  final ScrollController _iconGridController = ScrollController();
 
   TextStyle? _sectionLabelStyle(BuildContext context) {
     return Theme.of(context).textTheme.titleSmall?.copyWith(
@@ -50,6 +51,7 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
   @override
   void dispose() {
     titleController.dispose();
+    _iconGridController.dispose();
     super.dispose();
   }
 
@@ -96,58 +98,61 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
         Color tempColor = selectedColor;
         return StatefulBuilder(
           builder: (ctx, setSheetState) {
-            return Container(
-              decoration: BoxDecoration(
-                color: sheetBg,
+            return Material(
+              color: sheetBg,
+              shape: RoundedRectangleBorder(
                 borderRadius:
                     const BorderRadius.vertical(top: Radius.circular(16)),
-                border: Border.all(
+                side: BorderSide(
                   color: isDark ? MColors.darkBorder : MColors.lightBorder,
                   width: 1.0,
                 ),
               ),
-              padding: EdgeInsets.fromLTRB(
-                20,
-                12,
-                20,
-                MediaQuery.of(ctx).viewInsets.bottom + 24,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 38,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: handleColor,
-                      borderRadius: BorderRadius.circular(2),
+              clipBehavior: Clip.antiAlias,
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  12,
+                  20,
+                  MediaQuery.of(ctx).viewInsets.bottom + 24,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 38,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: handleColor,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Custom Color',
-                    style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                  ),
-                  const SizedBox(height: 16),
-                  ColorPicker(
-                    pickerColor: tempColor,
-                    onColorChanged: (value) {
-                      setSheetState(() => tempColor = value);
-                      setState(() => selectedColor = value);
-                    },
-                    enableAlpha: false,
-                    displayThumbColor: true,
-                    paletteType: PaletteType.hsvWithHue,
-                  ),
-                  const SizedBox(height: 20),
-                  MButton(
-                    btnTitle: 'Select Color',
-                    width: double.infinity,
-                    onTap: () => Navigator.pop(ctx),
-                  ),
-                ],
+                    const SizedBox(height: 16),
+                    Text(
+                      'Custom Color',
+                      style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                    const SizedBox(height: 16),
+                    ColorPicker(
+                      pickerColor: tempColor,
+                      onColorChanged: (value) {
+                        setSheetState(() => tempColor = value);
+                        setState(() => selectedColor = value);
+                      },
+                      enableAlpha: false,
+                      displayThumbColor: true,
+                      paletteType: PaletteType.hsvWithHue,
+                    ),
+                    const SizedBox(height: 20),
+                    MButton(
+                      btnTitle: 'Select Color',
+                      width: double.infinity,
+                      onTap: () => Navigator.pop(ctx),
+                    ),
+                  ],
+                ),
               ),
             );
           },
@@ -349,8 +354,10 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
                 ),
                 padding: const EdgeInsets.all(MSizes.sm),
                 child: Scrollbar(
+                  controller: _iconGridController,
                   thumbVisibility: true,
                   child: GridView.builder(
+                    controller: _iconGridController,
                     physics: const AlwaysScrollableScrollPhysics(),
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
