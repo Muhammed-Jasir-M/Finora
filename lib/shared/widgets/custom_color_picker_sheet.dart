@@ -42,6 +42,7 @@ Future<void> showCustomColorPickerSheet({
                     const MSheetHeader(
                       icon: Icons.palette_outlined,
                       title: 'Custom Color',
+                      subtitle: 'Pick a custom accent color',
                     ),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(

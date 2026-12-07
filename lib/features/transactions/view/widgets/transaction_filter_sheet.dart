@@ -135,7 +135,6 @@ class _TransactionFiltersSortSheetState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               MSheetHeader(
-                icon: Icons.tune_rounded,
                 title: 'Filter & sort',
                 trailing: widget.onClear != null
                     ? TextButton.icon(

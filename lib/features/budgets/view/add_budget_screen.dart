@@ -179,7 +179,7 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
       selectedCategory: _selectedCategory,
       filterType: TransactionType.expense,
       allowAllOption: false,
-      showAddButton: false,
+      showAddButton: true,
       showTypeBadge: false,
       title: 'Budget category',
     );
@@ -262,9 +262,9 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
             MSheetHeader(
               icon: Icons.pie_chart_outline_rounded,
               title: widget.isEditing ? 'Edit Budget' : 'Add Budget',
-              showDivider: false,
+              subtitle: 'Set a monthly spending limit',
             ),
-            const SizedBox(height: MSizes.lg),
+            const SizedBox(height: MSizes.md),
           ],
           Text('Budget for *', style: _sectionLabelStyle(context)),
           const SizedBox(height: MSizes.sm),

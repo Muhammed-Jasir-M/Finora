@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/constants/sizes.dart';
 import 'package:finora/core/currency/currency_scope.dart';
 import 'package:finora/core/utils/money_format.dart';
@@ -194,9 +193,7 @@ class _AddContributionSheetState extends State<AddContributionSheet> {
                   : 'Deposit to ${widget.goal.title}',
               subtitle: (!_isEditing && widget.goal.remainingAmount > 0)
                   ? '${MoneyFormat.amount(widget.goal.remainingAmount, symbol)} remaining to reach target'
-                  : null,
-              accentColor: MColors.incomeGreen,
-              showDivider: false,
+                  : 'Record savings progress toward your goal',
             ),
             const SizedBox(height: MSizes.sm),
             MTextFormField(

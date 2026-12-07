@@ -114,10 +114,20 @@ class AccountDetailScreen extends StatelessWidget {
                       icon: Icons.star_outline_rounded,
                       btnTitle: 'Set as Default Account',
                       width: double.infinity,
-                      onTap: () {
-                        context
-                            .read<AccountBloc>()
-                            .add(SetDefaultAccount(account.id));
+                      onTap: () async {
+                        final confirmed = await MConfirmDialog.show(
+                          context: context,
+                          title: 'Set Default Account',
+                          message:
+                              'Make "${account.name}" your default account? New transactions and unlinked entries will default to this account.',
+                          confirmLabel: 'Set Default',
+                          icon: Icons.star_outline_rounded,
+                        );
+                        if (confirmed && context.mounted) {
+                          context
+                              .read<AccountBloc>()
+                              .add(SetDefaultAccount(account.id));
+                        }
                       },
                     ),
                   ],

@@ -55,7 +55,6 @@ Future<ClearDataSelection?> showClearDataOptionsSheet(
                     subtitle:
                         'Select the specific areas of data you wish to delete',
                     accentColor: MColors.expenseRed,
-                    showDivider: false,
                   ),
                   const SizedBox(height: MSizes.md),
                   CheckboxListTile(
@@ -221,7 +220,6 @@ Future<int?> showAutoLockTimeoutSheet(
                 title: 'Auto-lock delay',
                 subtitle:
                     'Choose when the app should require PIN/biometrics after leaving',
-                showDivider: false,
               ),
               const SizedBox(height: MSizes.md),
               ...options.map((opt) {
@@ -305,7 +303,6 @@ Future<String?> showExportBackupOptionsSheet(BuildContext context) {
                 title: 'Export Backup',
                 subtitle: 'Choose the backup format for your data',
                 accentColor: MColors.incomeGreen,
-                showDivider: false,
               ),
               const SizedBox(height: MSizes.md),
               ListTile(
@@ -399,7 +396,6 @@ Future<MonthlyReportFormat?> showMonthlyReportFormatSheet(
                 icon: Icons.summarize_outlined,
                 title: 'Export $monthTitle Report',
                 subtitle: 'Choose the format for your monthly export',
-                showDivider: false,
               ),
               const SizedBox(height: MSizes.md),
               ListTile(

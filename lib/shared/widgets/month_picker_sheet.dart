@@ -111,7 +111,6 @@ class _MonthPickerSheetState extends State<_MonthPickerSheet> {
                 icon: Icons.calendar_month_outlined,
                 title: 'Monthly report',
                 subtitle: 'Select the month to export',
-                showDivider: false,
               ),
               const SizedBox(height: MSizes.lg),
               Container(

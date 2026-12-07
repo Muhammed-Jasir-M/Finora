@@ -161,7 +161,6 @@ class _LockScreenState extends State<LockScreen> {
                   title: 'Forgot PIN?',
                   subtitle:
                       'Finora stores all data offline on your device with no cloud PIN recovery.',
-                  showDivider: false,
                 ),
                 const SizedBox(height: MSizes.md),
                 if (canUseBiometrics) ...[

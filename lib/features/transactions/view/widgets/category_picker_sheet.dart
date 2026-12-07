@@ -47,9 +47,11 @@ Future<Object?> showCategoryPickerSheet({
               ),
               children: [
                 MSheetHeader(
-                  icon: Icons.category_outlined,
+                  icon: (showTypeBadge && filterType != null)
+                      ? null
+                      : Icons.category_outlined,
                   title: title,
-                  showDivider: false,
+                  subtitle: 'Pick a category or create a new one',
                   trailing: (showTypeBadge && filterType != null)
                       ? Container(
                           padding: const EdgeInsets.symmetric(

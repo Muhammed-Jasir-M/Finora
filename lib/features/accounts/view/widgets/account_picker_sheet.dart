@@ -56,6 +56,7 @@ Future<Object?> showAccountPickerSheet({
               MSheetHeader(
                 icon: Icons.account_balance_wallet_outlined,
                 title: title,
+                subtitle: 'Choose an account for this entry',
               ),
               Flexible(
                 child: ListView(

@@ -115,7 +115,6 @@ class _RecordSettlementSheetState extends State<RecordSettlementSheet> {
                 subtitle: isLent
                     ? 'Payment received from ${widget.debt.personName}'
                     : 'Payment made to ${widget.debt.personName}',
-                showDivider: false,
               ),
               const SizedBox(height: MSizes.md),
               // Remaining info pill

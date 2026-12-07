@@ -373,7 +373,6 @@ class _PinEntrySheetState extends State<PinEntrySheet> {
                 icon: Icons.lock_outline_rounded,
                 title: _title,
                 subtitle: _subtitle,
-                showDivider: false,
               ),
               const SizedBox(height: MSizes.lg),
               PinDots(

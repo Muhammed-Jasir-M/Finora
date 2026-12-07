@@ -4,11 +4,11 @@ import 'package:finora/core/constants/sizes.dart';
 import 'package:finora/core/utils/helper_functions.dart';
 
 /// Unified top header for modal bottom sheets:
-/// centered drag handle + tinted icon badge + title (no close X button).
+/// centered drag handle + optional tinted icon badge + title + optional subtitle + horizontal divider.
 class MSheetHeader extends StatelessWidget {
   const MSheetHeader({
     super.key,
-    required this.icon,
+    this.icon,
     required this.title,
     this.subtitle,
     this.accentColor,
@@ -16,7 +16,7 @@ class MSheetHeader extends StatelessWidget {
     this.showDivider = true,
   });
 
-  final IconData icon;
+  final IconData? icon;
   final String title;
   final String? subtitle;
   final Color? accentColor;
@@ -53,16 +53,18 @@ class MSheetHeader extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(10),
+              if (icon != null) ...[
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(icon, color: accent, size: 20),
                 ),
-                child: Icon(icon, color: accent, size: 20),
-              ),
-              const SizedBox(width: MSizes.sm + 4),
+                const SizedBox(width: MSizes.sm + 4),
+              ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,14 +78,14 @@ class MSheetHeader extends StatelessWidget {
                           ),
                     ),
                     if (subtitle != null && subtitle!.isNotEmpty) ...[
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 3),
                       Text(
                         subtitle!,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               color: inkSecondary,
-                              fontSize: 12,
+                              fontSize: 12.5,
                             ),
                       ),
                     ],
