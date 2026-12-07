@@ -13,7 +13,6 @@ import 'package:finora/core/utils/transaction_filters.dart';
 import 'package:finora/features/transactions/view/widgets/category_picker_sheet.dart';
 import 'package:finora/features/transactions/view/widgets/transaction_filter_chips.dart';
 import 'package:finora/shared/widgets/period_filter_section.dart';
-import 'package:finora/shared/widgets/sheet_header.dart';
 import 'package:finora/shared/widgets/text_form_field.dart';
 
 class TransactionFiltersSortSheet extends StatefulWidget {
@@ -134,17 +133,28 @@ class _TransactionFiltersSortSheetState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              MSheetHeader(
-                title: 'Filter & sort',
-                trailing: widget.onClear != null
-                    ? TextButton.icon(
-                        onPressed: widget.onClear,
-                        icon: const Icon(Icons.restart_alt_rounded, size: 18),
-                        label: const Text('Reset all'),
-                      )
-                    : null,
+              const SizedBox(height: 6),
+              Center(
+                child: Container(
+                  width: 38,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: MColors.outline.withValues(alpha: 0.4),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
               ),
-              const SizedBox(height: MSizes.md),
+              if (widget.onClear != null)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: widget.onClear,
+                    icon: const Icon(Icons.restart_alt_rounded, size: 18),
+                    label: const Text('Reset all'),
+                  ),
+                )
+              else
+                const SizedBox(height: MSizes.md),
               Text('Type', style: sectionTitleStyle),
               const SizedBox(height: MSizes.sm),
               Row(
