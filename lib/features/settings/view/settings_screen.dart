@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:finora/core/constants/app_branding.dart';
+import 'package:finora/core/notifications/notification_service.dart';
 import 'package:finora/core/update/app_update_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:finora/core/backup/backup_service.dart';
@@ -55,6 +56,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _isCheckingUpdate = false;
   AppUpdateInfo? _lastUpdateInfo;
   bool? _biometricAvailable;
+  ReminderSettings _reminderSettings = ReminderSettingsStorage.read();
 
   @override
   void dispose() {
@@ -201,6 +203,54 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return MonthlyReportService(
       transactionRepository: context.read<TransactionBloc>().repository,
     );
+  }
+
+  Future<void> _updateReminders(ReminderSettings next) async {
+    setState(() => _reminderSettings = next);
+    await ReminderSettingsStorage.save(next);
+    if (next.billDebtRemindersEnabled ||
+        next.backupReminderFrequency != BackupReminderFrequency.off) {
+      await NotificationService.instance.requestPermissionIfNeeded();
+    }
+    if (!mounted) return;
+    final recurring = context.read<RecurringBloc>().repository.getAll();
+    final debts = context.read<DebtBloc>().repository.getAll();
+    await NotificationService.instance.rescheduleAll(
+      recurring: recurring,
+      debts: debts,
+      settings: next,
+    );
+  }
+
+  Future<void> _saveBackupToFolder() async {
+    setState(() => _isBackupBusy = true);
+    try {
+      final bytes = await _backupService().buildZipBytes();
+      final timestamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
+      final savedPath = await FilePicker.saveFile(
+        dialogTitle: 'Save Finora Backup',
+        fileName: 'finora_backup_$timestamp.zip',
+        bytes: Uint8List.fromList(bytes),
+      );
+      if (savedPath == null || !mounted) return;
+      await ReminderSettingsStorage.markBackupExported();
+      if (!mounted) return;
+      setState(() => _reminderSettings = ReminderSettingsStorage.read());
+      MHelperFunctions.showSuccessSnackBar(
+        context,
+        title: 'Backup saved',
+        message: 'Backup saved to your chosen phone folder.',
+      );
+    } on BackupException catch (e) {
+      if (!mounted) return;
+      MHelperFunctions.showErrorSnackBar(
+        context,
+        title: 'Save failed',
+        message: e.message,
+      );
+    } finally {
+      if (mounted) setState(() => _isBackupBusy = false);
+    }
   }
 
   Future<void> _checkForUpdates() async {
@@ -498,7 +548,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     setState(() => _isBackupBusy = true);
     try {
       await _backupService().exportAndShare();
+      await ReminderSettingsStorage.markBackupExported();
       if (!mounted) return;
+      setState(() => _reminderSettings = ReminderSettingsStorage.read());
       MHelperFunctions.showSnackBar(
         context: context,
         title: 'Backup ready',
@@ -533,7 +585,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     setState(() => _isBackupBusy = true);
     try {
       await _backupService().exportJsonAndShare();
+      await ReminderSettingsStorage.markBackupExported();
       if (!mounted) return;
+      setState(() => _reminderSettings = ReminderSettingsStorage.read());
       MHelperFunctions.showSnackBar(
         context: context,
         title: 'JSON backup ready',
@@ -1017,6 +1071,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     SettingsDivider(isDark: isDark),
                     SettingsTile(
+                      icon: Icons.save_alt_rounded,
+                      title: 'Save backup to phone folder',
+                      iconColor: MColors.incomeGreen,
+                      subtitle:
+                          'Save a .zip backup directly to Downloads or any folder',
+                      onTap: _isBackupBusy ? null : _saveBackupToFolder,
+                    ),
+                    SettingsDivider(isDark: isDark),
+                    SettingsTile(
                       icon: Icons.restore_outlined,
                       title: 'Restore backup',
                       iconColor: MColors.incomeGreen,
@@ -1084,6 +1147,99 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       subtitle: 'Delete everything and restore app defaults',
                       onTap: _resetAllData,
                       destructive: true,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: MSizes.md),
+              SettingsSectionCard(
+                isDark: isDark,
+                title: 'Reminders',
+                child: Column(
+                  children: [
+                    if (_reminderSettings.isBackupDue) ...[
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: MColors.primary.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: MColors.primary.withValues(alpha: 0.25),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.backup_outlined,
+                              size: 18,
+                              color: MColors.primary,
+                            ),
+                            const SizedBox(width: 8),
+                            const Expanded(
+                              child: Text(
+                                'Backup reminder: export a .zip backup to protect your data.',
+                                style: TextStyle(fontSize: 12),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: _saveBackupToFolder,
+                              child: const Text('Save Now'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                    SettingsSwitchTile(
+                      icon: Icons.notifications_active_outlined,
+                      title: 'Bill & debt due reminders',
+                      iconColor: MColors.primary,
+                      subtitle:
+                          'Offline 9:00 AM alerts before bills & debts are due',
+                      value: _reminderSettings.billDebtRemindersEnabled,
+                      onChanged: (val) => _updateReminders(
+                        _reminderSettings.copyWith(
+                          billDebtRemindersEnabled: val,
+                        ),
+                      ),
+                    ),
+                    if (_reminderSettings.billDebtRemindersEnabled) ...[
+                      SettingsDivider(isDark: isDark),
+                      SettingsTile(
+                        icon: Icons.schedule_outlined,
+                        title: 'Remind me before due date',
+                        iconColor: MColors.primary,
+                        subtitle:
+                            '${_reminderSettings.reminderDaysBefore} ${_reminderSettings.reminderDaysBefore == 1 ? 'day' : 'days'} before',
+                        onTap: () {
+                          final nextDays =
+                              _reminderSettings.reminderDaysBefore == 1 ? 2 : 1;
+                          _updateReminders(
+                            _reminderSettings.copyWith(
+                              reminderDaysBefore: nextDays,
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                    SettingsDivider(isDark: isDark),
+                    SettingsTile(
+                      icon: Icons.event_repeat_outlined,
+                      title: 'Backup reminder schedule',
+                      iconColor: MColors.incomeGreen,
+                      subtitle: _reminderSettings.backupReminderFrequency.label,
+                      onTap: () {
+                        final values = BackupReminderFrequency.values;
+                        final nextIndex = (_reminderSettings
+                                    .backupReminderFrequency.index +
+                                1) %
+                            values.length;
+                        _updateReminders(
+                          _reminderSettings.copyWith(
+                            backupReminderFrequency: values[nextIndex],
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),

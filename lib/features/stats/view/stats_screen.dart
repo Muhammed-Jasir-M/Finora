@@ -12,6 +12,7 @@ import 'package:finora/features/stats/widgets/category_breakdown_section.dart';
 import 'package:finora/features/stats/widgets/stats_insights_card.dart';
 import 'package:finora/features/stats/widgets/stats_summary_row.dart';
 import 'package:finora/features/stats/widgets/stats_trend_chart.dart';
+import 'package:finora/features/stats/widgets/year_in_review_card.dart';
 import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
 import 'package:finora/core/utils/transaction_filters.dart';
 import 'package:finora/shared/widgets/appbar.dart';
@@ -188,6 +189,11 @@ class _StatsScreenState extends State<StatsScreen> {
                               ),
                     ),
                   ],
+                  const SizedBox(height: MSizes.md),
+                  YearInReviewCard(
+                    transactions: transactions,
+                    periodFilters: _periodFilters,
+                  ),
                   const SizedBox(height: MSizes.md),
                   CategoryBreakdownSection(
                     title: 'Expense by category',

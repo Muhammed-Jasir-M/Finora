@@ -3,9 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:finora/core/constants/app_branding.dart';
 import 'package:finora/core/currency/currency_scope.dart';
+import 'package:finora/core/notifications/notification_service.dart';
 import 'package:finora/core/security/lock_gate.dart';
 import 'package:finora/core/storage/receipt_storage.dart';
 import 'package:finora/core/theme/theme.dart';
+import 'package:finora/core/widget/home_widget_bridge.dart';
 import 'package:finora/data/models/enum/enum.dart';
 import 'package:finora/data/seed/default_accounts.dart';
 import 'package:finora/data/seed/default_categories.dart';
@@ -67,6 +69,8 @@ class _MyAppState extends State<MyApp> {
       type = TransactionType.expense;
     } else if (action == 'add_income') {
       type = TransactionType.income;
+    } else if (action == 'add_transfer') {
+      type = TransactionType.transfer;
     }
 
     if (type != null) {
@@ -114,14 +118,66 @@ class _MyAppState extends State<MyApp> {
     settingsBloc.add(LoadSettings());
   }
 
+  void _syncWidgetAndReminders(BuildContext context) {
+    final txState = context.read<TransactionBloc>().state;
+    final accState = context.read<AccountBloc>().state;
+    final settingsState = context.read<SettingsBloc>().state;
+    if (txState is TransactionLoaded &&
+        accState is AccountLoaded &&
+        settingsState is SettingsLoaded) {
+      HomeWidgetBridge.sync(
+        transactions: txState.transactions,
+        accounts: accState.accounts,
+        balances: accState.balances,
+        currencySymbol: settingsState.settings.currencySymbol,
+      );
+    }
+
+    final recState = context.read<RecurringBloc>().state;
+    final debtState = context.read<DebtBloc>().state;
+    if (recState is RecurringLoaded && debtState is DebtLoaded) {
+      NotificationService.instance.rescheduleAll(
+        recurring: recState.items,
+        debts: debtState.debts,
+        settings: ReminderSettingsStorage.read(),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return BlocListener<TransactionBloc, TransactionState>(
-      listener: (context, txState) {
-        if (txState is TransactionLoaded) {
-          context.read<AccountBloc>().add(LoadAccounts());
-        }
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<TransactionBloc, TransactionState>(
+          listener: (context, txState) {
+            if (txState is TransactionLoaded) {
+              context.read<AccountBloc>().add(LoadAccounts());
+              _syncWidgetAndReminders(context);
+            }
+          },
+        ),
+        BlocListener<AccountBloc, AccountState>(
+          listener: (context, accState) {
+            if (accState is AccountLoaded) {
+              _syncWidgetAndReminders(context);
+            }
+          },
+        ),
+        BlocListener<RecurringBloc, RecurringState>(
+          listener: (context, recState) {
+            if (recState is RecurringLoaded) {
+              _syncWidgetAndReminders(context);
+            }
+          },
+        ),
+        BlocListener<DebtBloc, DebtState>(
+          listener: (context, debtState) {
+            if (debtState is DebtLoaded) {
+              _syncWidgetAndReminders(context);
+            }
+          },
+        ),
+      ],
       child: BlocBuilder<SettingsBloc, SettingsState>(
         builder: (context, state) {
           final settings = state is SettingsLoaded ? state.settings : null;

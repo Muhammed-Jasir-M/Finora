@@ -1,5 +1,6 @@
 package com.finora.app
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import io.flutter.embedding.android.FlutterFragmentActivity
@@ -8,6 +9,7 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity: FlutterFragmentActivity() {
     private val CHANNEL = "com.finora.app/shortcuts"
+    private val WIDGET_CHANNEL = "com.finora.app/widget"
     private var initialShortcut: String? = null
     private var channel: MethodChannel? = null
 
@@ -44,5 +46,29 @@ class MainActivity: FlutterFragmentActivity() {
                 }
             }
         }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, WIDGET_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                if (call.method == "updateWidget") {
+                    val todaySpend = call.argument<String>("todaySpend") ?: "Today: --"
+                    val accountsSummary =
+                        call.argument<String>("accountsSummary") ?: ""
+                    val prefs = getSharedPreferences(
+                        FinoraWidgetProvider.PREFS_NAME,
+                        Context.MODE_PRIVATE
+                    )
+                    prefs.edit()
+                        .putString(FinoraWidgetProvider.KEY_TODAY_SPEND, todaySpend)
+                        .putString(
+                            FinoraWidgetProvider.KEY_ACCOUNTS_SUMMARY,
+                            accountsSummary
+                        )
+                        .apply()
+                    FinoraWidgetProvider.updateAllWidgets(applicationContext)
+                    result.success(true)
+                } else {
+                    result.notImplemented()
+                }
+            }
     }
 }

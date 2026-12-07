@@ -78,7 +78,7 @@ class BackupService {
   final GoalRepository _goalRepository;
   final ReceiptStorage _receiptStorage;
 
-  Future<void> exportAndShare() async {
+  Future<List<int>> buildZipBytes() async {
     final transactions = await _transactionRepository.getAll();
     final categories = await _categoryRepository.getAll();
     final budgets = await _budgetRepository.getAll();
@@ -144,7 +144,11 @@ class BackupService {
     if (zipBytes.isEmpty) {
       throw BackupException('Could not create backup archive');
     }
+    return zipBytes;
+  }
 
+  Future<void> exportAndShare() async {
+    final zipBytes = await buildZipBytes();
     final tempDir = await getTemporaryDirectory();
     final timestamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
     final file = File(

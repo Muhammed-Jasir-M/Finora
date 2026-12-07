@@ -142,7 +142,7 @@ class HubScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: MSizes.sm + 2),
+          const SizedBox(height: MSizes.sm),
 
           // 3. Calculators & Planners Grid
           const MSectionLabel(title: 'CALCULATORS & PLANNERS'),
@@ -181,7 +181,7 @@ class HubScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: MSizes.sm + 2),
+          const SizedBox(height: MSizes.sm),
 
           // 4. Preferences Grid
           const MSectionLabel(title: 'PREFERENCES & DATA'),
@@ -215,6 +215,7 @@ class _LauncherGrid extends StatelessWidget {
         final crossAxisCount = width >= 560 ? 6 : (width < 290 ? 3 : 4);
 
         return GridView.builder(
+          padding: EdgeInsets.zero,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: items.length,

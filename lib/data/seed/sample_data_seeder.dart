@@ -484,6 +484,44 @@ class SampleDataSeeder {
           amount: 12.00,
           daysAgo: 3,
           note: 'Mobile game purchase'),
+
+      // Earlier months in the year for Year-in-Review & Trends
+      _TxItem(
+          type: TransactionType.income,
+          categoryId: 'cat_salary',
+          amount: 45000.00,
+          daysAgo: 40,
+          note: 'Previous month salary'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_rent',
+          amount: 12000.00,
+          daysAgo: 42,
+          note: 'Monthly house rent'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_food',
+          amount: 4200.00,
+          daysAgo: 45,
+          note: 'Dining & snacks'),
+      _TxItem(
+          type: TransactionType.income,
+          categoryId: 'cat_salary',
+          amount: 45000.00,
+          daysAgo: 70,
+          note: 'Earlier month salary'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_shopping',
+          amount: 18500.00,
+          daysAgo: 75,
+          note: 'Festival & electronics shopping'),
+      _TxItem(
+          type: TransactionType.expense,
+          categoryId: 'cat_travel',
+          amount: 6500.00,
+          daysAgo: 80,
+          note: 'Weekend train & hotel'),
     ];
 
     int idCounter = 1;
