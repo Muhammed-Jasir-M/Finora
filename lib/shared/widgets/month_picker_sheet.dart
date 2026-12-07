@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/constants/sizes.dart';
 import 'package:finora/core/utils/helper_functions.dart';
+import 'package:finora/shared/widgets/sheet_header.dart';
 
 Future<DateTime?> showMonthPickerSheet({
   required BuildContext context,
@@ -106,44 +107,11 @@ class _MonthPickerSheetState extends State<_MonthPickerSheet> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: MSizes.md),
-                decoration: BoxDecoration(
-                  color: MColors.outline.withValues(alpha: 0.45),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Monthly report',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Select the month to export',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.textTheme.bodySmall?.color
-                                ?.withValues(alpha: 0.7),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    tooltip: 'Close',
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-                ],
+              const MSheetHeader(
+                icon: Icons.calendar_month_outlined,
+                title: 'Monthly report',
+                subtitle: 'Select the month to export',
+                showDivider: false,
               ),
               const SizedBox(height: MSizes.lg),
               Container(

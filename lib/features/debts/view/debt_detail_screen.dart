@@ -479,6 +479,7 @@ class DebtDetailScreen extends StatelessWidget {
                 const SizedBox(height: MSizes.spaceBtwSections),
                 if (!isSettled)
                   MButton(
+                    icon: Icons.payments_outlined,
                     btnTitle: 'Record Payment',
                     width: double.infinity,
                     height: 50,

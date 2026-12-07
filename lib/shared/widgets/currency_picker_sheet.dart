@@ -4,6 +4,7 @@ import 'package:finora/core/constants/currencies.dart';
 import 'package:finora/core/constants/sizes.dart';
 import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/core/utils/money_format.dart';
+import 'package:finora/shared/widgets/sheet_header.dart';
 
 Future<String?> showCurrencyPickerSheet({
   required BuildContext context,
@@ -45,51 +46,18 @@ class _CurrencyPickerSheet extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(height: MSizes.sm),
-            Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: border,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 MSizes.md,
                 MSizes.sm,
-                MSizes.sm,
+                MSizes.md,
                 MSizes.xs,
               ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Select Currency',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Choose your preferred display currency',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.textTheme.bodySmall?.color
-                                ?.withValues(alpha: 0.7),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded),
-                    tooltip: 'Close',
-                  ),
-                ],
+              child: const MSheetHeader(
+                icon: Icons.currency_exchange_rounded,
+                title: 'Select Currency',
+                subtitle: 'Choose your preferred display currency',
+                showDivider: false,
               ),
             ),
             const Divider(height: 1),

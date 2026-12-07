@@ -324,6 +324,9 @@ class _AddDebtScreenState extends State<AddDebtScreen> {
               ],
               const SizedBox(height: MSizes.spaceBtwSections),
               MButton(
+                icon: widget.isEditing
+                    ? Icons.check_circle_outline
+                    : Icons.add_circle_outline,
                 btnTitle: _isSubmitting
                     ? 'Saving...'
                     : (widget.isEditing ? 'Save Changes' : 'Create Debt'),

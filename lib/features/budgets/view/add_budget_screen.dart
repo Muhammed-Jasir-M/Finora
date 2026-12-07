@@ -16,6 +16,7 @@ import 'package:finora/features/transactions/view/widgets/category_picker_sheet.
 import 'package:finora/shared/widgets/appbar.dart';
 import 'package:finora/shared/widgets/button.dart';
 import 'package:finora/shared/widgets/math_operator_bar.dart';
+import 'package:finora/shared/widgets/sheet_header.dart';
 import 'package:finora/shared/widgets/text_form_field.dart';
 
 enum _BudgetTarget { total, category }
@@ -27,7 +28,6 @@ Future<void> showAddEditBudgetSheet(
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    showDragHandle: true,
     backgroundColor: Theme.of(context).scaffoldBackgroundColor,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -259,11 +259,10 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
         padding: const EdgeInsets.all(MSizes.defaultSpace),
         children: [
           if (widget.isBottomSheet) ...[
-            Text(
-              widget.isEditing ? 'Edit Budget' : 'Add Budget',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+            MSheetHeader(
+              icon: Icons.pie_chart_outline_rounded,
+              title: widget.isEditing ? 'Edit Budget' : 'Add Budget',
+              showDivider: false,
             ),
             const SizedBox(height: MSizes.lg),
           ],
@@ -445,6 +444,9 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
           ),
           const SizedBox(height: MSizes.xl),
           MButton(
+            icon: widget.isEditing
+                ? Icons.check_circle_outline
+                : Icons.add_circle_outline,
             btnTitle: widget.isEditing ? 'Save budget' : 'Add budget',
             width: double.infinity,
             height: 50,

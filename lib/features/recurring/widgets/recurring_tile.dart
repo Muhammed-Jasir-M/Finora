@@ -9,6 +9,7 @@ import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/core/utils/money_format.dart';
 import 'package:finora/data/models/enum/enum.dart';
 import 'package:finora/data/models/recurring/recurring_transaction_model.dart';
+import 'package:finora/shared/widgets/sheet_header.dart';
 
 class RecurringTile extends StatelessWidget {
   const RecurringTile({
@@ -65,51 +66,22 @@ class RecurringTile extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Top handle
-                Container(
-                  width: 36,
-                  height: 4,
-                  margin: const EdgeInsets.symmetric(vertical: 8),
-                  decoration: BoxDecoration(
-                    color: isDark ? Colors.white24 : Colors.black12,
-                    borderRadius: BorderRadius.circular(2),
+                MSheetHeader(
+                  icon: Icons.repeat_rounded,
+                  title: item.title,
+                  accentColor:
+                      isExpense ? MColors.expenseRed : MColors.incomeGreen,
+                  trailing: Text(
+                    '${isExpense ? '-' : '+'}${MoneyFormat.amount(item.amount, currencySymbol)}',
+                    style: TextStyle(
+                      fontFamily: 'Lato',
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color:
+                          isExpense ? MColors.expenseRed : MColors.incomeGreen,
+                    ),
                   ),
                 ),
-                // Title & Amount summary
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: MSizes.sm,
-                    vertical: MSizes.xs,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          item.title,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      Text(
-                        '${isExpense ? '-' : '+'}${MoneyFormat.amount(item.amount, currencySymbol)}',
-                        style: TextStyle(
-                          fontFamily: 'Lato',
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: isExpense
-                              ? MColors.expenseRed
-                              : MColors.incomeGreen,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Divider(height: 16),
                 // Toggle Active/Paused Option
                 ListTile(
                   leading: Icon(

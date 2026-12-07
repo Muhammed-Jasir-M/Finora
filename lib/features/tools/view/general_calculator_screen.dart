@@ -298,12 +298,17 @@ class _GeneralCalculatorScreenState extends State<GeneralCalculatorScreen> {
                             ),
                           ),
                           if (_history.isNotEmpty)
-                            TextButton(
+                            TextButton.icon(
                               onPressed: () {
                                 setState(() => _history.clear());
                                 setSheetState(() {});
                               },
-                              child: const Text(
+                              icon: const Icon(
+                                Icons.delete_sweep_outlined,
+                                size: 18,
+                                color: MColors.expenseRed,
+                              ),
+                              label: const Text(
                                 'Clear',
                                 style: TextStyle(color: MColors.expenseRed),
                               ),

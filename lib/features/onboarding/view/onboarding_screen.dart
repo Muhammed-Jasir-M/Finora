@@ -111,9 +111,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                     const Spacer(),
                     if (!_isLastPage)
-                      TextButton(
+                      TextButton.icon(
                         onPressed: _onSkip,
-                        child: const Text('Skip'),
+                        icon: const Icon(Icons.skip_next_rounded, size: 18),
+                        label: const Text('Skip'),
                       ),
                   ],
                 ),

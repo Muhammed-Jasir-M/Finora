@@ -6,6 +6,7 @@ import 'package:finora/core/currency/currency_scope.dart';
 import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/core/utils/money_format.dart';
 import 'package:finora/data/models/account/account_model.dart';
+import 'package:finora/shared/widgets/sheet_header.dart';
 
 /// Shows a styled modal bottom sheet to pick an account.
 ///
@@ -52,37 +53,9 @@ Future<Object?> showAccountPickerSheet({
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: 10),
-              Container(
-                width: 38,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: borderColor,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  MSizes.md,
-                  MSizes.md,
-                  MSizes.md,
-                  MSizes.sm,
-                ),
-                child: Row(
-                  children: [
-                    Text(
-                      title,
-                      style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-              Divider(
-                height: 1,
-                thickness: 0.8,
-                color: isDark ? MColors.darkDivider : MColors.lightDivider,
+              MSheetHeader(
+                icon: Icons.account_balance_wallet_outlined,
+                title: title,
               ),
               Flexible(
                 child: ListView(

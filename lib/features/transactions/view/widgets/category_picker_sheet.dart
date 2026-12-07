@@ -5,6 +5,7 @@ import 'package:finora/data/models/enum/enum.dart';
 import 'package:finora/features/categories/view/add_category_screen.dart';
 import 'package:finora/features/transactions/view/widgets/category_grid.dart';
 import 'package:finora/shared/widgets/button.dart';
+import 'package:finora/shared/widgets/sheet_header.dart';
 
 Future<Object?> showCategoryPickerSheet({
   required BuildContext context,
@@ -45,59 +46,39 @@ Future<Object?> showCategoryPickerSheet({
                 MSizes.defaultSpace,
               ),
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              title,
-                              style: Theme.of(sheetContext)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(fontWeight: FontWeight.w600),
-                            ),
+                MSheetHeader(
+                  icon: Icons.category_outlined,
+                  title: title,
+                  showDivider: false,
+                  trailing: (showTypeBadge && filterType != null)
+                      ? Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
                           ),
-                          if (showTypeBadge && filterType != null) ...[
-                            const SizedBox(width: MSizes.sm),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: (filterType == TransactionType.income
-                                        ? Colors.green
-                                        : Colors.red)
-                                    .withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                filterType == TransactionType.income
-                                    ? 'Income'
-                                    : 'Expense',
-                                style: Theme.of(sheetContext)
-                                    .textTheme
-                                    .labelMedium
-                                    ?.copyWith(
-                                      color:
-                                          filterType == TransactionType.income
-                                              ? Colors.green
-                                              : Colors.red,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () => Navigator.pop(sheetContext),
-                      icon: const Icon(Icons.close),
-                    ),
-                  ],
+                          decoration: BoxDecoration(
+                            color: (filterType == TransactionType.income
+                                    ? Colors.green
+                                    : Colors.red)
+                                .withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            filterType == TransactionType.income
+                                ? 'Income'
+                                : 'Expense',
+                            style: Theme.of(sheetContext)
+                                .textTheme
+                                .labelMedium
+                                ?.copyWith(
+                                  color: filterType == TransactionType.income
+                                      ? Colors.green
+                                      : Colors.red,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                          ),
+                        )
+                      : null,
                 ),
                 const SizedBox(height: MSizes.md),
                 if (allowAllOption) ...[
@@ -131,6 +112,7 @@ Future<Object?> showCategoryPickerSheet({
                 if (showAddButton) ...[
                   const SizedBox(height: MSizes.md),
                   MButton(
+                    icon: Icons.add_circle_outline,
                     btnTitle: 'Add category',
                     width: double.infinity,
                     height: 48,

@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:intl/intl.dart';
 import 'package:finora/core/constants/account_goal_icons.dart';
 import 'package:finora/core/constants/category_colors.dart';
@@ -17,6 +16,7 @@ import 'package:finora/features/goals/bloc/goal_bloc.dart';
 import 'package:finora/features/goals/view/widgets/goal_card.dart';
 import 'package:finora/shared/widgets/appbar.dart';
 import 'package:finora/shared/widgets/button.dart';
+import 'package:finora/shared/widgets/custom_color_picker_sheet.dart';
 import 'package:finora/shared/widgets/text_form_field.dart';
 
 class AddGoalScreen extends StatefulWidget {
@@ -130,76 +130,11 @@ class _AddGoalScreenState extends State<AddGoalScreen> {
     });
   }
 
-  Future<void> _openCustomColorPicker() async {
-    final isDark = MHelperFunctions.isDarkMode(context);
-    final sheetBg = isDark ? MColors.cardDark : MColors.cardLight;
-    final borderColor = isDark ? MColors.darkBorder : MColors.lightBorder;
-
-    await showModalBottomSheet<void>(
+  Future<void> _openCustomColorPicker() {
+    return showCustomColorPickerSheet(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        Color tempColor = _selectedColor;
-        return StatefulBuilder(
-          builder: (ctx, setSheetState) {
-            return Material(
-              color: sheetBg,
-              shape: RoundedRectangleBorder(
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(16)),
-                side: BorderSide(color: borderColor),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(
-                  20,
-                  12,
-                  20,
-                  MediaQuery.of(ctx).viewInsets.bottom + 24,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 38,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: borderColor,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Custom Color',
-                      style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                    ),
-                    const SizedBox(height: 16),
-                    ColorPicker(
-                      pickerColor: tempColor,
-                      onColorChanged: (value) {
-                        setSheetState(() => tempColor = value);
-                        setState(() => _selectedColor = value);
-                      },
-                      enableAlpha: false,
-                      displayThumbColor: true,
-                      paletteType: PaletteType.hsvWithHue,
-                    ),
-                    const SizedBox(height: 20),
-                    MButton(
-                      btnTitle: 'Select Color',
-                      width: double.infinity,
-                      onTap: () => Navigator.pop(ctx),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
+      initialColor: _selectedColor,
+      onColorChanged: (value) => setState(() => _selectedColor = value),
     );
   }
 

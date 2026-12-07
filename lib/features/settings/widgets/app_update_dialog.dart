@@ -138,9 +138,10 @@ class AppUpdateDialog extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: TextButton(
+                  child: TextButton.icon(
                     onPressed: () => Navigator.of(context).pop(false),
-                    child: const Text('Later'),
+                    icon: const Icon(Icons.schedule_rounded, size: 18),
+                    label: const Text('Later'),
                   ),
                 ),
                 const SizedBox(width: MSizes.sm),

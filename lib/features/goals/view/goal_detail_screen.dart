@@ -18,6 +18,7 @@ import 'package:finora/shared/widgets/appbar.dart';
 import 'package:finora/shared/widgets/button.dart';
 import 'package:finora/shared/widgets/confirm_dialog.dart';
 import 'package:finora/shared/widgets/empty_state.dart';
+import 'package:finora/shared/widgets/sheet_header.dart';
 
 class GoalDetailScreen extends StatelessWidget {
   const GoalDetailScreen({super.key, required this.goalId});
@@ -109,60 +110,12 @@ class GoalDetailScreen extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Center(
-                    child: Container(
-                      width: 36,
-                      height: 4,
-                      margin: const EdgeInsets.only(bottom: MSizes.md),
-                      decoration: BoxDecoration(
-                        color: borderColor,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  Row(
-                    children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: MColors.incomeGreen.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(
-                          Icons.arrow_upward_rounded,
-                          color: MColors.incomeGreen,
-                        ),
-                      ),
-                      const SizedBox(width: MSizes.sm + 4),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              formattedAmount,
-                              style: MoneyFormat.tabularStyle(
-                                Theme.of(sheetCtx)
-                                    .textTheme
-                                    .headlineSmall
-                                    ?.copyWith(
-                                      fontWeight: FontWeight.w800,
-                                      color: MColors.incomeGreen,
-                                    ),
-                              ),
-                            ),
-                            Text(
-                              DateFormat('EEEE, d MMM yyyy')
-                                  .format(contribution.date),
-                              style: Theme.of(sheetCtx)
-                                  .textTheme
-                                  .bodySmall
-                                  ?.copyWith(color: inkSecondary),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                  MSheetHeader(
+                    icon: Icons.arrow_upward_rounded,
+                    title: formattedAmount,
+                    subtitle: DateFormat('EEEE, d MMM yyyy')
+                        .format(contribution.date),
+                    accentColor: MColors.incomeGreen,
                   ),
                   if (accountName != null || contribution.note.isNotEmpty) ...[
                     const SizedBox(height: MSizes.md),

@@ -31,15 +31,17 @@ class MSectionHeading extends StatelessWidget {
 
         // Button
         if (showActionbutton)
-          TextButton(
+          TextButton.icon(
             onPressed: onPressed,
+            iconAlignment: IconAlignment.end,
             style: TextButton.styleFrom(
               foregroundColor: MColors.primary,
               textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
             ),
-            child: Text(buttontitle),
+            icon: const Icon(Icons.chevron_right_rounded, size: 18),
+            label: Text(buttontitle),
           ),
       ],
     );

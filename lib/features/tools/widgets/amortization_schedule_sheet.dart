@@ -5,6 +5,7 @@ import 'package:finora/core/currency/currency_scope.dart';
 import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/core/utils/money_format.dart';
 import 'package:finora/features/tools/utils/financial_formulas.dart';
+import 'package:finora/shared/widgets/sheet_header.dart';
 
 /// Displays a year-by-year breakdown table in a modal bottom sheet.
 Future<void> showYearlyScheduleSheet({
@@ -77,58 +78,20 @@ class _YearlyScheduleSheetContent extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Drag Handle
-            Center(
-              child: Container(
-                width: 36,
-                height: 4,
-                margin: const EdgeInsets.only(top: 10, bottom: 8),
-                decoration: BoxDecoration(
-                  color: isDark ? Colors.white24 : Colors.black12,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-
-            // Title & Subtitle
+            // Header
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 MSizes.md,
-                4,
+                MSizes.sm,
                 MSizes.md,
                 MSizes.sm,
               ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          subtitle,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: isDark
-                                ? MColors.darkInkSecondary
-                                : MColors.lightInkSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close_rounded, size: 20),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
+              child: MSheetHeader(
+                icon: Icons.table_chart_outlined,
+                title: title,
+                subtitle: subtitle,
+                accentColor: primaryColor,
+                showDivider: false,
               ),
             ),
 

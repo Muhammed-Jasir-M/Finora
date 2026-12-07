@@ -1182,9 +1182,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 style: TextStyle(fontSize: 12),
                               ),
                             ),
-                            TextButton(
+                            TextButton.icon(
                               onPressed: _saveBackupToFolder,
-                              child: const Text('Save Now'),
+                              icon: const Icon(Icons.save_alt_rounded, size: 16),
+                              label: const Text('Save Now'),
                             ),
                           ],
                         ),

@@ -217,14 +217,16 @@ class _StorageRecoveryScreenState extends State<_StorageRecoveryScreen> {
           'but resetting will clear its active data so the app can open.',
         ),
         actions: [
-          TextButton(
+          TextButton.icon(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            icon: const Icon(Icons.close_rounded, size: 16),
+            label: const Text('Cancel'),
           ),
-          TextButton(
+          TextButton.icon(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: TextButton.styleFrom(foregroundColor: MColors.expenseRed),
-            child: const Text('Reset Box'),
+            icon: const Icon(Icons.restore_rounded, size: 16),
+            label: const Text('Reset Box'),
           ),
         ],
       ),
@@ -274,12 +276,13 @@ class _StorageRecoveryScreenState extends State<_StorageRecoveryScreen> {
                   child: const Text('Retry Opening'),
                 ),
                 const SizedBox(height: MSizes.sm),
-                TextButton(
+                TextButton.icon(
                   onPressed: _busy ? null : _confirmReset,
                   style: TextButton.styleFrom(
                     foregroundColor: MColors.expenseRed,
                   ),
-                  child: const Text('Reset This Box'),
+                  icon: const Icon(Icons.restore_rounded, size: 18),
+                  label: const Text('Reset This Box'),
                 ),
               ],
             ),

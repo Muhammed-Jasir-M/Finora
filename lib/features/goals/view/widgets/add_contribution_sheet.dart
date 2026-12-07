@@ -5,7 +5,6 @@ import 'package:intl/intl.dart';
 import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/constants/sizes.dart';
 import 'package:finora/core/currency/currency_scope.dart';
-import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/core/utils/money_format.dart';
 import 'package:finora/data/models/account/account_model.dart';
 import 'package:finora/data/models/goal/goal_contribution_model.dart';
@@ -14,6 +13,7 @@ import 'package:finora/features/accounts/bloc/account_bloc.dart';
 import 'package:finora/features/accounts/view/widgets/account_picker_sheet.dart';
 import 'package:finora/features/goals/bloc/goal_bloc.dart';
 import 'package:finora/shared/widgets/button.dart';
+import 'package:finora/shared/widgets/sheet_header.dart';
 import 'package:finora/shared/widgets/text_form_field.dart';
 
 class AddContributionSheet extends StatefulWidget {
@@ -171,11 +171,8 @@ class _AddContributionSheetState extends State<AddContributionSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = MHelperFunctions.isDarkMode(context);
     final symbol = CurrencyScope.of(context);
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
-    final inkSecondary =
-        isDark ? MColors.darkInkSecondary : MColors.lightInkSecondary;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -190,33 +187,18 @@ class _AddContributionSheetState extends State<AddContributionSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: Container(
-                width: 36,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: MSizes.md),
-                decoration: BoxDecoration(
-                  color: isDark ? MColors.darkBorder : MColors.lightBorder,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
+            MSheetHeader(
+              icon: Icons.savings_outlined,
+              title: _isEditing
+                  ? 'Edit Deposit'
+                  : 'Deposit to ${widget.goal.title}',
+              subtitle: (!_isEditing && widget.goal.remainingAmount > 0)
+                  ? '${MoneyFormat.amount(widget.goal.remainingAmount, symbol)} remaining to reach target'
+                  : null,
+              accentColor: MColors.incomeGreen,
+              showDivider: false,
             ),
-            Text(
-              _isEditing ? 'Edit Deposit' : 'Deposit to ${widget.goal.title}',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
-            if (!_isEditing && widget.goal.remainingAmount > 0) ...[
-              const SizedBox(height: 4),
-              Text(
-                '${MoneyFormat.amount(widget.goal.remainingAmount, symbol)} remaining to reach target',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: inkSecondary,
-                    ),
-              ),
-            ],
-            const SizedBox(height: MSizes.md),
+            const SizedBox(height: MSizes.sm),
             MTextFormField(
               controller: _amountController,
               label: 'Amount ($symbol)',

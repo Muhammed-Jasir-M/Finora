@@ -13,6 +13,7 @@ import 'package:finora/core/utils/transaction_filters.dart';
 import 'package:finora/features/transactions/view/widgets/category_picker_sheet.dart';
 import 'package:finora/features/transactions/view/widgets/transaction_filter_chips.dart';
 import 'package:finora/shared/widgets/period_filter_section.dart';
+import 'package:finora/shared/widgets/sheet_header.dart';
 import 'package:finora/shared/widgets/text_form_field.dart';
 
 class TransactionFiltersSortSheet extends StatefulWidget {
@@ -133,23 +134,18 @@ class _TransactionFiltersSortSheetState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Filter & sort',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                  ),
-                  if (widget.onClear != null)
-                    TextButton(
-                      onPressed: widget.onClear,
-                      child: const Text('Reset all'),
-                    ),
-                ],
+              MSheetHeader(
+                icon: Icons.tune_rounded,
+                title: 'Filter & sort',
+                trailing: widget.onClear != null
+                    ? TextButton.icon(
+                        onPressed: widget.onClear,
+                        icon: const Icon(Icons.restart_alt_rounded, size: 18),
+                        label: const Text('Reset all'),
+                      )
+                    : null,
               ),
-              const SizedBox(height: MSizes.lg),
+              const SizedBox(height: MSizes.md),
               Text('Type', style: sectionTitleStyle),
               const SizedBox(height: MSizes.sm),
               Row(

@@ -5,6 +5,7 @@ import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/constants/sizes.dart';
 import 'package:finora/core/security/lock_service.dart';
 import 'package:finora/core/utils/helper_functions.dart';
+import 'package:finora/shared/widgets/sheet_header.dart';
 
 class PinKeypad extends StatelessWidget {
   const PinKeypad({
@@ -368,31 +369,11 @@ class _PinEntrySheetState extends State<PinEntrySheet> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: MColors.outline.withValues(alpha: 0.4),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(height: MSizes.lg),
-              Text(
-                _title,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-              ),
-              const SizedBox(height: MSizes.xs),
-              Text(
-                _subtitle,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onSurface
-                          .withValues(alpha: 0.7),
-                    ),
+              MSheetHeader(
+                icon: Icons.lock_outline_rounded,
+                title: _title,
+                subtitle: _subtitle,
+                showDivider: false,
               ),
               const SizedBox(height: MSizes.lg),
               PinDots(

@@ -154,13 +154,15 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
             style: TextStyle(fontSize: 13.5, height: 1.4),
           ),
           actions: [
-            TextButton(
+            TextButton.icon(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Cancel'),
+              icon: const Icon(Icons.close_rounded, size: 16),
+              label: const Text('Cancel'),
             ),
-            FilledButton(
+            FilledButton.icon(
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text('I Understand, Enable'),
+              icon: const Icon(Icons.check_circle_outline, size: 16),
+              label: const Text('I Understand, Enable'),
             ),
           ],
         ),
@@ -688,6 +690,9 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
 
               // Submit Button
               MButton(
+                icon: isEditing
+                    ? Icons.check_circle_outline
+                    : Icons.add_circle_outline,
                 btnTitle: isEditing ? 'Save Changes' : 'Create Subscription',
                 width: double.infinity,
                 height: 50,

@@ -4,6 +4,7 @@ import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/constants/sizes.dart';
 import 'package:finora/core/export/monthly_report_service.dart';
 import 'package:finora/core/utils/helper_functions.dart';
+import 'package:finora/shared/widgets/sheet_header.dart';
 
 typedef ClearDataSelection = ({
   bool clearTransactions,
@@ -48,24 +49,13 @@ Future<ClearDataSelection?> showClearDataOptionsSheet(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const _SheetDragHandle(),
-                  const SizedBox(height: MSizes.md),
-                  Text(
-                    'Clear Data',
-                    style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Select the specific areas of data you wish to delete',
-                    style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(ctx)
-                              .textTheme
-                              .bodySmall
-                              ?.color
-                              ?.withValues(alpha: 0.7),
-                        ),
+                  const MSheetHeader(
+                    icon: Icons.delete_sweep_outlined,
+                    title: 'Clear Data',
+                    subtitle:
+                        'Select the specific areas of data you wish to delete',
+                    accentColor: MColors.expenseRed,
+                    showDivider: false,
                   ),
                   const SizedBox(height: MSizes.md),
                   CheckboxListTile(
@@ -226,24 +216,12 @@ Future<int?> showAutoLockTimeoutSheet(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const _SheetDragHandle(),
-              const SizedBox(height: MSizes.md),
-              Text(
-                'Auto-lock delay',
-                style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Choose when the app should require PIN/biometrics after leaving',
-                style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(ctx)
-                          .textTheme
-                          .bodySmall
-                          ?.color
-                          ?.withValues(alpha: 0.7),
-                    ),
+              const MSheetHeader(
+                icon: Icons.lock_clock_outlined,
+                title: 'Auto-lock delay',
+                subtitle:
+                    'Choose when the app should require PIN/biometrics after leaving',
+                showDivider: false,
               ),
               const SizedBox(height: MSizes.md),
               ...options.map((opt) {
@@ -322,24 +300,12 @@ Future<String?> showExportBackupOptionsSheet(BuildContext context) {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const _SheetDragHandle(),
-              const SizedBox(height: MSizes.md),
-              Text(
-                'Export Backup',
-                style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Choose the backup format for your data',
-                style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(ctx)
-                          .textTheme
-                          .bodySmall
-                          ?.color
-                          ?.withValues(alpha: 0.7),
-                    ),
+              const MSheetHeader(
+                icon: Icons.backup_outlined,
+                title: 'Export Backup',
+                subtitle: 'Choose the backup format for your data',
+                accentColor: MColors.incomeGreen,
+                showDivider: false,
               ),
               const SizedBox(height: MSizes.md),
               ListTile(
@@ -429,24 +395,11 @@ Future<MonthlyReportFormat?> showMonthlyReportFormatSheet(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const _SheetDragHandle(),
-              const SizedBox(height: MSizes.md),
-              Text(
-                'Export $monthTitle Report',
-                style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Choose the format for your monthly export',
-                style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(ctx)
-                          .textTheme
-                          .bodySmall
-                          ?.color
-                          ?.withValues(alpha: 0.7),
-                    ),
+              MSheetHeader(
+                icon: Icons.summarize_outlined,
+                title: 'Export $monthTitle Report',
+                subtitle: 'Choose the format for your monthly export',
+                showDivider: false,
               ),
               const SizedBox(height: MSizes.md),
               ListTile(
@@ -527,24 +480,6 @@ Future<MonthlyReportFormat?> showMonthlyReportFormatSheet(
       );
     },
   );
-}
-
-class _SheetDragHandle extends StatelessWidget {
-  const _SheetDragHandle();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        width: 40,
-        height: 4,
-        decoration: BoxDecoration(
-          color: Colors.grey.withValues(alpha: 0.3),
-          borderRadius: BorderRadius.circular(2),
-        ),
-      ),
-    );
-  }
 }
 
 class _SheetBadgeIcon extends StatelessWidget {

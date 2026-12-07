@@ -10,6 +10,7 @@ import 'package:finora/core/utils/money_format.dart';
 import 'package:finora/data/models/enum/enum.dart';
 import 'package:finora/data/models/transaction/transaction_model.dart';
 import 'package:finora/features/accounts/bloc/account_bloc.dart';
+import 'package:finora/features/accounts/view/manage_accounts_screen.dart';
 import 'package:finora/features/accounts/view/widgets/account_balance_strip.dart';
 import 'package:finora/features/budgets/bloc/budget_bloc.dart';
 import 'package:finora/features/budgets/widgets/budget_progress_loader.dart';
@@ -19,6 +20,7 @@ import 'package:finora/features/goals/view/widgets/goals_dashboard_card.dart';
 import 'package:finora/features/recurring/bloc/recurring_bloc.dart';
 import 'package:finora/features/recurring/widgets/upcoming_bills_card.dart';
 import 'package:finora/features/debts/widgets/debts_dashboard_card.dart';
+import 'package:finora/features/settings/view/manage_categories_screen.dart';
 import 'package:finora/features/settings/view/settings_screen.dart';
 import 'package:finora/features/transactions/bloc/transaction_bloc.dart';
 import 'package:finora/features/transactions/view/transaction_detail_screen.dart';
@@ -43,6 +45,27 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final appBarActions = [
+      IconButton(
+        onPressed: () {
+          MHelperFunctions.navigateToScreen(
+            context,
+            const ManageAccountsScreen(),
+          );
+        },
+        tooltip: 'Accounts',
+        icon: const Icon(Icons.account_balance_wallet_outlined),
+      ),
+      IconButton(
+        onPressed: onOpenCategories ??
+            () {
+              MHelperFunctions.navigateToScreen(
+                context,
+                const ManageCategoriesScreen(),
+              );
+            },
+        tooltip: 'Categories',
+        icon: const Icon(Icons.category_outlined),
+      ),
       IconButton(
         onPressed: () {
           MHelperFunctions.navigateToScreen(

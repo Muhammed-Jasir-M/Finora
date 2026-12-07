@@ -10,6 +10,7 @@ import 'package:finora/data/models/debt/debt_settlement_model.dart';
 import 'package:finora/data/models/debt/debt_type.dart';
 import 'package:finora/features/debts/bloc/debt_bloc.dart';
 import 'package:finora/shared/widgets/button.dart';
+import 'package:finora/shared/widgets/sheet_header.dart';
 import 'package:finora/shared/widgets/text_form_field.dart';
 
 Future<void> showRecordSettlementSheet(
@@ -108,35 +109,13 @@ class _RecordSettlementSheetState extends State<RecordSettlementSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: MSizes.md),
-              Text(
-                'Record Payment',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                isLent
+              MSheetHeader(
+                icon: Icons.payments_outlined,
+                title: 'Record Payment',
+                subtitle: isLent
                     ? 'Payment received from ${widget.debt.personName}'
                     : 'Payment made to ${widget.debt.personName}',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context)
-                          .textTheme
-                          .bodySmall
-                          ?.color
-                          ?.withValues(alpha: 0.7),
-                    ),
+                showDivider: false,
               ),
               const SizedBox(height: MSizes.md),
               // Remaining info pill
@@ -199,14 +178,15 @@ class _RecordSettlementSheetState extends State<RecordSettlementSheet> {
                       ),
                     ),
                   ),
-                  suffixIcon: TextButton(
+                  suffixIcon: TextButton.icon(
                     onPressed: () {
                       final rem = widget.debt.remainingAmount;
                       _amountController.text = rem == rem.roundToDouble()
                           ? rem.toInt().toString()
                           : rem.toStringAsFixed(2);
                     },
-                    child: const Text('Pay Full'),
+                    icon: const Icon(Icons.done_all_rounded, size: 16),
+                    label: const Text('Pay Full'),
                   ),
                   filled: true,
                   fillColor: isDark ? MColors.dark : MColors.light,
@@ -274,6 +254,7 @@ class _RecordSettlementSheetState extends State<RecordSettlementSheet> {
               ),
               const SizedBox(height: MSizes.spaceBtwSections),
               MButton(
+                icon: Icons.check_circle_outline,
                 btnTitle: _isSubmitting ? 'Recording...' : 'Confirm Payment',
                 width: double.infinity,
                 height: 50,

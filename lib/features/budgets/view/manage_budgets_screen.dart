@@ -217,6 +217,7 @@ class ManageBudgetsScreen extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.all(MSizes.defaultSpace),
               child: MButton(
+                icon: Icons.add_circle_outline,
                 btnTitle: 'Add budget',
                 width: double.infinity,
                 height: 50,

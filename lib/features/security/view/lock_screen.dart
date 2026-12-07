@@ -9,6 +9,7 @@ import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/features/security/view/pin_entry_sheet.dart';
 import 'package:finora/features/settings/bloc/settings_bloc.dart';
 import 'package:finora/shared/widgets/confirm_dialog.dart';
+import 'package:finora/shared/widgets/sheet_header.dart';
 
 class LockScreen extends StatefulWidget {
   const LockScreen({
@@ -155,21 +156,12 @@ class _LockScreenState extends State<LockScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Forgot PIN?',
-                  style: Theme.of(sheetContext).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                ),
-                const SizedBox(height: MSizes.xs),
-                Text(
-                  'Finora stores all data offline on your device with no cloud PIN recovery.',
-                  style: Theme.of(sheetContext).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(sheetContext)
-                            .colorScheme
-                            .onSurface
-                            .withValues(alpha: 0.7),
-                      ),
+                const MSheetHeader(
+                  icon: Icons.help_outline_rounded,
+                  title: 'Forgot PIN?',
+                  subtitle:
+                      'Finora stores all data offline on your device with no cloud PIN recovery.',
+                  showDivider: false,
                 ),
                 const SizedBox(height: MSizes.md),
                 if (canUseBiometrics) ...[
@@ -379,14 +371,15 @@ class _LockScreenState extends State<LockScreen> {
                     onBackspace: _onBackspace,
                   ),
                   const SizedBox(height: MSizes.sm),
-                  TextButton(
+                  TextButton.icon(
                     onPressed: _isVerifying
                         ? null
                         : () => _onForgotPin(
                               navContext,
                               canUseBiometrics: showBiometricButton,
                             ),
-                    child: const Text('Forgot PIN?'),
+                    icon: const Icon(Icons.help_outline_rounded, size: 18),
+                    label: const Text('Forgot PIN?'),
                   ),
                   const SizedBox(height: MSizes.sm),
                 ],

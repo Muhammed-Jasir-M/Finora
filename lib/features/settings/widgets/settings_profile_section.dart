@@ -44,18 +44,20 @@ class SettingsProfileSection extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               if (hasSavedName) ...[
-                TextButton(
+                TextButton.icon(
                   onPressed: onCancelEdit,
-                  child: const Text('Cancel'),
+                  icon: const Icon(Icons.close_rounded, size: 16),
+                  label: const Text('Cancel'),
                 ),
                 const SizedBox(width: MSizes.sm),
               ],
-              FilledButton(
+              FilledButton.icon(
                 onPressed: nameController.text.trim().isEmpty ||
                         nameController.text.trim() == userName
                     ? null
                     : onSave,
-                child: const Text('Save'),
+                icon: const Icon(Icons.check_rounded, size: 16),
+                label: const Text('Save'),
               ),
             ],
           ),
