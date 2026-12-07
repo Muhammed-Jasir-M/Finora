@@ -1,8 +1,5 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:finora/app.dart';
 import 'package:finora/core/bloc/simple_bloc_observer.dart';
@@ -110,16 +107,6 @@ Future<void> _bootstrapApp() async {
       datasource: SettingsLocalDatasource(box: settingsBox),
     );
     final initialSettings = settingsRepository.getSettingsSync();
-
-    unawaited(
-      GoogleFonts.pendingFonts([
-        GoogleFonts.poppins(),
-        GoogleFonts.lato(),
-      ]).catchError((Object e) {
-        debugPrint('Failed to pre-cache Google Fonts: $e');
-        return <void>[];
-      }),
-    );
 
     await DefaultCategoriesSeeder.seedIfEmpty(
       categoryRepository: categoryRepository,

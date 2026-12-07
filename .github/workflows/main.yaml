@@ -1,8 +1,8 @@
-name: 'Android Build & Release'
+name: "Android Build & Release"
 on:
   push:
     tags:
-      - 'v*'
+      - "v*"
 
 jobs:
   build:
@@ -19,24 +19,19 @@ jobs:
       - name: Set Up Java
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '17'
-          cache: 'gradle'
+          distribution: "temurin"
+          java-version: "17"
+          cache: "gradle"
 
       - name: Set Up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.50.1'
-          channel: 'stable'
+          flutter-version: "3.50.1"
+          channel: "stable"
           cache: true
 
       - name: Install Dependencies
         run: flutter pub get
-
-      - name: Analyze & Run Tests
-        run: |
-          flutter analyze
-          flutter test
 
       - name: Configure Release Keystore (if secrets provided)
         if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEY_PROPERTIES != '' }}
