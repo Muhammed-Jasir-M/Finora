@@ -12,6 +12,9 @@ typedef ClearDataSelection = ({
   bool clearBudgets,
   bool clearCategories,
   bool clearRecurring,
+  bool clearAccounts,
+  bool clearGoals,
+  bool clearDebts,
 });
 
 Future<ClearDataSelection?> showClearDataOptionsSheet(
@@ -20,11 +23,17 @@ Future<ClearDataSelection?> showClearDataOptionsSheet(
   required int budgetCount,
   required int categoryCount,
   required int recurringCount,
+  required int accountCount,
+  required int goalCount,
+  required int debtCount,
 }) {
   var clearTransactions = false;
   var clearBudgets = false;
   var clearCategories = false;
   var clearRecurring = false;
+  var clearAccounts = false;
+  var clearGoals = false;
+  var clearDebts = false;
 
   return showModalBottomSheet<ClearDataSelection>(
     context: context,
@@ -39,136 +48,217 @@ Future<ClearDataSelection?> showClearDataOptionsSheet(
           final anySelected = clearTransactions ||
               clearBudgets ||
               clearCategories ||
-              clearRecurring;
+              clearRecurring ||
+              clearAccounts ||
+              clearGoals ||
+              clearDebts;
 
           return SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: MSizes.defaultSpace,
-                vertical: MSizes.md,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(ctx).height * 0.85,
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const MSheetHeader(
-                    icon: Icons.delete_sweep_outlined,
-                    title: 'Clear Data',
-                    subtitle:
-                        'Select the specific areas of data you wish to delete',
-                    accentColor: MColors.expenseRed,
-                  ),
-                  const SizedBox(height: MSizes.md),
-                  CheckboxListTile(
-                    value: clearTransactions,
-                    activeColor: MColors.expenseRed,
-                    title: const Text(
-                      'Transactions & Receipts',
-                      style: TextStyle(fontWeight: FontWeight.w600),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: MSizes.defaultSpace,
+                  vertical: MSizes.md,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const MSheetHeader(
+                      icon: Icons.delete_sweep_outlined,
+                      title: 'Clear Data',
+                      subtitle:
+                          'Select the specific areas of data you wish to delete',
+                      accentColor: MColors.expenseRed,
                     ),
-                    subtitle: Text('$transactionCount transactions recorded'),
-                    secondary: _SheetBadgeIcon(
-                      icon: Icons.receipt_long_outlined,
-                      color: MColors.expenseRed,
-                    ),
-                    onChanged: (val) {
-                      HapticFeedback.selectionClick();
-                      setSheetState(() => clearTransactions = val ?? false);
-                    },
-                  ),
-                  CheckboxListTile(
-                    value: clearBudgets,
-                    activeColor: MColors.expenseRed,
-                    title: const Text(
-                      'Budgets',
-                      style: TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    subtitle: Text('$budgetCount monthly spending limits'),
-                    secondary: _SheetBadgeIcon(
-                      icon: Icons.account_balance_wallet_outlined,
-                      color: MColors.secondary,
-                    ),
-                    onChanged: (val) {
-                      HapticFeedback.selectionClick();
-                      setSheetState(() => clearBudgets = val ?? false);
-                    },
-                  ),
-                  CheckboxListTile(
-                    value: clearRecurring,
-                    activeColor: MColors.expenseRed,
-                    title: const Text(
-                      'Subscriptions & Bills',
-                      style: TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    subtitle: Text('$recurringCount recurring schedules'),
-                    secondary: _SheetBadgeIcon(
-                      icon: Icons.event_repeat_rounded,
-                      color: MColors.primary,
-                    ),
-                    onChanged: (val) {
-                      HapticFeedback.selectionClick();
-                      setSheetState(() => clearRecurring = val ?? false);
-                    },
-                  ),
-                  CheckboxListTile(
-                    value: clearCategories,
-                    activeColor: MColors.expenseRed,
-                    title: const Text(
-                      'Categories',
-                      style: TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    subtitle: Text('$categoryCount custom categories'),
-                    secondary: _SheetBadgeIcon(
-                      icon: Icons.category_outlined,
-                      color: Colors.purple,
-                    ),
-                    onChanged: (val) {
-                      HapticFeedback.selectionClick();
-                      setSheetState(() => clearCategories = val ?? false);
-                    },
-                  ),
-                  const SizedBox(height: MSizes.spaceBtwItems),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () => Navigator.pop(ctx),
-                          style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                    const SizedBox(height: MSizes.sm),
+                    Flexible(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CheckboxListTile(
+                              value: clearTransactions,
+                              activeColor: MColors.expenseRed,
+                              title: const Text(
+                                'Transactions & Receipts',
+                                style: TextStyle(fontWeight: FontWeight.w600),
+                              ),
+                              subtitle: Text(
+                                  '$transactionCount transactions recorded'),
+                              secondary: _SheetBadgeIcon(
+                                icon: Icons.receipt_long_outlined,
+                                color: MColors.expenseRed,
+                              ),
+                              onChanged: (val) {
+                                HapticFeedback.selectionClick();
+                                setSheetState(
+                                    () => clearTransactions = val ?? false);
+                              },
                             ),
-                          ),
-                          child: const Text('Cancel'),
+                            CheckboxListTile(
+                              value: clearAccounts,
+                              activeColor: MColors.expenseRed,
+                              title: const Text(
+                                'Accounts',
+                                style: TextStyle(fontWeight: FontWeight.w600),
+                              ),
+                              subtitle: Text(
+                                '$accountCount accounts (resets to default Cash)',
+                              ),
+                              secondary: _SheetBadgeIcon(
+                                icon: Icons.account_balance_outlined,
+                                color: MColors.primary,
+                              ),
+                              onChanged: (val) {
+                                HapticFeedback.selectionClick();
+                                setSheetState(
+                                    () => clearAccounts = val ?? false);
+                              },
+                            ),
+                            CheckboxListTile(
+                              value: clearGoals,
+                              activeColor: MColors.expenseRed,
+                              title: const Text(
+                                'Savings Goals',
+                                style: TextStyle(fontWeight: FontWeight.w600),
+                              ),
+                              subtitle: Text('$goalCount savings goals'),
+                              secondary: _SheetBadgeIcon(
+                                icon: Icons.savings_outlined,
+                                color: MColors.incomeGreen,
+                              ),
+                              onChanged: (val) {
+                                HapticFeedback.selectionClick();
+                                setSheetState(() => clearGoals = val ?? false);
+                              },
+                            ),
+                            CheckboxListTile(
+                              value: clearDebts,
+                              activeColor: MColors.expenseRed,
+                              title: const Text(
+                                'Debts & Lending',
+                                style: TextStyle(fontWeight: FontWeight.w600),
+                              ),
+                              subtitle: Text('$debtCount debt records'),
+                              secondary: _SheetBadgeIcon(
+                                icon: Icons.handshake_outlined,
+                                color: Colors.orange,
+                              ),
+                              onChanged: (val) {
+                                HapticFeedback.selectionClick();
+                                setSheetState(() => clearDebts = val ?? false);
+                              },
+                            ),
+                            CheckboxListTile(
+                              value: clearBudgets,
+                              activeColor: MColors.expenseRed,
+                              title: const Text(
+                                'Budgets',
+                                style: TextStyle(fontWeight: FontWeight.w600),
+                              ),
+                              subtitle:
+                                  Text('$budgetCount monthly spending limits'),
+                              secondary: _SheetBadgeIcon(
+                                icon: Icons.account_balance_wallet_outlined,
+                                color: MColors.secondary,
+                              ),
+                              onChanged: (val) {
+                                HapticFeedback.selectionClick();
+                                setSheetState(
+                                    () => clearBudgets = val ?? false);
+                              },
+                            ),
+                            CheckboxListTile(
+                              value: clearRecurring,
+                              activeColor: MColors.expenseRed,
+                              title: const Text(
+                                'Subscriptions & Bills',
+                                style: TextStyle(fontWeight: FontWeight.w600),
+                              ),
+                              subtitle:
+                                  Text('$recurringCount recurring schedules'),
+                              secondary: _SheetBadgeIcon(
+                                icon: Icons.event_repeat_rounded,
+                                color: MColors.primary,
+                              ),
+                              onChanged: (val) {
+                                HapticFeedback.selectionClick();
+                                setSheetState(
+                                    () => clearRecurring = val ?? false);
+                              },
+                            ),
+                            CheckboxListTile(
+                              value: clearCategories,
+                              activeColor: MColors.expenseRed,
+                              title: const Text(
+                                'Categories',
+                                style: TextStyle(fontWeight: FontWeight.w600),
+                              ),
+                              subtitle: Text('$categoryCount custom categories'),
+                              secondary: _SheetBadgeIcon(
+                                icon: Icons.category_outlined,
+                                color: Colors.purple,
+                              ),
+                              onChanged: (val) {
+                                HapticFeedback.selectionClick();
+                                setSheetState(
+                                    () => clearCategories = val ?? false);
+                              },
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(width: MSizes.sm),
-                      Expanded(
-                        child: FilledButton(
-                          onPressed: anySelected
-                              ? () {
-                                  HapticFeedback.lightImpact();
-                                  Navigator.pop<ClearDataSelection>(ctx, (
-                                    clearTransactions: clearTransactions,
-                                    clearBudgets: clearBudgets,
-                                    clearCategories: clearCategories,
-                                    clearRecurring: clearRecurring,
-                                  ));
-                                }
-                              : null,
-                          style: FilledButton.styleFrom(
-                            backgroundColor: MColors.expenseRed,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                    ),
+                    const SizedBox(height: MSizes.spaceBtwItems),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.pop(ctx),
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
                             ),
+                            child: const Text('Cancel'),
                           ),
-                          child: const Text('Clear Selected'),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                        const SizedBox(width: MSizes.sm),
+                        Expanded(
+                          child: FilledButton(
+                            onPressed: anySelected
+                                ? () {
+                                    HapticFeedback.lightImpact();
+                                    Navigator.pop<ClearDataSelection>(ctx, (
+                                      clearTransactions: clearTransactions,
+                                      clearBudgets: clearBudgets,
+                                      clearCategories: clearCategories,
+                                      clearRecurring: clearRecurring,
+                                      clearAccounts: clearAccounts,
+                                      clearGoals: clearGoals,
+                                      clearDebts: clearDebts,
+                                    ));
+                                  }
+                                : null,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: MColors.expenseRed,
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: const Text('Clear Selected'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           );

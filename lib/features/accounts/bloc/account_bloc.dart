@@ -33,7 +33,8 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
     Map<String, double> balances,
     String? defaultAccountId,
   })> _loadSnapshot() async {
-    final accounts = _repository.getAll();
+    final accounts = _repository.getAll()
+      ..sort((a, b) => (b.isDefault ? 1 : 0).compareTo(a.isDefault ? 1 : 0));
     final transactions = await _transactionRepository.getAll();
     final balances = _repository.calculateAllBalances(accounts, transactions);
     final defaultId = _repository.getDefaultAccount(accounts)?.id;

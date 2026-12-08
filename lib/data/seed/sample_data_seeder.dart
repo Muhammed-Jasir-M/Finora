@@ -783,6 +783,32 @@ class SampleDataSeeder {
           toAccountId: 'acc_upi',
         ),
       );
+      await transactionRepository.add(
+        TransactionModel(
+          tId: 'tx_sample_transfer_2',
+          category: categories.first,
+          type: TransactionType.transfer,
+          amount: 1200,
+          dateTime: now.subtract(const Duration(days: 12)),
+          note: 'Cash withdrawal from UPI',
+          accountId: 'acc_upi',
+          toAccountId: 'acc_cash',
+        ),
+      );
+      await transactionRepository.add(
+        TransactionModel(
+          tId: 'tx_sample_link_1',
+          category: categories.firstWhere(
+            (c) => c.cId == 'cat_shopping',
+            orElse: () => categories.first,
+          ),
+          type: TransactionType.expense,
+          amount: 1499,
+          dateTime: now.subtract(const Duration(hours: 3)),
+          note: 'Headphones order https://example.com/invoice/1042',
+          accountId: 'acc_upi',
+        ),
+      );
     }
 
     // 7. Seed sample savings goals

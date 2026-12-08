@@ -28,24 +28,6 @@ class DefaultAccountsSeeder {
         iconIndex: 0,
         isDefault: true,
       ),
-      AccountModel(
-        id: 'acc_bank',
-        name: 'Bank Account',
-        type: AccountType.bank,
-        initialBalance: 0.0,
-        color: categoryColorSwatches[0].toARGB32(),
-        iconIndex: 1,
-        isDefault: false,
-      ),
-      AccountModel(
-        id: 'acc_upi',
-        name: 'UPI Wallet',
-        type: AccountType.upi,
-        initialBalance: 0.0,
-        color: categoryColorSwatches[3].toARGB32(),
-        iconIndex: 2,
-        isDefault: false,
-      ),
     ];
   }
 }

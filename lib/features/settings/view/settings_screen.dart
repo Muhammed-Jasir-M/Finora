@@ -106,11 +106,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final budgetRepo = context.read<BudgetBloc>().repository;
     final categoryRepo = context.read<CategoryBloc>().repository;
     final recurringRepo = context.read<RecurringBloc>().repository;
+    final accountRepo = context.read<AccountBloc>().repository;
+    final goalRepo = context.read<GoalBloc>().repository;
+    final debtRepo = context.read<DebtBloc>().repository;
 
     final transactionCount = (await transactionRepo.getAll()).length;
     final budgetCount = (await budgetRepo.getAll()).length;
     final categoryCount = (await categoryRepo.getAll()).length;
     final recurringCount = (await recurringRepo.getRecurring()).length;
+    final accountCount = accountRepo.getAll().length;
+    final goalCount = goalRepo.getAll().length;
+    final debtCount = debtRepo.getAll().length;
 
     if (!mounted) return;
 
@@ -120,6 +126,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       budgetCount: budgetCount,
       categoryCount: categoryCount,
       recurringCount: recurringCount,
+      accountCount: accountCount,
+      goalCount: goalCount,
+      debtCount: debtCount,
     );
     if (selection == null || !mounted) return;
 
@@ -127,6 +136,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final clearBudgets = selection.clearBudgets;
     final clearCategories = selection.clearCategories;
     final clearRecurring = selection.clearRecurring;
+    final clearAccounts = selection.clearAccounts;
+    final clearGoals = selection.clearGoals;
+    final clearDebts = selection.clearDebts;
 
     final confirmed = await _confirmAction(
       title: 'Confirm deletion?',
@@ -142,6 +154,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final budgetBloc = context.read<BudgetBloc>();
     final recurringBloc = context.read<RecurringBloc>();
     final categoryBloc = context.read<CategoryBloc>();
+    final accountBloc = context.read<AccountBloc>();
+    final goalBloc = context.read<GoalBloc>();
+    final debtBloc = context.read<DebtBloc>();
 
     final clearedNames = <String>[];
 
@@ -150,6 +165,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await transactionBloc.repository.clearAll();
       transactionBloc.add(LoadTransaction());
       clearedNames.add('Transactions');
+    }
+
+    if (clearAccounts) {
+      await accountBloc.repository.clearAll();
+      await DefaultAccountsSeeder.seedIfEmpty(
+        accountRepository: accountBloc.repository,
+      );
+      accountBloc.add(LoadAccounts());
+      clearedNames.add('Accounts');
+    }
+
+    if (clearGoals) {
+      await goalBloc.repository.clearAll();
+      goalBloc.add(LoadGoals());
+      clearedNames.add('Goals');
+    }
+
+    if (clearDebts) {
+      await debtBloc.repository.clearAll();
+      debtBloc.add(LoadDebts());
+      clearedNames.add('Debts');
     }
 
     if (clearBudgets) {
