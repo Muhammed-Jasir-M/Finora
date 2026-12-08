@@ -6,8 +6,8 @@ Offline-first personal finance app built with Flutter. Track income and expenses
 |---|---|
 | **App name** | Finora |
 | **Package ID** | `com.finora.app` |
-| **Version** | 1.5.0 |
-| **Platforms** | Android · iOS |
+| **Version** | 1.6.0 |
+| **Platform** | Android |
 
 ## About
 
@@ -15,20 +15,22 @@ Finora helps you manage day-to-day money: log transactions with categories and n
 
 ## Features
 
-- **Dashboard** — Balance, income vs expense summary, and recent transactions
-- **Transactions** — Add, edit, delete, multi-criteria filter, search, swipe-to-delete
-- **Recurring Transactions & Subscriptions** — Manage daily, weekly, monthly, and yearly recurring commitments with auto-logging
+- **Dashboard & Home Widget** — Total balance across accounts, monthly net cashflow, recent transactions, plus an Android home-screen widget with today's spend, account balances, and 1-tap `+ Expense` / `+ Transfer`
+- **Multiple Accounts & Transfers** — Track Cash, Bank, UPI, and Credit Card balances, transfer between accounts, and inspect month-wise Opening/Inflow/Outflow/Closing statements
+- **Transactions** — Add, edit, delete, multi-criteria filter, search, swipe-to-edit/delete, clickable URLs in notes, and compressed image/receipt attachments
+- **Savings Goals & Debts** — Sinking funds with milestone tracking and deposit history, plus lending/borrowing debt tracking with partial settlements
+- **Recurring Transactions & Subscriptions** — Manage daily, weekly, monthly, and yearly recurring commitments with auto-logging and offline due-date reminders
 - **Financial Planning Suite** — Built-in offline calculators:
   - **Loan / EMI Calculator** with annual amortization schedule
   - **SIP Investment Calculator** with annual wealth growth schedule
   - **Compound Interest Calculator** with periodic compounding schedules
   - **Savings Goal Planner** with weekly & monthly savings roadmap
   - **Standard & Scientific Calculator** with real-time live preview and calculation history
-- **Stats & Analytics** — Interactive category breakdown donut charts and daily/monthly spending trend lines
+- **Stats & Analytics** — Interactive category breakdown donut charts, daily/monthly spending trend lines, insights, and Year-in-Review / Range Summary
 - **Budgets** — Total or per-category monthly spending limits with live progress
 - **Categories** — Customizable income/expense categories (icons & colors)
 - **Settings** — Theme (Light & Dark), currency selection, profile name, app lock, biometrics, in-app feedback
-- **Backup & Export** — Full ZIP archive backup/restore (database + receipt photos), CSV export, and PDF/CSV monthly reports
+- **Backup, Reminders & Export** — Full ZIP archive backup/restore (database + receipt images), weekly/monthly backup reminders, CSV export, and PDF/CSV monthly reports
 - **Offline & Private** — 100% offline-first storage (no login, no tracking, no cloud dependencies)
 
 ## Tech stack
@@ -42,7 +44,8 @@ Finora helps you manage day-to-day money: log transactions with categories and n
 | **Security** | `local_auth`, `flutter_secure_storage`, `crypto` |
 | **Media & files** | `image_picker`, `file_picker`, `path_provider` |
 | **Export / share** | `share_plus`, `csv`, `pdf`, `archive`, `url_launcher` |
-| **UI** | Material 3, `google_fonts`, `font_awesome_flutter` |
+| **Notifications** | `flutter_local_notifications`, `timezone` |
+| **UI** | Material 3, bundled `Poppins` & `Lato` fonts, `font_awesome_flutter` |
 
 ## Architecture
 
