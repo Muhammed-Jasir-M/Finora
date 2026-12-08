@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:finora/core/constants/category_icons.dart';
 import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/constants/sizes.dart';
@@ -500,6 +501,71 @@ class _TransactionDetailBody extends StatelessWidget {
                             color: isDark ? MColors.white : MColors.black,
                           ),
                         ),
+                        ...() {
+                          final urls = _extractUrls(transaction.note);
+                          if (urls.isEmpty) return const <Widget>[];
+                          return [
+                            const SizedBox(height: MSizes.sm),
+                            Wrap(
+                              spacing: MSizes.xs,
+                              runSpacing: MSizes.xs,
+                              children: urls
+                                  .map(
+                                    (url) => InkWell(
+                                      onTap: () => _openUrl(context, url),
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 6,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: MColors.primary
+                                              .withValues(alpha: 0.12),
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                          border: Border.all(
+                                            color: MColors.primary
+                                                .withValues(alpha: 0.3),
+                                            width: 0.8,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Icon(
+                                              Icons.link_rounded,
+                                              size: 14,
+                                              color: MColors.primary,
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Flexible(
+                                              child: Text(
+                                                url,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  fontSize: 12.5,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: MColors.primary,
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 4),
+                                            const Icon(
+                                              Icons.open_in_new_rounded,
+                                              size: 13,
+                                              color: MColors.primary,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                  .toList(),
+                            ),
+                          ];
+                        }(),
                       ],
                     ),
                   ),
@@ -645,6 +711,42 @@ class _TransactionDetailBody extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  static final _urlRegex = RegExp(
+    r'https?://[^\s]+',
+    caseSensitive: false,
+  );
+
+  List<String> _extractUrls(String text) {
+    final seen = <String>{};
+    final result = <String>[];
+    for (final match in _urlRegex.allMatches(text)) {
+      var url = match.group(0) ?? '';
+      url = url.replaceAll(RegExp(r'[.,);:!?]+$'), '');
+      if (url.isNotEmpty && seen.add(url)) {
+        result.add(url);
+      }
+    }
+    return result;
+  }
+
+  Future<void> _openUrl(BuildContext context, String rawUrl) async {
+    final uri = Uri.tryParse(rawUrl);
+    if (uri == null) return;
+    final launched = await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+    );
+    if (!launched && context.mounted) {
+      MHelperFunctions.showSnackBar(
+        message: 'Could not open link',
+        context: context,
+        title: 'Error',
+        bgColor: MColors.expenseRed,
+        icon: Icons.error_outline,
+      );
+    }
   }
 }
 

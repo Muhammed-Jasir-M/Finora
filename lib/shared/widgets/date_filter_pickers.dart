@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:finora/core/constants/colors.dart';
+import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/core/utils/transaction_filters.dart';
 import 'package:finora/shared/widgets/month_picker_sheet.dart';
 
@@ -59,12 +61,29 @@ class DateFilterPickers {
             ? DateTimeRange(start: current.rangeStart!, end: current.rangeEnd!)
             : null;
 
+    final isDark = MHelperFunctions.isDarkMode(context);
     final picked = await showDateRangePicker(
       context: context,
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
       initialDateRange: initialRange,
       helpText: 'Select date range',
+      builder: (ctx, child) {
+        final baseTheme = Theme.of(ctx);
+        return Theme(
+          data: baseTheme.copyWith(
+            colorScheme: baseTheme.colorScheme.copyWith(
+              primary: MColors.primary,
+              onPrimary: Colors.white,
+              surface: isDark ? MColors.cardDark : MColors.cardLight,
+              primaryContainer: MColors.primary.withValues(alpha: 0.16),
+              onPrimaryContainer:
+                  isDark ? MColors.white : MColors.lightInkPrimary,
+            ),
+          ),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
     );
     if (picked == null) return null;
 

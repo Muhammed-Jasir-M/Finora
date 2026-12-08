@@ -135,8 +135,8 @@ Future<String?> pickReceiptImage(ImageSource source) async {
   final picker = ImagePicker();
   final image = await picker.pickImage(
     source: source,
-    maxWidth: 1920,
-    imageQuality: 85,
+    maxWidth: 1280,
+    imageQuality: 75,
   );
   return image?.path;
 }
