@@ -17,6 +17,7 @@ Future<DateTime?> showMonthPickerSheet({
   return showModalBottomSheet<DateTime>(
     context: context,
     isScrollControlled: true,
+    useSafeArea: true,
     backgroundColor: Colors.transparent,
     builder: (sheetContext) {
       return _MonthPickerSheet(

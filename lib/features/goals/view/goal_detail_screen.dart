@@ -88,6 +88,7 @@ class GoalDetailScreen extends StatelessWidget {
 
     await showModalBottomSheet<void>(
       context: context,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (sheetCtx) {
         return SafeArea(

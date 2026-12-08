@@ -259,6 +259,7 @@ class _GeneralCalculatorScreenState extends State<GeneralCalculatorScreen> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),

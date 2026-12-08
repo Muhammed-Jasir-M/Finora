@@ -31,6 +31,7 @@ Future<Object?> showAccountPickerSheet({
   return showModalBottomSheet<Object?>(
     context: context,
     isScrollControlled: true,
+    useSafeArea: true,
     backgroundColor: Colors.transparent,
     builder: (ctx) {
       final isDark = MHelperFunctions.isDarkMode(ctx);

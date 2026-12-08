@@ -3,6 +3,13 @@ import 'package:finora/data/models/account/account_model.dart';
 import 'package:finora/data/models/enum/enum.dart';
 import 'package:finora/data/models/transaction/transaction_model.dart';
 
+typedef AccountMonthlyStatement = ({
+  double openingBalance,
+  double inflow,
+  double outflow,
+  double closingBalance,
+});
+
 class AccountRepository {
   AccountRepository({required AccountLocalDatasource datasource})
       : _datasource = datasource;
@@ -110,5 +117,68 @@ class AccountRepository {
       }
     }
     return balances;
+  }
+
+  AccountMonthlyStatement calculateMonthlyStatement(
+    AccountModel account,
+    List<TransactionModel> transactions,
+    DateTime month, {
+    String? defaultAccountId,
+  }) {
+    final resolvedDefaultId = defaultAccountId ?? getDefaultAccount()?.id;
+    return computeMonthlyStatement(
+      account: account,
+      transactions: transactions,
+      month: month,
+      defaultAccountId: resolvedDefaultId,
+    );
+  }
+
+  static AccountMonthlyStatement computeMonthlyStatement({
+    required AccountModel account,
+    required List<TransactionModel> transactions,
+    required DateTime month,
+    String? defaultAccountId,
+  }) {
+    final monthStart = DateTime(month.year, month.month, 1);
+    final nextMonthStart = DateTime(month.year, month.month + 1, 1);
+
+    double openingBalance = account.initialBalance;
+    double inflow = 0;
+    double outflow = 0;
+
+    for (final tx in transactions) {
+      final fromId = tx.accountId ?? defaultAccountId;
+      double delta = 0;
+
+      switch (tx.type) {
+        case TransactionType.income:
+          if (fromId == account.id) delta += tx.amount;
+        case TransactionType.expense:
+          if (fromId == account.id) delta -= tx.amount;
+        case TransactionType.transfer:
+          if (fromId == account.id) delta -= tx.amount;
+          if (tx.toAccountId == account.id) delta += tx.amount;
+      }
+
+      if (delta == 0) continue;
+
+      if (tx.dateTime.isBefore(monthStart)) {
+        openingBalance += delta;
+      } else if (tx.dateTime.isBefore(nextMonthStart)) {
+        if (delta > 0) {
+          inflow += delta;
+        } else {
+          outflow += -delta;
+        }
+      }
+    }
+
+    return (
+      openingBalance: openingBalance,
+      inflow: inflow,
+      outflow: outflow,
+      closingBalance: openingBalance + inflow - outflow,
+    );
   }
 }

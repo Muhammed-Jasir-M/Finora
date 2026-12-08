@@ -296,6 +296,7 @@ class PinEntrySheet extends StatefulWidget {
     return showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       isDismissible: mode != PinEntryMode.unlock,
       enableDrag: mode != PinEntryMode.unlock,
       backgroundColor: Colors.transparent,

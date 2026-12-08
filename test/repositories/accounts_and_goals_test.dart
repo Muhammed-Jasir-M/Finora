@@ -230,4 +230,106 @@ void main() {
     expect(insights.topCategories.length, 2);
     expect(insights.topCategories.first.title, 'Food');
   });
+
+  test('AccountRepository.computeMonthlyStatement computes opening, inflow, outflow, and closing', () {
+    final bank = AccountModel(
+      id: 'bank',
+      name: 'Bank',
+      type: AccountType.bank,
+      initialBalance: 1000,
+      color: 0xFF00B2E7,
+      iconIndex: 1,
+      isDefault: false,
+    );
+    final cat = CategoryModel(
+      cId: 'c1',
+      title: 'General',
+      iconIndex: 0,
+      color: 0xFF00B2E7,
+      type: TransactionType.expense,
+    );
+
+    final txs = [
+      // October: +500 income, -100 expense -> opening for Nov = 1000 + 400 = 1400
+      TransactionModel(
+        tId: 't_oct_1',
+        category: cat,
+        type: TransactionType.income,
+        amount: 500,
+        dateTime: DateTime(2026, 10, 5),
+        note: 'Oct income',
+        accountId: 'bank',
+      ),
+      TransactionModel(
+        tId: 't_oct_2',
+        category: cat,
+        type: TransactionType.expense,
+        amount: 100,
+        dateTime: DateTime(2026, 10, 20),
+        note: 'Oct expense',
+        accountId: 'bank',
+      ),
+      // November: +2000 salary, +300 transfer in, -600 expense -> inflow 2300, outflow 600, closing 3100
+      TransactionModel(
+        tId: 't_nov_1',
+        category: cat,
+        type: TransactionType.income,
+        amount: 2000,
+        dateTime: DateTime(2026, 11, 2),
+        note: 'Nov salary',
+        accountId: 'bank',
+      ),
+      TransactionModel(
+        tId: 't_nov_2',
+        category: cat,
+        type: TransactionType.transfer,
+        amount: 300,
+        dateTime: DateTime(2026, 11, 10),
+        note: 'Transfer in',
+        accountId: 'cash',
+        toAccountId: 'bank',
+      ),
+      TransactionModel(
+        tId: 't_nov_3',
+        category: cat,
+        type: TransactionType.expense,
+        amount: 600,
+        dateTime: DateTime(2026, 11, 18),
+        note: 'Nov rent',
+        accountId: 'bank',
+      ),
+      // December (after Nov): should not affect Nov closing
+      TransactionModel(
+        tId: 't_dec_1',
+        category: cat,
+        type: TransactionType.expense,
+        amount: 250,
+        dateTime: DateTime(2026, 12, 1),
+        note: 'Dec expense',
+        accountId: 'bank',
+      ),
+    ];
+
+    final nov = AccountRepository.computeMonthlyStatement(
+      account: bank,
+      transactions: txs,
+      month: DateTime(2026, 11),
+      defaultAccountId: 'cash',
+    );
+    expect(nov.openingBalance, 1400);
+    expect(nov.inflow, 2300);
+    expect(nov.outflow, 600);
+    expect(nov.closingBalance, 3100);
+
+    final dec = AccountRepository.computeMonthlyStatement(
+      account: bank,
+      transactions: txs,
+      month: DateTime(2026, 12),
+      defaultAccountId: 'cash',
+    );
+    expect(dec.openingBalance, 3100);
+    expect(dec.inflow, 0);
+    expect(dec.outflow, 250);
+    expect(dec.closingBalance, 2850);
+  });
 }

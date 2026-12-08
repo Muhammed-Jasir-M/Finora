@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/constants/sizes.dart';
 import 'package:finora/core/export/monthly_report_service.dart';
+import 'package:finora/core/notifications/notification_service.dart';
 import 'package:finora/core/utils/helper_functions.dart';
 import 'package:finora/shared/widgets/sheet_header.dart';
 
@@ -28,6 +29,7 @@ Future<ClearDataSelection?> showClearDataOptionsSheet(
   return showModalBottomSheet<ClearDataSelection>(
     context: context,
     isScrollControlled: true,
+    useSafeArea: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -200,6 +202,8 @@ Future<int?> showAutoLockTimeoutSheet(
 
   return showModalBottomSheet<int>(
     context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -283,6 +287,8 @@ Future<int?> showAutoLockTimeoutSheet(
 Future<String?> showExportBackupOptionsSheet(BuildContext context) {
   return showModalBottomSheet<String>(
     context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -377,6 +383,8 @@ Future<MonthlyReportFormat?> showMonthlyReportFormatSheet(
 }) {
   return showModalBottomSheet<MonthlyReportFormat>(
     context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -496,6 +504,197 @@ class _SheetBadgeIcon extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
       ),
       child: Icon(icon, color: color, size: 20),
+    );
+  }
+}
+
+Future<int?> showReminderDaysBeforeSheet(
+  BuildContext context, {
+  required int currentDays,
+}) {
+  const options = [
+    (
+      days: 1,
+      label: '1 day before',
+      subtitle: 'Notify at 9:00 AM one day before due date',
+    ),
+    (
+      days: 2,
+      label: '2 days before',
+      subtitle: 'Notify at 9:00 AM two days before due date',
+    ),
+  ];
+
+  return showModalBottomSheet<int>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder: (ctx) {
+      final isDark = MHelperFunctions.isDarkMode(ctx);
+      return SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: MSizes.defaultSpace,
+            vertical: MSizes.md,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const MSheetHeader(
+                icon: Icons.schedule_outlined,
+                title: 'Remind me before due date',
+                subtitle: 'Choose when bill and debt alerts are sent',
+              ),
+              const SizedBox(height: MSizes.md),
+              ...options.map((opt) {
+                final isSelected = currentDays == opt.days;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: MSizes.sm),
+                  child: _ReminderOptionTile(
+                    icon: Icons.notifications_active_outlined,
+                    title: opt.label,
+                    subtitle: opt.subtitle,
+                    isSelected: isSelected,
+                    isDark: isDark,
+                    accentColor: MColors.primary,
+                    onTap: () => Navigator.pop(ctx, opt.days),
+                  ),
+                );
+              }),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+Future<BackupReminderFrequency?> showBackupReminderFrequencySheet(
+  BuildContext context, {
+  required BackupReminderFrequency currentFrequency,
+}) {
+  return showModalBottomSheet<BackupReminderFrequency>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder: (ctx) {
+      final isDark = MHelperFunctions.isDarkMode(ctx);
+      return SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: MSizes.defaultSpace,
+            vertical: MSizes.md,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const MSheetHeader(
+                icon: Icons.event_repeat_outlined,
+                title: 'Backup reminder schedule',
+                subtitle: 'How often Finora reminds you to save a backup',
+                accentColor: MColors.incomeGreen,
+              ),
+              const SizedBox(height: MSizes.md),
+              ...BackupReminderFrequency.values.map((freq) {
+                final subtitle = switch (freq) {
+                  BackupReminderFrequency.off =>
+                    'Do not show periodic backup reminders',
+                  BackupReminderFrequency.weekly =>
+                    'Remind every 7 days if no recent backup was saved',
+                  BackupReminderFrequency.monthly =>
+                    'Remind every 30 days if no recent backup was saved',
+                };
+                final icon = switch (freq) {
+                  BackupReminderFrequency.off =>
+                    Icons.notifications_off_outlined,
+                  BackupReminderFrequency.weekly => Icons.date_range_outlined,
+                  BackupReminderFrequency.monthly =>
+                    Icons.calendar_month_outlined,
+                };
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: MSizes.sm),
+                  child: _ReminderOptionTile(
+                    icon: icon,
+                    title: freq.label,
+                    subtitle: subtitle,
+                    isSelected: currentFrequency == freq,
+                    isDark: isDark,
+                    accentColor: MColors.incomeGreen,
+                    onTap: () => Navigator.pop(ctx, freq),
+                  ),
+                );
+              }),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+class _ReminderOptionTile extends StatelessWidget {
+  const _ReminderOptionTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.isSelected,
+    required this.isDark,
+    required this.accentColor,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool isSelected;
+  final bool isDark;
+  final Color accentColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? accentColor.withValues(alpha: 0.15)
+              : (isDark
+                  ? MColors.darkSurfaceSubtle
+                  : MColors.lightSurfaceSubtle),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Icon(
+          icon,
+          color: isSelected ? accentColor : MColors.outline,
+        ),
+      ),
+      title: Text(
+        title,
+        style: TextStyle(
+          fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+        ),
+      ),
+      subtitle: Text(subtitle),
+      trailing:
+          isSelected ? Icon(Icons.check_circle, color: accentColor) : null,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: isSelected
+              ? accentColor
+              : (isDark ? MColors.darkBorder : MColors.lightBorder),
+        ),
+      ),
+      onTap: onTap,
     );
   }
 }

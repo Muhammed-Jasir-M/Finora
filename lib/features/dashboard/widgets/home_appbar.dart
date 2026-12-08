@@ -1,6 +1,6 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:finora/core/constants/colors.dart';
 import 'package:finora/core/constants/sizes.dart';
 import 'package:finora/core/utils/helper_functions.dart';
@@ -18,10 +18,12 @@ class MHomeAppbar extends StatelessWidget {
         final displayName =
             state is SettingsLoaded ? state.settings.displayName : 'there';
 
+        final todayLabel = DateFormat('EEE, d MMM').format(DateTime.now());
+
         return Container(
           padding: const EdgeInsets.symmetric(
-            horizontal: MSizes.sm,
-            vertical: MSizes.sm,
+            horizontal: MSizes.md,
+            vertical: MSizes.sm + 2,
           ),
           decoration: BoxDecoration(
             color: isDark ? MColors.cardDark : MColors.cardLight,
@@ -44,20 +46,6 @@ class MHomeAppbar extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: MColors.primary.withValues(alpha: 0.15),
-                ),
-                child: Icon(
-                  CupertinoIcons.person_fill,
-                  color: MColors.primary,
-                  size: 22,
-                ),
-              ),
-              const SizedBox(width: MSizes.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,8 +64,47 @@ class MHomeAppbar extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       displayName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: MSizes.sm),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: MSizes.sm + 2,
+                  vertical: MSizes.xs + 2,
+                ),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? MColors.darkSurfaceSubtle
+                      : MColors.lightSurfaceSubtle,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: isDark ? MColors.darkBorder : MColors.lightBorder,
+                    width: 0.8,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.calendar_today_outlined,
+                      size: 13,
+                      color: MColors.primary,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      todayLabel,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: isDark
+                                ? MColors.darkInkSecondary
+                                : MColors.lightInkSecondary,
                           ),
                     ),
                   ],

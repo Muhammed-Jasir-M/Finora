@@ -14,9 +14,11 @@ class MGradientBalanceCard extends StatefulWidget {
   const MGradientBalanceCard({
     super.key,
     required this.transactions,
+    this.initialBalanceTotal = 0.0,
   });
 
   final List<TransactionModel> transactions;
+  final double initialBalanceTotal;
 
   @override
   State<MGradientBalanceCard> createState() => _MGradientBalanceCardState();
@@ -55,7 +57,12 @@ class _MGradientBalanceCardState extends State<MGradientBalanceCard> {
       }
     }
 
-    return (income: income, expense: expense, balance: income - expense);
+    final net = income - expense;
+    final balance = _period == BalanceCardPeriod.allTime
+        ? widget.initialBalanceTotal + net
+        : net;
+
+    return (income: income, expense: expense, balance: balance);
   }
 
   @override
@@ -89,7 +96,9 @@ class _MGradientBalanceCardState extends State<MGradientBalanceCard> {
           ),
           const SizedBox(height: MSizes.md),
           Text(
-            'Total Balance',
+            _period == BalanceCardPeriod.allTime
+                ? 'Total Balance'
+                : 'Monthly Net',
             style: TextStyle(
               fontSize: 13,
               letterSpacing: 0.2,

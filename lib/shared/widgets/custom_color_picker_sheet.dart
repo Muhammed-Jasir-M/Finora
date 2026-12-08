@@ -18,6 +18,7 @@ Future<void> showCustomColorPickerSheet({
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    useSafeArea: true,
     backgroundColor: Colors.transparent,
     builder: (ctx) {
       Color tempColor = initialColor;

@@ -1212,14 +1212,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         iconColor: MColors.primary,
                         subtitle:
                             '${_reminderSettings.reminderDaysBefore} ${_reminderSettings.reminderDaysBefore == 1 ? 'day' : 'days'} before',
-                        onTap: () {
-                          final nextDays =
-                              _reminderSettings.reminderDaysBefore == 1 ? 2 : 1;
-                          _updateReminders(
-                            _reminderSettings.copyWith(
-                              reminderDaysBefore: nextDays,
-                            ),
+                        onTap: () async {
+                          final selected = await showReminderDaysBeforeSheet(
+                            context,
+                            currentDays: _reminderSettings.reminderDaysBefore,
                           );
+                          if (selected != null &&
+                              selected != _reminderSettings.reminderDaysBefore) {
+                            await _updateReminders(
+                              _reminderSettings.copyWith(
+                                reminderDaysBefore: selected,
+                              ),
+                            );
+                          }
                         },
                       ),
                     ],
@@ -1229,17 +1234,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       title: 'Backup reminder schedule',
                       iconColor: MColors.incomeGreen,
                       subtitle: _reminderSettings.backupReminderFrequency.label,
-                      onTap: () {
-                        final values = BackupReminderFrequency.values;
-                        final nextIndex = (_reminderSettings
-                                    .backupReminderFrequency.index +
-                                1) %
-                            values.length;
-                        _updateReminders(
-                          _reminderSettings.copyWith(
-                            backupReminderFrequency: values[nextIndex],
-                          ),
+                      onTap: () async {
+                        final selected =
+                            await showBackupReminderFrequencySheet(
+                          context,
+                          currentFrequency:
+                              _reminderSettings.backupReminderFrequency,
                         );
+                        if (selected != null &&
+                            selected !=
+                                _reminderSettings.backupReminderFrequency) {
+                          await _updateReminders(
+                            _reminderSettings.copyWith(
+                              backupReminderFrequency: selected,
+                            ),
+                          );
+                        }
                       },
                     ),
                   ],

@@ -145,6 +145,8 @@ class _LockScreenState extends State<LockScreen> {
 
     await showModalBottomSheet<void>(
       context: navContext,
+      isScrollControlled: true,
+      useSafeArea: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),

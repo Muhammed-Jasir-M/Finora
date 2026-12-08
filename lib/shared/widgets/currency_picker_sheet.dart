@@ -13,6 +13,7 @@ Future<String?> showCurrencyPickerSheet({
   return showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
+    useSafeArea: true,
     backgroundColor: Colors.transparent,
     builder: (sheetContext) {
       return _CurrencyPickerSheet(selectedSymbol: currentSymbol);

@@ -152,7 +152,20 @@ class HomeScreen extends StatelessWidget {
                     const SizedBox(height: 20),
 
                     /// Balance Card
-                    MGradientBalanceCard(transactions: transactions),
+                    BlocBuilder<AccountBloc, AccountState>(
+                      builder: (context, accountState) {
+                        final initialBalanceTotal = accountState is AccountLoaded
+                            ? accountState.accounts.fold<double>(
+                                0.0,
+                                (sum, a) => sum + a.initialBalance,
+                              )
+                            : 0.0;
+                        return MGradientBalanceCard(
+                          transactions: transactions,
+                          initialBalanceTotal: initialBalanceTotal,
+                        );
+                      },
+                    ),
                     const SizedBox(height: 20),
 
                     const AccountBalanceStrip(),
